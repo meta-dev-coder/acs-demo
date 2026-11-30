@@ -287,6 +287,7 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
   // the degraded equipment (amber pills and tint); collapsing it takes them away again.
   ui.opsCollapsed = remembered.opsCollapsed;
   const markers = createOpsMarkers(viewer, { baseHeight });
+  let networkShown = true;
   // After the markers: its layout (on camera moveEnd) then keeps clear of where they were just placed.
   const askHl = createAskHighlights(viewer, { baseHeight, avoid: () => markers.boxes() });
   const statuses = assetStatuses(network);
@@ -369,7 +370,7 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
       alert: st.active ? null : ui.opsCollapsed ? unpowered : new Set([...unpowered, ...alertTone.keys()]),
       alertNames: st.active || ui.opsCollapsed ? null : alertTone,
       investigation: investigationView(ui.investigation), markerIds: st.active ? null : markerIds, degraded: ui.opsCollapsed ? null : degradedIds });
-    markers.setVisible(!st.active);
+    markers.setVisible(networkShown && !st.active);
     markers.setSelected(ui.selectedId);
     renderAskChip();
     renderOps();
@@ -637,6 +638,10 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
     if (!id || !network.assets.has(id) || network.assets.get(id).electricalRole === ROLE.SOURCE) { chainHost.hidden = true; return; }
     const sup = supplyOf(id);
     if (!sup.primary) { chainHost.hidden = true; return; }
+    // Closed with ×: stays closed for this asset and question; any other one shows it again.
+    const chainKey = `${id}|${ui.result?.question ?? ''}`;
+    if (ui.chainClosed && ui.chainClosed !== chainKey) ui.chainClosed = null;
+    if (ui.chainClosed === chainKey) { chainHost.hidden = true; return; }
     chainHost.hidden = false;
     const step = x => {
       if (x.kind === 'circuit') return `<span class="isp-chain-step is-circuit" title="Circuit ${esc(x.id)} (${esc(x.via.join(', '))})">${esc(x.id)}</span>`;
@@ -650,7 +655,8 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
         <span class="isp-supply-badge is-${sup.verification === 'VERIFIED' ? 'ok' : 'warn'}" title="${esc(verificationText(sup))}">${sup.verification === 'VERIFIED' ? 'Verified in IFC' : 'Not fully verified'}</span>
         <span class="isp-supply-acts"><button type="button" class="isp-linkbtn" data-act="supplyRoute" aria-expanded="${ui.chainOpen}">${ui.chainOpen ? 'Hide full route' : `Full route (${sup.primary.path.length})`}</button>
         <button type="button" class="isp-linkbtn" data-act="supplyHighlight" data-asset-id="${esc(id)}">Highlight</button>
-        <button type="button" class="isp-linkbtn" data-act="supplyConnections" data-asset-id="${esc(id)}">Connections</button></span></div>
+        <button type="button" class="isp-linkbtn" data-act="supplyConnections" data-asset-id="${esc(id)}">Connections</button></span>
+        <button type="button" class="isp-supply-close" data-act="supplyClose" data-key="${esc(chainKey)}" aria-label="Close electrical supply" title="Close">×</button></div>
       <div class="isp-supply-chain">${chain}</div>
       ${ui.chainOpen ? `<div class="isp-supply-full"><p class="isp-muted">${esc(verificationText(sup))}. Physical route, source first: <b>${esc(sup.primary.path[0])}</b></p><ol class="isp-route">${full}</ol>
         ${sup.alternatives.length ? `<p class="isp-muted">${sup.alternatives.length} alternative ${sup.alternatives.length === 1 ? 'route needs' : 'routes need'} a normally-open device closed (${esc([...new Set(sup.alternatives.flatMap(r => r.needsClosing))].join(', '))}).</p>` : ''}
@@ -3448,6 +3454,7 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
       case 'focusRetry': if (t.dataset.assetId) focusAsset(t.dataset.assetId); return true;
       case 'focusClear': clearFocus(); render(); return true;
       case 'supplyRoute': ui.chainOpen = !ui.chainOpen; draw(); return true;
+      case 'supplyClose': ui.chainClosed = t.dataset.key; ui.chainOpen = false; chainHost.hidden = true; return true;
       case 'relPath': { const ids = (t.dataset.ids ?? '').split(',').filter(id => network.assets.has(id)); if (ids.length) { setAskResults(ids, ui.question); draw(); frame(ids, { pitch: -62, minRange: 260 }); } return true; }
       case 'inspect': if (network.assets.has(t.dataset.assetId)) { ui.inspector = t.dataset.assetId; ui.selectedId = t.dataset.assetId; ui.assetTab = 'overview'; render(); } return true;
       case 'simulateAsset': if (network.assets.has(t.dataset.assetId)) show(investigate('OUTAGE', t.dataset.assetId, { network, session }), null, { newTurn: false }); return true;
@@ -3539,7 +3546,8 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
     frameAll: () => frame([...network.assets.keys()], { pitch: -85 }),
     /** Nothing selected, focused or highlighted (Reset view); the conversation and a running simulation stay. */
     resetView() { clearFocus(); clearAsk(); ui.inspector = null; ui.investigation = null; if (!ui.sim) ui.selectedId = null; render(); },
-    setLayers: layers => overlay.setVisible(layers),
+    // The network (lines, symbols and status markers) is shown or hidden as one; Ask the Twin highlights stay.
+    setLayers: layers => { overlay.setVisible(layers); if (layers.network !== undefined) { networkShown = layers.network; markers.setVisible(networkShown && !st.active); viewer.scene.requestRender(); } },
     investigate: investigateAsset,
     /** The asset documentation index (documentsPanel.js); an open asset panel shows its documents. */
     setDocuments(index) { ui.docs = index; if (ui.selectedId && !ui.result && !ui.investigation) render(); },

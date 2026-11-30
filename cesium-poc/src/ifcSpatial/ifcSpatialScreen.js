@@ -85,7 +85,7 @@ export function mountIfcSpatial({ host = document.body, syncIntervalMs = 60_000,
     <header class="isp-top">
       <div class="isp-brand"><b>IFC Spatial Twin</b></div>
       <div class="isp-hbar" role="toolbar" aria-label="View">
-        <button type="button" class="isp-hicon isp-ws" data-ws="network" aria-current="page" aria-label="Electrical Network" data-tip="Electrical Network">${glyph('<circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M8.2 7.2 10.6 16M15.8 7.2 13.4 16M8.4 6h7.2"/>')}</button>
+        <button type="button" class="isp-hicon isp-ws" data-act="network" aria-pressed="false" aria-label="Electrical Network" data-tip="Show or hide the electrical network">${glyph('<circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M8.2 7.2 10.6 16M15.8 7.2 13.4 16M8.4 6h7.2"/>')}</button>
         <button type="button" class="isp-hicon isp-ws isp-compare-btn" data-act="compare" aria-label="Compare versions" data-tip="Compare versions">${ICON.compare}</button>
         <button type="button" class="isp-hicon isp-ws" data-act="docs" aria-label="Asset documentation" data-tip="Asset documentation">${ICON.docs}</button>
         <button type="button" class="isp-hicon isp-ws" data-ws="assets" aria-label="Assets" data-tip="Assets">${glyph('<path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z"/><path d="m3.5 12 8.5 4.5 8.5-4.5"/><path d="m3.5 16 8.5 4.5 8.5-4.5"/>')}</button>
@@ -95,7 +95,7 @@ export function mountIfcSpatial({ host = document.body, syncIntervalMs = 60_000,
           <button type="button" class="isp-hbtn isp-hbtn-ic" data-base="simple" aria-pressed="false" aria-label="Simple map" data-tip="Simple satellite map">${ICON.simple}</button>
         </div>
         <button type="button" class="isp-hbtn isp-hbtn-ic" data-toggle="labels" aria-pressed="false" aria-label="Labels" data-tip="Labels">${ICON.labels}</button>
-        <button type="button" class="isp-hbtn isp-hbtn-ic" data-toggle="dim" aria-pressed="true" aria-label="Dim imagery" data-tip="Dim imagery">${ICON.dim}</button>
+        <button type="button" class="isp-hbtn isp-hbtn-ic" data-toggle="dim" aria-pressed="false" aria-label="Dim imagery" data-tip="Dim imagery">${ICON.dim}</button>
         <!-- Hidden from the header on request; the settings stay (wireframe model shown, SCADA fibre drawn). -->
         <button type="button" class="isp-hbtn" data-toggle="wireframe" aria-pressed="true" hidden>Wireframe</button>
         <button type="button" class="isp-hbtn" data-toggle="show" aria-pressed="true" hidden>3D model</button>
@@ -125,7 +125,7 @@ export function mountIfcSpatial({ host = document.body, syncIntervalMs = 60_000,
           <label class="isp-field"><span>Model <span class="isp-model-name"></span></span><select class="isp-select" aria-label="IFC model" disabled></select></label>
           <div class="isp-net"></div>
           <details class="isp-more"><summary>More layers</summary>
-            <label class="isp-check"><input type="checkbox" data-layer="network" checked> Network overlay</label>
+            <label class="isp-check"><input type="checkbox" data-layer="network"> Network overlay</label>
             <label class="isp-check"><input type="checkbox" data-layer="zones" checked> Zones</label>
             <label class="isp-field isp-range"><span>3D opacity</span><input type="range" min="0.15" max="1" step="0.05" value="0.55" data-opt="opacity" aria-label="IFC layer opacity"></label>
             <label class="isp-check"><input type="checkbox" data-opt="belowGround" checked> Show below-ground geometry</label>
@@ -159,12 +159,13 @@ export function mountIfcSpatial({ host = document.body, syncIntervalMs = 60_000,
     manifest: null, elements: [], byGlobalId: new Map(), byFeature: new Map(), georef: null, placement: null, saved: null, terrainHeight: 0,
     // The IFC model from ACC is the base: shown as a wireframe over a translucent model, the network drawn on top.
     reference: null, selected: null, isolated: false, opacity: 0.55, show: true, belowGround: true,
-    layers: { network: true, control: true, labels: false, zones: true, dim: true }, wireframe: true,
+    // The network starts hidden; the Electrical Network button shows and hides it.
+    layers: { network: false, control: true, labels: false, zones: true, dim: false }, wireframe: true,
     // Base map: 'google' (Photorealistic 3D, the default) or 'simple' (satellite imagery on the globe).
     base: readBase(), baseNote: null, googleOffset: null,
     bounds: false, mapping: null, assets: null,
   };
-  let renderer = null, viewer = null, model = null, handler = null, loadToken = 0, net = null, netIndex = null, google = null;
+  let renderer = null, viewer = null, model = null, handler = null, loadToken = 0, net = null, netIndex = null, google = null, baseReady = Promise.resolve();
   // The ACC version check: every syncIntervalMs while the screen is open, for a newer version of this model.
   const sync = { timer: null, busy: false, checkedAt: null, pending: null, error: null, updatedFrom: null };
   const netPanel = $('.isp-net-panel');
@@ -358,8 +359,11 @@ export function mountIfcSpatial({ host = document.body, syncIntervalMs = 60_000,
     renderToggles();
   }
   function renderToggles() {
-    const on = { labels: st.layers.labels, dim: st.layers.dim, control: st.layers.control, wireframe: st.wireframe, show: st.show };
+    const on = { network: st.layers.network, labels: st.layers.labels, dim: st.layers.dim, control: st.layers.control, wireframe: st.wireframe, show: st.show };
     for (const b of root.querySelectorAll('[data-toggle]')) b.setAttribute('aria-pressed', String(Boolean(on[b.dataset.toggle])));
+    root.querySelector('[data-act="network"]')?.setAttribute('aria-pressed', String(st.layers.network));
+    const box = root.querySelector('[data-layer="network"]');
+    if (box) box.checked = st.layers.network;
     for (const b of root.querySelectorAll('[data-base]')) b.setAttribute('aria-pressed', String(b.dataset.base === st.base));
     const g = root.querySelector('[data-base="google"]');
     g.dataset.tip = st.baseNote ?? 'Google Photorealistic 3D map';
@@ -432,7 +436,7 @@ export function mountIfcSpatial({ host = document.body, syncIntervalMs = 60_000,
   }
 
   function applyLayers() {
-    net?.setLayers({ network: st.layers.network, control: st.layers.control, zones: st.layers.zones, labels: st.layers.labels });
+    net?.setLayers({ network: st.layers.network, control: st.layers.network && st.layers.control, zones: st.layers.zones, labels: st.layers.labels });
     // Dim imagery: quieter, with a little more contrast, so the network and its status colours lead.
     const base = viewer?.imageryLayers.get(0);
     if (base) { base.brightness = st.layers.dim ? 0.58 : 1; base.contrast = st.layers.dim ? 1.15 : 1; base.saturation = st.layers.dim ? 0.75 : 1; }
@@ -921,11 +925,13 @@ export function mountIfcSpatial({ host = document.body, syncIntervalMs = 60_000,
       return;
     }
     if (target.dataset.toggle) { toggleView(target.dataset.toggle); return; }
+    if (target.dataset.act === 'network') { st.layers.network = !st.layers.network; applyLayers(); renderToggles(); return; }
     if (target.dataset.act === 'docs') { const open = docs.toggle(); target.setAttribute('aria-pressed', String(open)); return; }
     if (target.dataset.act === 'compare') { if (st.phase === 'ready' && !compare.isActive()) void compare.openDialog(); return; }
     if (target.dataset.act === 'syncNow') { if (sync.pending) void applyUpdate(); else void checkForUpdate({ force: true }); return; }
     if (target.dataset.base) { if (target.dataset.base !== st.base) void setBase(target.dataset.base); return; }
-    if (target.dataset.ws) { setWorkspace(target.dataset.ws); return; }
+    // Assets opens and closes its panel; closing returns to the plain network view.
+    if (target.dataset.ws) { setWorkspace(target.dataset.ws === st.workspace && st.workspace !== 'network' ? 'network' : target.dataset.ws); return; }
     switch (target.dataset.cam) {
       case 'fit': if (net) net.frameAll(); else fitModel(); return;
       case 'in': zoom(0.35); return;
@@ -957,7 +963,7 @@ export function mountIfcSpatial({ host = document.body, syncIntervalMs = 60_000,
   placePanel.addEventListener('input', () => { clearTimeout(editTimer); editTimer = setTimeout(() => { void placementEdited(); }, 250); });
   root.addEventListener('change', event => {
     const layer = event.target.dataset?.layer;
-    if (layer) { st.layers[layer] = event.target.checked; applyLayers(); return; }
+    if (layer) { st.layers[layer] = event.target.checked; applyLayers(); renderToggles(); return; }
     const opt = event.target.dataset?.opt;
     if (!opt) return;
     if (opt === 'opacity') { st.opacity = Number(event.target.value); applyStyle(); return; }
@@ -1024,7 +1030,7 @@ export function mountIfcSpatial({ host = document.body, syncIntervalMs = 60_000,
     handler = new ScreenSpaceEventHandler(viewer.scene.canvas);
     handler.setInputAction(event => { pickAt(event.position); }, ScreenSpaceEventType.LEFT_CLICK);
     google = createGooglePhotorealistic3DService(viewer, { apiKey: import.meta.env?.VITE_GOOGLE_MAPS_API_KEY });
-    void applyBase();
+    baseReady = applyBase().catch(() => {});
   }
 
   function destroyViewer() {
@@ -1053,6 +1059,8 @@ export function mountIfcSpatial({ host = document.body, syncIntervalMs = 60_000,
       if (!st.visible) return;
       startSync();
       if (st.models.length) await openModel(); else await connect();
+      // The Google 3D map is part of the first picture: wait for it (capped) so the bare globe never shows.
+      if (st.base === 'google') await Promise.race([baseReady, new Promise(resolve => setTimeout(resolve, 8000))]);
       // Keep the refresh loader over the first complete model/map frame. Errors and
       // sign-in prompts are already rendered by connect/openModel and must remain accessible.
       if (st.phase === 'ready' && viewer && st.visible) {
@@ -1063,7 +1071,9 @@ export function mountIfcSpatial({ host = document.body, syncIntervalMs = 60_000,
           const remove = scene.postRender.addEventListener(() => {
             // Capped: imagery that never finishes (offline, blocked provider) must not trap the loader.
             const waited = performance.now() - started;
-            if (waited < 1000 || (!scene.globe.tilesLoaded && waited < 10_000)) {
+            const googleTiles = google?.tileset();
+            const loaded = scene.globe.tilesLoaded && (!googleTiles?.show || googleTiles.tilesLoaded);
+            if (waited < 1000 || (!loaded && waited < 12_000)) {
               scene.requestRender();
               return;
             }

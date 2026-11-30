@@ -97,7 +97,12 @@ async function openAsk(page: Page) {
   await page.waitForFunction(() => { const t = getComputedStyle(document.querySelector(".isp-askp")!).transform; return t === "none" || t === "matrix(1, 0, 0, 1, 0, 0)"; });
 }
 const spatial = (page: Page) => page.evaluate(() => (window as any).__ifcSpatial?.state() ?? null);
-const ready = (page: Page) => page.waitForFunction(() => ["ready", "error"].includes((window as any).__ifcSpatial?.state().phase), null, { timeout: 60_000 });
+const loaded = (page: Page) => page.waitForFunction(() => ["ready", "error"].includes((window as any).__ifcSpatial?.state().phase), null, { timeout: 60_000 });
+/** Loaded, with the electrical network shown (it starts hidden; most tests work on it). */
+const ready = async (page: Page) => {
+  await loaded(page);
+  await page.evaluate(() => { const b = document.querySelector('[data-act="network"]') as HTMLElement | null; if (b?.getAttribute("aria-pressed") === "false") b.click(); });
+};
 
 async function openTwin(page: Page, query = "") {
   await page.goto(`/?demo=seagirt${query.includes("screen=") ? query : `${query}&screen=twin`}${query.includes("screen=ifc-spatial") ? "&more=1" : ""}`);   // no screen opens the IFC Spatial Twin; More is hidden unless ?more=1
@@ -270,8 +275,8 @@ test.describe("IFC Spatial Twin", () => {
     await expect(page.locator(".isp-tiles")).toContainText("12/12");
     await expect(page.locator(".isp-tiles")).toContainText("420/420");
     await expect(page.locator(".isp-scenario-pill")).toBeHidden();
-    // Electrical Network is the default workspace, with no Assets panel.
-    await expect(page.locator('[data-ws="network"]')).toHaveAttribute("aria-current", "page");
+    // No Assets panel by default; the network is shown (ready() turned it on).
+    await expect(page.locator('[data-act="network"]')).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator(".isp-assets")).toBeHidden();
     // The Assets workspace lists the network with live states; search narrows it; a row selects.
     await page.click('[data-ws="assets"]');
@@ -284,6 +289,13 @@ test.describe("IFC Spatial Twin", () => {
     expect((await spatial(page)).network.selectedId).toBe("STS-05");
     await expect(page.locator(".isp-chain")).toContainText("TX-M1");
     await expect(page.locator(".isp-chain")).toContainText("QSS-C");
+    // × closes the supply popup; selecting another asset shows it again.
+    await page.click('.isp-chain [data-act="supplyClose"]');
+    await expect(page.locator(".isp-chain")).toBeHidden();
+    await page.fill(".isp-asearch", "STS-04");
+    await page.click('.isp-arow[data-asset="STS-04"]');
+    await expect(page.locator(".isp-chain")).toBeVisible();
+    await expect(page.locator(".isp-chain")).toContainText("STS-04");
     await page.fill(".isp-asearch", "");
     await page.click('[data-act="more"]');
     const route = await page.evaluate(() => (window as any).__ifcSpatial.routeInfo("AP-03"));
@@ -2114,5 +2126,26 @@ test.describe("IFC Spatial Twin", () => {
     await expect(page.locator("#i595-boot-loader")).toHaveCount(0, { timeout: 20_000 });
     await expect(page.locator(".isp")).toBeVisible();
     expect(new URL(page.url()).search).toBe("?demo=seagirt");
+    // The left rail keeps only the IFC Spatial Twin button.
+    await expect(page.locator(".sg-rail-item")).toHaveCount(1);
+    await expect(page.locator('.sg-rail-item[data-tab="ifc-spatial"]')).toHaveCount(1);
+  });
+
+  test("23 Electrical Network starts hidden and toggles the whole network on and off", async ({ page }) => {
+    await mockSpatial(page);
+    await openTwin(page, "&screen=ifc-spatial");
+    await loaded(page);
+    const btn = page.locator('[data-act="network"]');
+    const shown = () => page.evaluate(() => (window as any).__ifcSpatial.routeInfo("AP-03")?.sourceShow);
+    await expect(btn).toHaveAttribute("aria-pressed", "false");
+    expect((await spatial(page)).layers.network).toBe(false);
+    expect(await shown()).toBe(false);
+    await btn.click();
+    await expect(btn).toHaveAttribute("aria-pressed", "true");
+    expect(await shown()).toBe(true);
+    await expect(page.locator('[data-layer="network"]')).toBeChecked();
+    await btn.click();
+    await expect(btn).toHaveAttribute("aria-pressed", "false");
+    expect(await shown()).toBe(false);
   });
 });

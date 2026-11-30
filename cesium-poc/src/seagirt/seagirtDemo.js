@@ -59,6 +59,10 @@ const WORKSPACES = Object.freeze([
 ]);
 
 document.title = 'Seagirt Marine Terminal · Electrical Digital Twin';
+// The rail shows only the IFC Spatial Twin, unless the electrical map is asked for (?screen=twin) or ?more=1.
+const railParams = new URLSearchParams(location.search);
+const FULL_RAIL = railParams.get('more') === '1' || (railParams.has('screen') && railParams.get('screen') !== 'ifc-spatial');
+const RAIL = FULL_RAIL ? WORKSPACES : WORKSPACES.filter(w => w.screen);
 const bootLoader = document.querySelector('#i595-boot-loader')?.outerHTML ?? '';
 document.body.innerHTML = `${bootLoader}
   <nav class="sg-rail" aria-label="Workspaces">
@@ -66,7 +70,7 @@ document.body.innerHTML = `${bootLoader}
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
       <span class="sg-rail-name">SuperDNA<em>3D Lab</em></span>
     </div>
-    <ul>${WORKSPACES.map(w => `<li${w.screen ? ' class="sg-rail-screen"' : ''}><button type="button" class="sg-rail-item" data-tab="${w.id}" data-tip="${w.label}" title="${w.hint}"${w.toggle ? ' aria-pressed="false"' : ''}>${w.icon}<span class="sg-rail-label">${w.label}</span></button></li>`).join('')}</ul>
+    <ul>${RAIL.map(w => `<li${w.screen && FULL_RAIL ? ' class="sg-rail-screen"' : ''}><button type="button" class="sg-rail-item" data-tab="${w.id}" data-tip="${w.label}" title="${w.hint}"${w.toggle ? ' aria-pressed="false"' : ''}>${w.icon}<span class="sg-rail-label">${w.label}</span></button></li>`).join('')}</ul>
     <button type="button" class="sg-rail-toggle" aria-label="Expand sidebar"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
   </nav>
   <header class="sg-top">

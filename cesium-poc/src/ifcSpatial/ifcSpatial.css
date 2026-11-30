@@ -247,6 +247,7 @@ details.isp-fold > summary { margin-bottom: 8px; font-size: 14px; font-weight: 6
 .isp.is-comparing .isp-map { visibility: hidden; }
 .isp.is-comparing :is(.isp-assets, .isp-chain, .isp-right:not(.isp-net-panel), .isp-overlay, .isp-place-panel, .isp-scenario-pill, .isp-alert) { display: none !important; }
 .isp.is-comparing .isp-hbar :is([data-toggle], [data-base], [data-cam], [data-ws]) { opacity: .38; pointer-events: none; }
+.isp-top .isp-ws[data-act="network"][aria-pressed="true"],
 .isp-top .isp-compare-btn[aria-pressed="true"] { background: var(--sg-blue, #1769e0); border-color: var(--sg-blue, #1769e0); color: #fff; }
 .isp-cmp { position: absolute; inset: 0; --isp-split: 50%; --isp-panel-w: 340px; }
 .isp-cmp[hidden] { display: none; }
@@ -1120,6 +1121,10 @@ details.isp-fold > summary { margin-bottom: 8px; font-size: 14px; font-weight: 6
 /* the electrical supply bar: as wide as its content, not the whole map */
 .isp .isp-chain.isp-card { right: auto !important; width: max-content; max-width: min(760px, calc(100% - var(--ask-w) - 480px)); min-width: 300px; }
 .isp-supply-acts { margin-left: 16px; }
+.isp-supply-close { margin-left: auto; width: 28px; height: 28px; display: inline-grid; place-items: center; padding: 0; border: 1px solid transparent; border-radius: 8px;
+  background: transparent; color: #b9c8db; font-size: 20px; line-height: 1; cursor: pointer; }
+.isp-supply-close:hover { color: #fff; border-color: #294360; background: rgba(255, 255, 255, .06); }
+.isp-supply-close:focus-visible { outline: 2px solid #21d4f3; outline-offset: 1px; }
 /* Ask the Twin: the relationship between two assets */
 .tw-rel { display: flex; flex-direction: column; gap: 10px; }
 .tw-rel-h { display: flex; align-items: center; justify-content: space-between; }
