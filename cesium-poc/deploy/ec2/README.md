@@ -171,6 +171,13 @@ documents. An ACC account admin must first add the app's client id under Account
 to the Seagirt project; until then the IFC screen says so (`HUB_INACCESSIBLE`). `APS_CALLBACK_URL` is then not needed.
 `livedc.sh logs` shows `Autodesk app access (no sign-in)`. Remove the line (and restart) to go back to per-user sign-in.
 
+**Conversations with Claude (optional, Phase 1).** With `SEAGIRT_CONVERSE=on`, typed Seagirt questions go to Claude Sonnet 5
+(`SEAGIRT_CONVERSE_MODEL`), which calls the twin's tools in the page (assets, status, supply paths, relationships, map) and
+hands reports, email drafts, documents, maintenance, outages and version comparison to the built-in features. The server holds
+the key, prompt, tool list and limits (8 rounds and 24 tool calls per question, `SEAGIRT_CONVERSE_DAILY_TOKENS`, default
+5,000,000). Off, failing or over budget, the rules answer. `livedc.sh logs` shows `conversations with Claude on: …` and one
+`seagirt_converse` line per round (no question text). Design and status: `seagirt_conversational_ask.md`.
+
 **Question reading by Claude (optional).** With `SEAGIRT_ASK_LLM=on` in `/etc/live-dc/env`, questions the Seagirt
 rules do not understand are rewritten by Claude Haiku 5.5 (`SEAGIRT_ASK_MODEL`) into a form the rules know, using I-595's
 key (`ASK_TWIN_ANTHROPIC_SECRET_NAME`). Only the question, asset ids, types and names, and the area label are sent; never the

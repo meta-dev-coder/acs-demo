@@ -825,6 +825,14 @@ details.isp-fold > summary { margin-bottom: 8px; font-size: 14px; font-weight: 6
 .tw-btn.is-primary { border-color: transparent; background: var(--twin-blue); color: #fff; }
 .tw-suggest h5, .tw-src-sec h5 { margin: 4px 0 8px; font-size: 13px; font-weight: 500; color: var(--twin-text-2); }
 .tw-suggest { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+/* A clarification from Claude: numbered options, one click each (typing an answer works too). */
+.tw-choices { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.tw-choices h5 { margin: 0 0 2px; font-size: 13px; font-weight: 500; color: var(--twin-text-2); }
+.tw-choice { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 1px solid var(--twin-border); border-radius: 10px;
+  background: var(--twin-surface); color: var(--twin-text); font-size: 14px; text-align: left; cursor: pointer; }
+.tw-choice b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: color-mix(in srgb, var(--twin-accent) 16%, transparent); color: var(--twin-accent); font-size: 12px; flex: none; }
+.tw-choice:hover { border-color: var(--twin-accent); background: var(--twin-surface-hover); }
+.tw-choice:focus-visible { outline: 2px solid var(--twin-accent); outline-offset: 1px; }
 .tw-chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 10px; border: 1px solid var(--twin-border); border-radius: 999px; background: rgba(17, 36, 60, .9); color: var(--twin-text); font-size: 13.5px; cursor: pointer; }
 .tw-chip svg { width: 17px; height: 17px; color: var(--twin-text-2); }
 .tw-chip:hover { background: var(--twin-surface-hover); border-color: #3d6290; }

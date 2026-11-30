@@ -39,6 +39,8 @@ import { activeAlerts, assetStatuses, investigateOutage, STATUS, STATUS_LABEL, s
 import { IFC_QUESTION_BANK } from './ifcQuestionBank.js';
 import { AREA_MODE, createAreaDraw } from './areaDraw.js';
 import { INTENT, isMaintenancePlan, normalizeQuestion, planQuestion } from './askIntent.js';
+import { createConversation } from './converse/orchestrator.js';
+import { createTwinTools } from './converse/twinTools.js';
 import { resolveTargets, runInvestigation } from './askOrchestrator.js';
 import { buildMaintenanceAssessment } from './maintenance.js';
 import { maintenanceHtml, maintenanceSayFor, maintenanceSuggestions } from './maintenanceAnswer.js';
@@ -216,7 +218,7 @@ export function restoreOptions(network, scenario) {
 const remembered = { opsCollapsed: true, askOpen: false, area: null };
 
 export function createNetworkTwin({ viewer, elements, connections, modelToLonLat, panel, left, askHost, header, alertHost = null, assetsHost, chainHost, sourceLabel = '',
-  opsHost = null, powerHost = null, onDocument = () => {}, onArtifact = () => false, compareTools = null, docTools = null, areaTools = null, interpretTools = null, heading = 0, baseHeight = 0, onSelectElement = () => {}, onFocusElement = () => {}, onWorkspace = () => {} }) {
+  opsHost = null, powerHost = null, onDocument = () => {}, onArtifact = () => false, compareTools = null, docTools = null, areaTools = null, interpretTools = null, converseTools = null, heading = 0, baseHeight = 0, onSelectElement = () => {}, onFocusElement = () => {}, onWorkspace = () => {} }) {
   const scadaRoutes = elements.filter(e => /scada|fibre/i.test(e.networkRole ?? '') && e.route?.length >= 2)
     .map(e => ({ id: e.networkId ?? e.globalId, points: e.route.map(p => modelToLonLat(...p)) }));
   const built = buildIfcNetwork({ elements, connections, toLonLat: modelToLonLat });
@@ -246,6 +248,12 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
   // then, and whenever it is off, every question is answered by the rules alone, as before.
   let llmOn = false;
   if (interpretTools) void interpretTools.status().then(st => { llmOn = Boolean(st?.enabled); }, () => { llmOn = false; });
+  // Conversations with Claude (server: SEAGIRT_CONVERSE=on): typed questions go to Claude, which uses the twin's
+  // tools and features; off, unreachable or failing, the rules answer as before.
+  let converseOn = false, conversation = null, converseModel = null;
+  // The conversation's memory (see rememberCollection): declared here, before anything can highlight results.
+  const memory = { collections: [], seq: 0, lastAsset: null, clarification: null };
+  if (converseTools) void converseTools.status().then(st => { converseOn = Boolean(st?.enabled); converseModel = st?.model ?? null; }, () => { converseOn = false; });
   // True while a question rewritten by Claude is being routed: it is never sent to Claude again.
   let viaLlm = false;
   // The rewrite the next turn answers, shown above its answer.
@@ -1282,25 +1290,40 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
   }
 
   /** Which assets have no power (or are degraded): from the statuses this screen already computes. */
+  /** Status counts of the monitored assets of some types (the summary's counts, narrowed). */
+  function countsOf(types) {
+    const c = { POWERED: 0, NO_POWER: 0, DEGRADED: 0, OFFLINE: 0, UNKNOWN: 0 };
+    for (const st of statuses.values()) if (st.monitored && types.includes(network.assets.get(st.id)?.assetType)) c[st.status] += 1;
+    return c;
+  }
   function askStatus(question) {
     const wantsDegraded = /\bdegraded\b/i.test(question);
-    const noPower = alerts.filter(a => a.status === STATUS.NO_POWER);
-    const degraded = alerts.filter(a => a.status === STATUS.DEGRADED);
+    // "Degraded transformers": only the types the question names (typos tolerated); none named, every asset.
+    const types = typesIn(normalizeQuestion(question).toLowerCase()).filter(t => reportTypes().has(t));
+    const ofType = a => !types.length || types.includes(network.assets.get(a.id)?.assetType);
+    const many = types.length ? types.map(t => TYPE_LABEL[t]?.[1] ?? t.toLowerCase().replace(/_/g, ' ')).join(' and ') : 'assets';
+    const one = types.length ? types.map(t => TYPE_LABEL[t]?.[0] ?? t.toLowerCase().replace(/_/g, ' ')).join(' or ') : 'asset';
+    const noPower = alerts.filter(a => a.status === STATUS.NO_POWER && ofType(a));
+    const degraded = alerts.filter(a => a.status === STATUS.DEGRADED && ofType(a));
     const shown = wantsDegraded && !/\b(no power|without power|unpowered)\b/i.test(question) ? degraded : wantsDegraded ? [...noPower, ...degraded] : noPower;
     const item = a => ({ id: a.id, label: a.id, dot: a.status === STATUS.NO_POWER ? 'bad' : 'warn', attrs: { 'data-asset': a.id } });
     const reported = noPower.filter(a => a.source === 'REPORTED').length;
     ui.result = null; ui.question = question;
     ui.view = { question, kind: 'Power status', status: 'answered',
-      title: wantsDegraded && shown === degraded ? `${degraded.length} degraded ${degraded.length === 1 ? 'asset' : 'assets'}` : `${noPower.length} ${noPower.length === 1 ? 'asset has' : 'assets have'} no power`,
-      lead: noPower.length || degraded.length ? `${noPower.length ? `No power: ${noPower.map(a => a.id).join(', ')}${reported ? ` (${reported === noPower.length ? 'reported in the model' : `${reported} reported in the model, the rest without a supply path`})` : ' (no supply path in the model)'}.` : 'Every monitored asset has power.'}${degraded.length && !wantsDegraded ? ` ${degraded.length} more ${degraded.length === 1 ? 'is' : 'are'} degraded.` : ''}` : 'Every monitored asset has power.',
-      metrics: [{ label: 'No power', value: summary.counts.NO_POWER, tone: 'bad' }, { label: 'Degraded', value: summary.counts.DEGRADED, tone: 'warn' }, { label: 'Powered', value: summary.counts.POWERED, tone: 'ok' }, { label: 'Unknown', value: summary.counts.UNKNOWN, tone: 'neutral' }],
+      title: wantsDegraded && shown === degraded ? (degraded.length ? `${degraded.length} degraded ${degraded.length === 1 ? one : many}` : `No ${one} is degraded`) : `${noPower.length} ${noPower.length === 1 ? `${one} has` : `${many} have`} no power`,
+      lead: noPower.length || degraded.length ? `${noPower.length ? `No power: ${noPower.map(a => a.id).join(', ')}${reported ? ` (${reported === noPower.length ? 'reported in the model' : `${reported} reported in the model, the rest without a supply path`})` : ' (no supply path in the model)'}.` : `Every monitored ${one} has power.`}${degraded.length && !wantsDegraded ? ` ${degraded.length} more ${degraded.length === 1 ? 'is' : 'are'} degraded.` : ''}` : `Every monitored ${one} has power.`,
+      metrics: (() => {
+        const c = types.length ? countsOf(types) : summary.counts;
+        return [{ label: 'No power', value: c.NO_POWER, tone: 'bad' }, { label: 'Degraded', value: c.DEGRADED, tone: 'warn' }, { label: 'Powered', value: c.POWERED, tone: 'ok' }, { label: 'Unknown', value: c.UNKNOWN, tone: 'neutral' }];
+      })(),
       groups: [{ label: 'No power', tone: 'bad', items: noPower.map(item) }, ...(wantsDegraded || degraded.length <= 8 ? [{ label: 'Degraded', tone: 'warn', items: degraded.map(item) }] : [])],
       sources: [`Asset status in the IFC model (SuperDNA_AssetStatus${summary.asOf ? `, ${summary.asOf}` : ''}) and its connectivity; no live SCADA feed`],
       actions: noPower[0] ? [{ label: `Investigate ${noPower[0].id}`, primary: true, attrs: { 'data-ops-investigate': noPower[0].id } }] : [] };
-    const noun = wantsDegraded && shown === degraded ? 'degraded assets' : wantsDegraded ? 'assets without power or degraded' : 'assets without power';
+    const noun = wantsDegraded && shown === degraded ? `degraded ${many}` : wantsDegraded ? `${many} without power or degraded` : `${many} without power`;
+    const nounOne = wantsDegraded && shown === degraded ? `degraded ${one}` : wantsDegraded ? `${one} without power or degraded` : `${one} without power`;
     setAskResults(shown.map(a => a.id), question, { noun });
     if (shown.length > 1) {
-      const c = collectionOf(shown.map(a => a.id), { noun, nounOne: noun.replace(/^assets/, 'asset').replace(/^degraded assets$/, 'degraded asset') });
+      const c = collectionOf(shown.map(a => a.id), { noun, nounOne });
       Object.assign(ui.view, { collection: c, groups: [], say: collectionSay(c, noun), lead: null, metrics: [], sources: [], details: [], actions: [] });
     }
     render();
@@ -2043,6 +2066,7 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
     askHl.set(located.filter(a => !(a.route?.length >= 2)).map(a => ({
       id: a.id, label: a.id, kind: HL_KIND[a.assetType] ?? 'load', lon: a.location?.longitude, lat: a.location?.latitude, alert: markerIds.has(a.id) })), { size: known.length, noun });
     ui.lastCollection = { ids: known, question, noun };
+    rememberCollection(known, question, noun);
     delete ui.ask.count; delete ui.ask.noun;
     // What is on the map: equipment with a position, cables with a route.
     ui.ask.placed = located.filter(a => a.route?.length >= 2 || Number.isFinite(a.location?.longitude)).length;
@@ -2134,13 +2158,25 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
     if (ui.ask && !r.primaryAssetId) frame(ui.ask.ids, { pitch: -55, minRange: 300 });
     else if (r.cameraTargetAssetIds?.length) frame(r.cameraTargetAssetIds);
   }
-  function askQuestion(asked, { fromLlm = false } = {}) {
+  function askQuestion(asked, { fromLlm = false, rulesOnly = false } = {}) {
     viaLlm = fromLlm;
     // A new question while an answer is still running: that answer is stopped first (and says so).
     if (working || ui.view?.status === 'loading') stopAsk();
     beginTurn(asked);
     // The question as typed stays in the conversation; routing reads it with "sub station(s)" as one word.
     const question = String(asked).replace(/\bsub[\s-]+(stations?)\b/gi, 'sub$1');
+    if (converseOn && !fromLlm && !rulesOnly) { tracked(converseTurn(String(asked)), { cancel: () => { conversation?.stop(); return false; } }); return; }
+    if (converseOn && rulesOnly) {
+      // The rules answer this one; the conversation still learns of it (after it rendered), and any pending
+      // clarification is over.
+      memory.clarification = null;
+      queueMicrotask(() => {
+        const v = ui.view;
+        const said = v?.status === 'loading' ? `(The twin's ${String(v.kind ?? 'built-in').toLowerCase()} answer was started.)`
+          : `(The twin answered: ${String(v?.say ?? v?.title ?? ui.result?.answer?.title ?? 'shown on screen').slice(0, 300)})`;
+        ensureConversation().note(String(asked), said);
+      });
+    }
     // "Which assets?" is answered by this question or not at all.
     const pending = ui.reportPending;
     ui.reportPending = null;
@@ -2256,6 +2292,129 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
     if (!rewritten) { fallback(); return; }
     nextInterpretedAs = rewritten;
     askQuestionAs(rewritten, question, { fromLlm: true });
+  }
+  // ---- conversations with Claude (src/ifcSpatial/converse/) ----
+
+  const STEP_LABEL = { find_assets: 'Finding matching assets', get_overview: 'Reading the terminal’s status', get_asset: 'Reading the asset',
+    trace_supply: 'Tracing the electrical supply', check_supply_relationship: 'Checking the supply relationship', get_downstream: 'Finding what it supplies', show_on_map: 'Updating the map' };
+  const NO_SESSION = Object.freeze({ state: () => ({ active: false }), reset() {} });
+  let twinTools = null, converseStep = () => {};
+  const toolsFor = () => (twinTools ??= createTwinTools({
+    network, statusOf: id => statuses.get(id) ?? null, alerts: () => alerts, zoneOf,
+    area: () => (ui.area ? { label: areaScopeLabel(ui.area), inside: ui.area.inside, unknown: ui.area.m?.unknown ?? [] } : null),
+    supplyOf,
+    relationship: (a, b) => {
+      const st = session.state();
+      const { nodeState } = networkState(network, st.active ? st.scenario : null);
+      return checkSupplyRelationship(topo, network, a, b, { scenario: st.active ? st.scenario : null, version: sourceLabel,
+        isLive: p => p.every(x => ['live', 'backup'].includes(nodeState.get(x)) || network.assets.get(x)?.feedThrough) });
+    },
+    downstream: id => investigate('DOWNSTREAM', id, { network, session: NO_SESSION }).targetAssetIds ?? [],
+    facilities: () => facilityRegistry,
+    collection: id => collectionIds(id),
+    documentsOf: id => (ui.docs ? documentsForAsset(ui.docs, id) : null),
+    map: {
+      highlight: (ids, label) => { setAskResults(ids, ui.question, { noun: label || 'assets' }); draw(); },
+      focus: id => focusAsset(id),
+      frame: ids => frame(ids, { pitch: -55, minRange: 300 }),
+      supplyPath: id => { ui.selectedId = id; draw(); },
+      clear: () => { clearAsk(); draw(); },
+    },
+  }));
+  /**
+   * The conversation's memory, kept by the page (Phase 2): numbered asset collections from every answer (Claude's
+   * or the rules'), the last single asset, the clarification waiting for a reply. Reports come from ui.reports.
+   * Earlier entries never change when the selection or the area changes later.
+   */
+  function rememberCollection(ids, question, label) {
+    if (!ids?.length) return;
+    if (ids.length === 1) memory.lastAsset = ids[0];
+    const prev = memory.collections.at(-1);
+    if (prev && prev.assets.length === ids.length && prev.assets.every((id, i) => id === ids[i])) return;
+    memory.collections.push({ id: `C${++memory.seq}`, label: String(label || 'assets').slice(0, 60), question: String(question ?? '').slice(0, 160), assets: ids.slice(0, 40), total: ids.length });
+    if (memory.collections.length > 5) memory.collections.shift();
+  }
+  const collectionIds = id => memory.collections.find(c => c.id === id)?.assets ?? null;
+  /** What Claude is told about the app's state at the start of each turn (no documents, no tokens). */
+  function appContext() {
+    const st = session.state();
+    const reports = [...ui.reports.values()].map(x => x.data).filter(Boolean).slice(-4).map((r, i, all) => ({
+      reportId: r.reportId, order: i + 1, current: r.reportId === ui.lastReport, status: r.status, revision: r.revision ?? 1, kind: r.request?.kind ?? null,
+      about: (r.request?.typeLabels ?? []).map(t => t.plural).join(', ') || null, question: String(r.request?.question ?? '').slice(0, 140), assets: r.assets?.length ?? null,
+      files: (r.artifacts ?? []).filter(a => a.status === 'COMPLETED').map(a => a.type),
+      emailDraft: r.emailDraft ? { exists: true, sent: Boolean(r.emailDraft.sent), attachments: (r.emailDraft.attachmentIds ?? []).length } : null, newest: i === all.length - 1 }));
+    return {
+      model: sourceLabel || null,
+      selectedAsset: ui.inspector ?? ui.selectedId ?? ui.focus?.id ?? null,
+      lastAsset: memory.lastAsset,
+      selectedArea: ui.area ? { label: areaScopeLabel(ui.area), assets: ui.area.inside.size } : null,
+      collections: memory.collections,
+      pendingClarification: memory.clarification,
+      simulation: st.active ? st.label : null,
+      reports,
+    };
+  }
+  function ensureConversation() {
+    return (conversation ??= createConversation({ post: body => converseTools.post(body), tools: toolsFor(), context: appContext, onStep: step => converseStep(step) }));
+  }
+  const dotOf = id => ({ NO_POWER: 'bad', DEGRADED: 'warn', OFFLINE: 'warn', POWERED: 'ok' }[statuses.get(id)?.status] ?? 'neutral');
+  async function converseTurn(question) {
+    const mine = ++askToken;
+    const turnIndex = ui.turn;
+    ui.result = null; ui.question = question;
+    ui.view = { question, kind: 'Ask the Twin', status: 'loading', title: 'Thinking…' };
+    render();
+    converseStep = step => {
+      if (mine !== askToken || step.state !== 'running') return;
+      ui.view = { question, kind: 'Ask the Twin', status: 'loading', title: `${STEP_LABEL[step.tool] ?? 'Working'}…` };
+      render();
+    };
+    const out = await ensureConversation().ask(question);
+    // The context of this turn carried the pending clarification; the reply has used it.
+    if (out.kind !== 'stopped') memory.clarification = null;
+    // A newer question, or Stop: this answer is dropped.
+    if (mine !== askToken || ui.turn !== turnIndex) return;
+    if (working?.token === mine) { working = null; renderAskBusy(); }
+    ui.lastConverse = { kind: out.kind, tools: out.steps.map(x => x.tool), usage: out.usage, feature: out.value?.feature ?? null };
+    if (out.kind === 'stopped') return;
+    if (out.kind === 'error') {
+      // Claude unavailable or out of steps: the rules answer, as before.
+      ui.view = null;
+      askQuestionAs(question, question, { fromLlm: true });
+      return;
+    }
+    if (out.kind === 'feature') {
+      // A built-in feature answers with its own view; the explicit request is shown above it.
+      ui.view = null;
+      nextInterpretedAs = out.value.question;
+      askQuestionAs(out.value.question, question, { fromLlm: true });
+      return;
+    }
+    const v = out.value;
+    if (out.kind === 'clarification') {
+      const options = (v.options ?? []).map((o, i) => ({ n: i + 1, label: o.label, ...(o.assetId ? { assetId: o.assetId } : {}) }));
+      memory.clarification = { question: v.question, options };
+      const ids = options.map(o => o.assetId).filter(Boolean);
+      if (ids.length) setAskResults(ids, question, { noun: 'options' });
+      ui.view = { question, kind: 'Ask the Twin', status: 'answered', say: v.question,
+        choices: options.map(o => ({ label: o.label, question: o.label })) };
+      render();
+      if (ids.length) draw();
+      return;
+    }
+    const [first, ...rest] = String(v.message).trim().split(/\n\s*\n/);
+    const ids = v.assetIds ?? [];
+    if (ids.length) setAskResults(ids, question, { noun: v.collectionLabel || 'assets' });
+    ui.lastAssets = ids.slice(0, 40);
+    const status = ['PARTIAL_ANSWER', 'DATA_UNAVAILABLE'].includes(v.responseType) ? 'limited' : 'answered';
+    ui.view = { question, kind: 'Ask the Twin', status, say: first, lead: rest.join('\n\n') || undefined,
+      groups: ids.length ? [{ label: ids.length === 1 ? 'Asset' : `${ids.length} assets`, tone: 'info', items: ids.slice(0, 60).map(id => ({ id, label: id, dot: dotOf(id), attrs: { 'data-asset': id } })) }] : [],
+      details: v.limitations?.length ? [{ title: 'Limitations', items: v.limitations }] : [],
+      sources: [`Answered by ${converseModel ?? 'Claude'} from the twin’s tools${out.steps.length ? ` (${[...new Set(out.steps.map(x => x.tool.replace(/_/g, ' ')))].join(', ')})` : ''}`, `IFC model ${sourceLabel}`, 'Statuses as recorded in the model; no live SCADA feed'],
+      followUps: (v.followUps ?? []).map(q => ({ label: q, question: q, icon: 'chat', via: 'claude' })),
+      actions: ids.length ? [{ label: 'Show on map', primary: true, attrs: { 'data-act': 'answerFrame' } }] : [] };
+    render();
+    if (ids.length) draw();
   }
   function runScenario(id) {
     const s = SCENARIOS.find(x => x.id === id);
@@ -3378,7 +3537,9 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
   function onClick(event) {
     const t = event.target.closest('button');
     if (!t) return false;
-    if (t.dataset.ask) { askHost.querySelector('.isp-bank').hidden = true; askQuestion(t.dataset.ask); return true; }
+    // A chip the rules made (or the question bank) is a canonical question: the rules answer it directly. A chip
+    // from Claude (a follow-up, a clarification option) goes back to the conversation.
+    if (t.dataset.ask) { askHost.querySelector('.isp-bank').hidden = true; askQuestion(t.dataset.ask, { rulesOnly: converseOn && t.dataset.askVia !== 'claude' }); return true; }
     // The document review: tabs, citation numbers and its actions change only that answer's own DOM —
     // no request, no re-render, the map and the selection as they are.
     if (t.dataset.reportAct) { void reportAction(t); return true; }
@@ -3597,6 +3758,7 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
       plan: ui.lastPlan ? { primaryIntent: ui.lastPlan.primaryIntent, supportingIntents: ui.lastPlan.supportingIntents, target: ui.lastPlan.target, scope: ui.lastPlan.scope.type } : null,
       investigation: ui.lastInvestigation ? { ids: ui.lastInvestigation.ids } : null,
       interpret: { on: llmOn, last: ui.lastInterpret ?? null },
+      converse: { on: converseOn, last: ui.lastConverse ?? null, history: conversation?.history() ?? [], context: converseOn ? appContext() : null },
       alertNames: ui.opsCollapsed || session.state().active ? [] : [...alertTone.keys()], askIds: ui.ask?.ids ?? [], askWidth: askWide ? 'expanded' : 'default', report: ui.lastReport ? { id: ui.lastReport, status: ui.reports.get(ui.lastReport)?.data.status ?? null } : null,
       scenario: session.state().active ? session.state().label : null, preset: ui.preset, counts: overlay.counts(), unpowered: [...unpowered],
       nodeStates: Object.fromEntries(networkState(network, session.state().active ? session.state().scenario : null).nodeState) }),

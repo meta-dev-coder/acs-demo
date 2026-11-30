@@ -202,13 +202,21 @@ export function createDemoHost({
       return send(req, res, 404, { error: 'Not found.' });
     }
 
+    let portMiamiDestination;
+    if (portMiami && read && pathname === '/' && /^portmiami\/?$/i.test(url.searchParams.get('demo') ?? '')) {
+      url.searchParams.delete('demo');
+      portMiamiDestination = `${PORTMIAMI_PATH}/${url.search}`;
+    }
+
     if (!signer.verify(parseCookies(req.headers.cookie)[SESSION_COOKIE])) {
       if (!pathname.startsWith('/api/') && read) {
-        return send(req, res, 302, { error: 'Sign in first.' }, { location: `/login?next=${encodeURIComponent(pathname + url.search)}` });
+        const next = portMiamiDestination ?? pathname + url.search;
+        return send(req, res, 302, { error: 'Sign in first.' }, { location: `/login?next=${encodeURIComponent(next)}` });
       }
       return send(req, res, 401, { error: 'Sign in first.' });
     }
 
+    if (portMiamiDestination) return send(req, res, 302, { error: 'Moved.' }, { location: portMiamiDestination });
     // PortMiami: /portmiami needs its trailing slash, because its data URLs are relative to the page.
     if (pathname === PORTMIAMI_PATH && read) return send(req, res, 301, { error: 'Moved.' }, { location: `${PORTMIAMI_PATH}/${url.search}` });
     // Seagirt: /seagirt opens the IFC Spatial Twin; its APIs read and write (behind the session).

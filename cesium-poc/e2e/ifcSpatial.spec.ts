@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 /**
  * IFC Spatial Twin, in a real browser with real Cesium: the hand-written IFC fixture is converted by
@@ -2171,5 +2171,248 @@ test.describe("IFC Spatial Twin", () => {
     await askQ("cranes");
     await page.waitForTimeout(1500);
     expect(posted.length).toBe(1);
+  });
+
+  test("25 conversations with Claude: tools run on the page, the answer and the map come from their results; features and failures", async ({ page }) => {
+    test.setTimeout(240_000);
+    await mockSpatial(page);
+    // A scripted Claude standing in for /api/ifc-spatial/converse: it reads the tool results the page sends back.
+    const rounds: any[] = [];
+    let failNext = false;
+    await page.route("**/api/ifc-spatial/converse/status", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ enabled: true, model: "scripted-claude" }) }));
+    await page.route("**/api/ifc-spatial/converse", async route => {
+      const body = route.request().postDataJSON();
+      rounds.push(body);
+      if (failNext) { failNext = false; return route.fulfill({ status: 502, contentType: "application/json", body: JSON.stringify({ error: { code: "MODEL", message: "unreachable" } }) }); }
+      const msgs = body.messages;
+      const last = msgs.at(-1).content;
+      const question = String(msgs.filter((m: any) => m.role === "user" && typeof m.content[0]?.text === "string" && /USER: /.test(m.content[0].text)).at(-1)?.content[0].text ?? "").split("USER: ")[1] ?? "";
+      const results = last.filter((b: any) => b.type === "tool_result").map((b: any) => JSON.parse(b.content));
+      const say = (content: any[]) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ content, usage: { in: 1000, cached: 800, out: 60 } }) });
+      const use = (id: string, name: string, input: any) => ({ type: "tool_use", id, name, input });
+      if (/not working/i.test(question)) {
+        if (!results.length) return say([use("t1", "find_assets", { statuses: ["NO_POWER", "DEGRADED", "OFFLINE"], limit: 60 })]);
+        const ids = results[0].items.map((a: any) => a.id);
+        return say([use("t2", "give_answer", { message: `${ids.length} assets are not working normally.\n\nThis is their recorded operational status, not a mechanical diagnosis.`, assetIds: ids, responseType: "ASSET_COLLECTION", limitations: ["No live SCADA feed."], followUps: ["Why has STS-05 no power?"] })]);
+      }
+      if (/how many substations/i.test(question)) {
+        if (!results.length) return say([use("o1", "get_overview", {})]);
+        const o = results[0];
+        return say([use("o2", "give_answer", { message: `The model has ${o.byType.SUBSTATION ?? 0} assets typed as substations and ${o.substations.length} substation facilities.`, responseType: "CONVERSATIONAL_ANSWER" })]);
+      }
+      if (/crane five/i.test(question)) return say([use("f1", "use_twin_feature", { feature: "other", question: "What supplies STS-05?" })]);
+      return say([use("z", "give_answer", { message: "I can answer questions about the terminal's electrical network." })]);
+    });
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await openTwin(page, "&screen=ifc-spatial");
+    await ready(page);
+    await openAsk(page);
+    await page.waitForFunction(() => (window as any).__ifcSpatial.state().network.converse?.on === true, null, { timeout: 30_000 });
+    const conv = () => page.evaluate(() => (window as any).__ifcSpatial.state().network.converse);
+    const askQ = async (q: string) => { await page.fill(".isp-askbar input", q); await page.press(".isp-askbar input", "Enter"); };
+    const settledTurn = (n: number) => page.waitForFunction(k => document.querySelectorAll(".isp-askp-chat .isp-turn").length >= k && (window as any).__ifcSpatial.state().network.answer?.status !== "loading" && document.querySelector(".isp-askp-chat .isp-turn:last-child .tw-say"), n, { timeout: 60_000 });
+
+    // Layman words: Claude finds the assets with tools; the answer lists them and the map highlights them.
+    await askQ("Which machines are not working?");
+    await settledTurn(1);
+    const notWorking = await page.evaluate(() => (window as any).__ifcSpatial.state().network.askIds);
+    expect(notWorking.length).toBeGreaterThan(0);
+    await expect(page.locator(`${ANSWER} .tw-say`).first()).toContainText(`${notWorking.length} assets are not working normally`);
+    await expect(page.locator(ANSWER)).toContainText("not a mechanical diagnosis");
+    expect((await conv()).last.tools).toEqual(["find_assets"]);
+    expect(rounds.length).toBe(2);
+    expect(rounds[0].messages[0].content[0].text).toMatch(/^APP CONTEXT/);
+    // The tool result Claude received is the page's own engine output.
+    expect(JSON.parse(rounds[1].messages.at(-1).content[0].content).items.length).toBe(notWorking.length);
+
+    // A count the rules could not answer.
+    await askQ("How many substations are there?");
+    await settledTurn(2);
+    await expect(page.locator(`${ANSWER} .tw-say`).first()).toContainText(/The model has \d+ assets typed as substations/);
+    // The second turn carries the first as text only.
+    const third = rounds.at(-2).messages;
+    expect(third[0].content[0].text).toBe("Which machines are not working?");
+    expect(third[1].content[0].text).toMatch(/not working normally/);
+
+    // A built-in feature: Claude hands over an explicit request; the rules' own view answers, with the request shown.
+    await askQ("who keeps crane five going?");
+    await page.waitForFunction(() => /STS-05/.test(document.querySelector(".isp-askp-chat .isp-turn:last-child .isp-understood")?.textContent ?? ""), null, { timeout: 60_000 });
+    await expect(page.locator(".isp-askp-chat .isp-turn:last-child .isp-msg-user p")).toHaveText("who keeps crane five going?");
+    expect((await conv()).last.kind).toBe("feature");
+
+    // Claude unreachable: the rules answer, as before.
+    failNext = true;
+    await askQ("Which transformer supplies power to STS-05?");
+    await page.waitForFunction(() => (window as any).__ifcSpatial.state().network.converse.last?.kind === "error", null, { timeout: 60_000 });
+    await expect(page.locator(".isp-askp-chat .isp-turn:last-child .tw-say").first()).toBeVisible({ timeout: 30_000 });
+    expect((await conv()).history.length).toBe(6);
+  });
+
+  test("26 conversation memory: a clarification card and its reply, references to earlier answers, a changed subject, rules chips noted", async ({ page }) => {
+    test.setTimeout(300_000);
+    await mockSpatial(page);
+    const rounds: any[] = [];
+    await page.route("**/api/ifc-spatial/converse/status", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ enabled: true, model: "scripted-claude" }) }));
+    await page.route("**/api/ifc-spatial/converse", async route => {
+      const body = route.request().postDataJSON();
+      rounds.push(body);
+      const turnText = String(body.messages.filter((m: any) => m.role === "user" && /^APP CONTEXT/.test(m.content[0]?.text ?? "")).at(-1).content[0].text);
+      const ctx = JSON.parse(turnText.split("\n")[1]);
+      const question = turnText.split("USER: ")[1];
+      const results = body.messages.at(-1).content.filter((b: any) => b.type === "tool_result").map((b: any) => JSON.parse(b.content));
+      const say = (content: any[]) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ content, usage: { in: 900, cached: 700, out: 50 } }) });
+      const use = (id: string, name: string, input: any) => ({ type: "tool_use", id, name, input });
+      const picked = ctx.pendingClarification?.options.find((o: any) => question === o.label || (/second/i.test(question) && o.n === 2));
+      if (picked) return say([use("p1", "use_twin_feature", { feature: "outage", question: `What happens if ${picked.assetId} goes offline?` })]);
+      if (/main transformer fails/i.test(question)) {
+        if (!results.length) return say([use("m1", "find_assets", { types: ["TRANSFORMER"], limit: 3 })]);
+        return say([use("m2", "ask_clarification", { question: "Which transformer do you mean?", options: results[0].items.map((a: any) => ({ label: `${a.id} · ${a.name}`, assetId: a.id })) })]);
+      }
+      if (/all substations/i.test(question)) {
+        if (!results.length) return say([use("s1", "find_assets", { types: ["SUBSTATION"], limit: 60 })]);
+        return say([use("s2", "give_answer", { message: `There are ${results[0].total} substations.`, assetIds: results[0].items.map((a: any) => a.id), collectionLabel: "substations" })]);
+      }
+      if (/which of these/i.test(question)) {
+        const c = ctx.collections.at(-1);
+        if (!results.length) return say([use("w1", "find_assets", { collectionId: c.id, statuses: ["POWERED"] })]);
+        return say([use("w2", "give_answer", { message: `${results[0].total} of the ${c.label} are powered.`, assetIds: results[0].items.map((a: any) => a.id) })]);
+      }
+      if (/cranes without power/i.test(question)) {
+        if (!results.length) return say([use("k1", "find_assets", { types: ["CRANE"], statuses: ["NO_POWER"] })]);
+        return say([use("k2", "give_answer", { message: `${results[0].total} cranes have no power.`, assetIds: results[0].items.map((a: any) => a.id) })]);
+      }
+      return say([use("z", "give_answer", { message: "OK." })]);
+    });
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await openTwin(page, "&screen=ifc-spatial");
+    await ready(page);
+    await openAsk(page);
+    await page.waitForFunction(() => (window as any).__ifcSpatial.state().network.converse?.on === true, null, { timeout: 30_000 });
+    const conv = () => page.evaluate(() => (window as any).__ifcSpatial.state().network.converse);
+    const askQ = async (q: string) => { await page.fill(".isp-askbar input", q); await page.press(".isp-askbar input", "Enter"); };
+    const turns = () => page.locator(".isp-askp-chat .isp-turn").count();
+    const answered = (n: number) => page.waitForFunction(k => document.querySelectorAll(".isp-askp-chat .isp-turn").length >= k && (window as any).__ifcSpatial.state().network.answer?.status !== "loading" && document.querySelector(".isp-askp-chat .isp-turn:last-child .tw-say"), n, { timeout: 60_000 });
+    const lastCtx = () => JSON.parse(String(rounds.at(-1).messages.filter((m: any) => m.role === "user" && /^APP CONTEXT/.test(m.content[0]?.text ?? "")).at(-1).content[0].text).split("\n")[1]);
+
+    // Scenario D: an ambiguous request gets a clarification card with the real options, highlighted on the map.
+    await askQ("What happens if the main transformer fails?");
+    await answered(1);
+    const choices = page.locator(`${ANSWER} .tw-choice`);
+    await expect(choices.first()).toBeVisible();
+    const n = await choices.count();
+    expect(n).toBeGreaterThanOrEqual(2);
+    const options = (await conv()).context.pendingClarification.options;
+    expect(options.map((o: any) => o.n)).toEqual(options.map((_: any, i: number) => i + 1));
+    expect((await page.evaluate(() => (window as any).__ifcSpatial.state().network.askIds)).sort()).toEqual(options.map((o: any) => o.assetId).sort());
+    // The reply, typed: "the second one" continues the original request with option 2.
+    await askQ("the second one");
+    await page.waitForFunction(id => (document.querySelector(".isp-askp-chat .isp-turn:last-child .isp-understood")?.textContent ?? "").includes(id), options[1].assetId, { timeout: 60_000 });
+    expect(lastCtx().pendingClarification.options[1].assetId).toBe(options[1].assetId);
+    expect((await conv()).context.pendingClarification).toBeNull();
+
+    // A rules chip (from the built-in answer) is answered by the rules directly, and noted in the conversation.
+    const before = rounds.length;
+    await page.click('.isp-askbar [data-act="bank"]');
+    await page.locator(".isp-bank summary").first().click({ force: true });
+    const ruleChip = page.locator(".isp-bank details[open] .isp-bankq").first();
+    const chipQuestion = await ruleChip.getAttribute("data-ask");
+    await ruleChip.click({ force: true });
+    await page.waitForFunction(t => ((window as any).__ifcSpatial.state().network.converse.history ?? []).some((m: any) => m.role === "user" && m.text === t), chipQuestion, { timeout: 30_000 });
+    expect(rounds.length).toBe(before);
+    expect((await conv()).history.find((m: any, i: number, all: any[]) => all[i - 1]?.text === chipQuestion).text).toMatch(/^\(The twin/);
+
+    // Scenario F: a set, then "which of these" works inside it (its collection id from the context).
+    await askQ("Show me all substations");
+    await answered(await turns());
+    const subs = (await conv()).context.collections.at(-1);
+    expect(subs.label).toBe("substations");
+    await askQ("Which of these are powered?");
+    await answered(await turns());
+    const call = rounds.at(-2).messages.at(-1).content.find((b: any) => b.type === "tool_use") ?? rounds.at(-1).messages.at(-2).content.find((b: any) => b.type === "tool_use");
+    expect(call.input.collectionId).toBe(subs.id);
+    await expect(page.locator(`${ANSWER} .tw-say`).first()).toContainText("of the substations are powered");
+
+    // Scenario K: a clarification, then a different request: the clarification is dropped, the new one answered.
+    await askQ("What happens if the main transformer fails?");
+    await answered(await turns());
+    expect((await conv()).context.pendingClarification).not.toBeNull();
+    await askQ("Actually, show me all cranes without power");
+    await answered(await turns());
+    await expect(page.locator(`${ANSWER} .tw-say`).first()).toContainText("cranes have no power");
+    expect((await conv()).context.pendingClarification).toBeNull();
+  });
+
+  test("27 status questions keep to the type asked: degraded transformers are transformers only (typos tolerated)", async ({ page }) => {
+    // Two transformers and two other assets degraded in the model.
+    const status: Record<string, Record<string, string>> = {};
+    for (const id of ["TX-1", "TX-3", "STS-02", "STS-11"]) status[id] = { PowerStatus: "Powered", StatusFlag: "Overheating", StatusDate: "2026-11-23" };
+    await mockSpatial(page, { status });
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await openTwin(page, "&screen=ifc-spatial");
+    await ready(page);
+    await openAsk(page);
+    const askQ = async (q: string) => { await page.fill(".isp-askbar input", q); await page.press(".isp-askbar input", "Enter"); };
+    const ids = () => page.evaluate(() => (window as any).__ifcSpatial.state().network.askIds as string[]);
+    await askQ("show all degraded assets");
+    await page.waitForFunction(() => (window as any).__ifcSpatial.state().network.askIds.length > 0, null, { timeout: 30_000 });
+    const all = await ids();
+    expect(all.some(id => !/^TX-/.test(id))).toBe(true);
+    await askQ("show all degraded transformer");
+    await page.waitForFunction(n => { const a = (window as any).__ifcSpatial.state().network.askIds; return a.length && a.length < n; }, all.length, { timeout: 30_000 });
+    const tx = await ids();
+    expect(tx.length).toBeGreaterThan(0);
+    expect(tx.every(id => /^TX-/.test(id))).toBe(true);
+    expect(tx.sort()).toEqual(all.filter(id => /^TX-/.test(id)).sort());
+    await expect(page.locator(ANSWER)).toContainText(/degraded transformers?/i);
+    await askQ("which tranformers are degraded");
+    await page.waitForTimeout(1500);
+    expect((await ids()).sort()).toEqual(tx);
+  });
+
+  // Audit baseline (ASK_BASELINE=<file>): the five conversations from the conversational-Ask spec, answered by
+  // the current code (rules only, Claude reading off). Records what each turn answered; asserts nothing.
+  test("zz ask baseline", async ({ page }) => {
+    test.skip(!process.env.ASK_BASELINE, "audit only");
+    test.setTimeout(600_000);
+    await mockSpatial(page);
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await openTwin(page, "&screen=ifc-spatial");
+    await ready(page);
+    await openAsk(page);
+    const out: any[] = [];
+    const askQ = async (conv: string, q: string) => {
+      const before = await page.locator(".isp-askp-chat .isp-turn").count();
+      await page.fill(".isp-askbar input", q); await page.press(".isp-askbar input", "Enter");
+      await page.waitForFunction(n => document.querySelectorAll(".isp-askp-chat .isp-turn").length > n, before, { timeout: 30_000 });
+      await page.waitForFunction(() => { const a = (window as any).__ifcSpatial.state().network.answer; return !a || a.status !== "loading"; }, null, { timeout: 60_000 }).catch(() => {});
+      await page.waitForTimeout(1500);
+      const st = await page.evaluate(() => { const n = (window as any).__ifcSpatial.state().network; return { answer: n.answer, area: Boolean(n.area), askIds: n.askIds?.length ?? null, report: n.report }; });
+      const text = (await page.locator(ANSWER).first().innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 420);
+      out.push({ conv, q, ...st, text });
+    };
+    // 2 first, on the fresh view: an area around the western cranes, then the two questions.
+    const btn = page.locator(".isp-askp-areabtn");
+    await btn.click();
+    await page.locator(".isp-askp-areamenu").getByRole("menuitem", { name: "Draw rectangle" }).click();
+    const pts = await page.evaluate(list => list.map(id => (window as any).__ifcSpatial.assetScreenPosition(id)), ["STS-04", "STS-05", "STS-06"]);
+    const xs = pts.map((p: any) => p.x), ys = pts.map((p: any) => p.y);
+    await page.mouse.move(Math.min(...xs) - 28, Math.min(...ys) - 28); await page.mouse.down();
+    await page.mouse.move((Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2, { steps: 4 });
+    await page.mouse.move(Math.max(...xs) + 28, Math.max(...ys) + 28, { steps: 4 }); await page.mouse.up();
+    await page.waitForFunction(() => (window as any).__ifcSpatial.state().network.area, null, { timeout: 30_000 });
+    await page.waitForTimeout(1500);
+    await askQ("2", "Which assets are degraded in this area?");
+    await askQ("2", "What needs to be fixed?");
+    // The rest on a fresh page, with no area.
+    await page.reload();
+    await page.waitForFunction(() => (window as any).__seagirt, null, { timeout: 90_000 });
+    await ready(page);
+    await openAsk(page);
+    await askQ("1", "Prepare a transformer report");
+    await askQ("1", "Send this report.");
+    await askQ("3", "Which machines are not working?");
+    await askQ("4", "Is USS-1 supplying power to USS-2?");
+    await askQ("5", "How many substations are there?");
+    writeFileSync(process.env.ASK_BASELINE!, JSON.stringify(out, null, 2));
   });
 });

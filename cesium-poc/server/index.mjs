@@ -15,6 +15,7 @@ import { createApsApi } from './aps/api.mjs';
 import { createIfcSpatialApi } from './ifcSpatial/api.mjs';
 import { createGmailApi } from './gmail/api.mjs';
 import { createInterpretApi } from './ifcSpatial/interpret.mjs';
+import { createConverseApi } from './ifcSpatial/converse.mjs';
 
 /** The Autodesk sign-in and the IFC Spatial Twin routes that use its session. */
 function apsHandlers({ env, logger }) {
@@ -22,7 +23,7 @@ function apsHandlers({ env, logger }) {
   const ifcSpatial = createIfcSpatialApi({ aps, logger });
   // Report emails through the user's Gmail: its own Google sign-in (server/gmail/), independent of APS.
   // Seagirt questions its rules did not understand, read by Claude (off unless SEAGIRT_ASK_LLM=on); before ifcSpatial.
-  return [aps, createInterpretApi({ env, logger }), ifcSpatial, createGmailApi({ env, logger, reports: ifcSpatial.reportAccess })];
+  return [aps, createInterpretApi({ env, logger }), createConverseApi({ env, logger }), ifcSpatial, createGmailApi({ env, logger, reports: ifcSpatial.reportAccess })];
 }
 
 export function createApiServer({ config = loadConfig(), env = process.env, logger = console,

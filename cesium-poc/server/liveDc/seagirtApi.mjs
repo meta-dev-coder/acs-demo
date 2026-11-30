@@ -10,6 +10,7 @@ import { createApsApi } from '../aps/api.mjs';
 import { createIfcSpatialApi } from '../ifcSpatial/api.mjs';
 import { createGmailApi } from '../gmail/api.mjs';
 import { createInterpretApi } from '../ifcSpatial/interpret.mjs';
+import { createConverseApi } from '../ifcSpatial/converse.mjs';
 
 /**
  * @param {object} o
@@ -23,7 +24,9 @@ export function createSeagirtApis({ env = process.env, logger = console, stateDi
   // Questions the rules did not understand, read by Claude with I-595's key (off unless SEAGIRT_ASK_LLM=on). Before
   // ifcSpatial, which answers every other /api/ifc-spatial/* path; its daily usage is kept in the state directory.
   const interpret = createInterpretApi({ env, logger, stateDir: join(stateDir, 'ifc-spatial') });
+  // Conversations with Claude (off unless SEAGIRT_CONVERSE=on): one model round per request; the page runs the tools.
+  const converse = createConverseApi({ env, logger, stateDir: join(stateDir, 'ifc-spatial') });
   const has = (...keys) => keys.every(k => String(env[k] ?? '').trim());
-  return { handlers: [aps, interpret, ifcSpatial, gmail], configured: { aps: has('APS_CLIENT_ID', 'APS_CLIENT_SECRET') && (aps.authMode === 'app' || has('APS_CALLBACK_URL')), apsMode: aps.authMode,
-    gmail: has('GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REDIRECT_URI'), llm: interpret.enabled ? interpret.label : null } };
+  return { handlers: [aps, interpret, converse, ifcSpatial, gmail], configured: { aps: has('APS_CLIENT_ID', 'APS_CLIENT_SECRET') && (aps.authMode === 'app' || has('APS_CALLBACK_URL')), apsMode: aps.authMode,
+    gmail: has('GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REDIRECT_URI'), llm: interpret.enabled ? interpret.label : null, converse: converse.enabled ? converse.label : null } };
 }

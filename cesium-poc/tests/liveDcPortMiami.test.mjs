@@ -66,6 +66,22 @@ describe('demo host: PortMiami at /portmiami/', () => {
     assert.deepEqual(pm.calls, [], 'nothing reaches PortMiami without a session');
   });
 
+  test('root demo links open PortMiami with or without an existing session', async () => {
+    for (const demo of ['portmiami', 'portmiami/', 'portmiami%2F']) {
+      const path = `/?demo=${demo}`;
+      const signedOut = await fetch(`${base}${path}`, { redirect: 'manual' });
+      assert.equal(signedOut.status, 302);
+      assert.equal(signedOut.headers.get('location'), '/login?next=%2Fportmiami%2F');
+
+      const signedIn = await get(path);
+      assert.equal(signedIn.status, 302);
+      assert.equal(signedIn.headers.get('location'), '/portmiami/');
+    }
+    const page = await get('/?demo=portmiami/&view=map', { redirect: 'follow' });
+    assert.equal(new URL(page.url).pathname + new URL(page.url).search, '/portmiami/?view=map');
+    assert.match(await page.text(), /PortMiami fixture/);
+  });
+
   test('serves its frontend, with the trailing slash its relative data URLs need', async () => {
     const bare = await get('/portmiami');
     assert.equal(bare.status, 301);

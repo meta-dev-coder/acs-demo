@@ -132,6 +132,7 @@ export function renderChatAnswer(v, { describe = () => null } = {}) {
   return `${bubble}
     ${v.asset ? assetCardHtml(v.asset) : ''}${v.relation ? relationHtml(v.relation) : ''}${v.collection ? collectionHtml(v.collection) : ''}${metrics}${groups}${v.html ? `<div class="tw-card tw-legacy">${v.html}</div>` : ''}${bullets}${v.extraHtml ? `<div class="tw-extra">${v.extraHtml}</div>` : ''}
     ${actions ? `<div class="tw-btns">${actions}</div>` : ''}
-    ${suggestions.length ? `<div class="tw-suggest"><h5>Suggested questions</h5>${suggestions.map(f => `<button type="button" class="tw-chip" data-ask="${esc(f.question)}">${ASK_ICONS[f.icon] ?? ASK_ICONS.bolt}<span>${esc(f.label)}</span></button>`).join('')}</div>` : ''}
+    ${v.choices?.length ? `<div class="tw-choices" role="group" aria-label="Choose one"><h5>Choose one, or type your answer</h5>${v.choices.map((c, i) => `<button type="button" class="tw-choice" data-ask="${esc(c.question)}" data-ask-via="claude"><b>${i + 1}</b><span>${esc(c.label)}</span></button>`).join('')}</div>` : ''}
+    ${suggestions.length ? `<div class="tw-suggest"><h5>Suggested questions</h5>${suggestions.map(f => `<button type="button" class="tw-chip" data-ask="${esc(f.question)}"${f.via ? ` data-ask-via="${esc(f.via)}"` : ''}>${ASK_ICONS[f.icon] ?? ASK_ICONS.bolt}<span>${esc(f.label)}</span></button>`).join('')}</div>` : ''}
     ${sourcesHtml}`;
 }
