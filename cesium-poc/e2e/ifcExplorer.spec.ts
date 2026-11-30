@@ -79,7 +79,7 @@ const fake = (page: Page) => page.evaluate(() => { const f = (window as any).__f
 const ready = (page: Page) => page.waitForFunction(() => (window as any).__ifc?.state().phase === "ready", null, { timeout: 30_000 });
 
 async function openTwin(page: Page, query = "") {
-  await page.goto(`/?demo=seagirt${query}`);
+  await page.goto(`/?demo=seagirt${query || "&screen=twin"}`);   // no screen opens the IFC Spatial Twin
   await page.waitForFunction(() => (window as any).__seagirt, null, { timeout: 90_000 });
 }
 
@@ -111,7 +111,7 @@ test.describe("IFC Model Explorer", () => {
     await expect(page.locator(".ifx")).toBeHidden();
     await expect(page.locator("#cesiumContainer")).toBeVisible();
     await expect(page.locator(".sg-panel")).toBeVisible();
-    expect(page.url()).not.toContain("screen=");
+    expect(page.url()).toContain("screen=twin");   // ?demo=seagirt alone would open the IFC Spatial Twin
     const after = await twin(page);
     expect(after.screen).toBe("twin");
     expect(after.scenario).toEqual(before.scenario);

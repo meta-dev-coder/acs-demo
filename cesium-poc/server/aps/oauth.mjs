@@ -32,7 +32,10 @@ export function loadApsConfig(env = process.env) {
   const clientId = trimmed(env.APS_CLIENT_ID);
   const clientSecret = trimmed(env.APS_CLIENT_SECRET);
   const callbackUrl = trimmed(env.APS_CALLBACK_URL);
-  const missing = [['APS_CLIENT_ID', clientId], ['APS_CLIENT_SECRET', clientSecret], ['APS_CALLBACK_URL', callbackUrl]]
+  // APS_AUTH_MODE=app: the server reads ACC with the app's own (two-legged) token, so no one signs in to
+  // Autodesk. It needs the client id added as a Custom Integration in the ACC account. No callback is used.
+  const authMode = /^(app|two-legged|2-legged)$/i.test(trimmed(env.APS_AUTH_MODE)) ? 'app' : 'user';
+  const missing = [['APS_CLIENT_ID', clientId], ['APS_CLIENT_SECRET', clientSecret], ...(authMode === 'app' ? [] : [['APS_CALLBACK_URL', callbackUrl]])]
     .filter(([, value]) => !value).map(([name]) => name);
   const problems = [];
   let callback = null;
@@ -44,7 +47,7 @@ export function loadApsConfig(env = process.env) {
   }
   const fileNames = trimmed(env.APS_TARGET_FILES).split(',').map(trimmed).filter(Boolean);
   return {
-    clientId, clientSecret, callbackUrl, callback,
+    clientId, clientSecret, callbackUrl, callback, authMode,
     scope: trimmed(env.APS_SCOPE) || DEFAULT_SCOPE,
     projectName: trimmed(env.APS_TARGET_PROJECT_NAME) || DEFAULT_PROJECT_NAME,
     fileNames: fileNames.length ? fileNames : DEFAULT_FILE_NAMES,
@@ -170,6 +173,11 @@ export function exchangeCode(config, { code, verifier }, options) {
 /** `options.scope` narrows the new access token (it must be within the original grant). */
 export function refreshTokens(config, refreshToken, { scope = config.scope, ...options } = {}) {
   return tokenRequest(config, { grant_type: 'refresh_token', refresh_token: refreshToken, scope }, options);
+}
+
+/** A two-legged (app) token: no user, the app's own access in the accounts it was added to. */
+export function appTokens(config, { scope = config.scope, ...options } = {}) {
+  return tokenRequest(config, { grant_type: 'client_credentials', scope }, options);
 }
 
 /**

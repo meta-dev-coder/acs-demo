@@ -24,6 +24,6 @@ export function createSeagirtApis({ env = process.env, logger = console, stateDi
   // ifcSpatial, which answers every other /api/ifc-spatial/* path; its daily usage is kept in the state directory.
   const interpret = createInterpretApi({ env, logger, stateDir: join(stateDir, 'ifc-spatial') });
   const has = (...keys) => keys.every(k => String(env[k] ?? '').trim());
-  return { handlers: [aps, interpret, ifcSpatial, gmail], configured: { aps: has('APS_CLIENT_ID', 'APS_CLIENT_SECRET', 'APS_CALLBACK_URL'),
+  return { handlers: [aps, interpret, ifcSpatial, gmail], configured: { aps: has('APS_CLIENT_ID', 'APS_CLIENT_SECRET') && (aps.authMode === 'app' || has('APS_CALLBACK_URL')), apsMode: aps.authMode,
     gmail: has('GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REDIRECT_URI'), llm: interpret.enabled ? interpret.label : null } };
 }

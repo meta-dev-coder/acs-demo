@@ -100,7 +100,7 @@ const spatial = (page: Page) => page.evaluate(() => (window as any).__ifcSpatial
 const ready = (page: Page) => page.waitForFunction(() => ["ready", "error"].includes((window as any).__ifcSpatial?.state().phase), null, { timeout: 60_000 });
 
 async function openTwin(page: Page, query = "") {
-  await page.goto(`/?demo=seagirt${query}${query.includes("screen=ifc-spatial") ? "&more=1" : ""}`);   // the More menu is hidden unless ?more=1
+  await page.goto(`/?demo=seagirt${query.includes("screen=") ? query : `${query}&screen=twin`}${query.includes("screen=ifc-spatial") ? "&more=1" : ""}`);   // no screen opens the IFC Spatial Twin; More is hidden unless ?more=1
   await page.waitForFunction(() => (window as any).__seagirt, null, { timeout: 90_000 });
 }
 
@@ -130,7 +130,7 @@ test.describe("IFC Spatial Twin", () => {
     expect(s.phase).toBe("ready");
     expect(s.modelLoaded).toBe(true);
     expect(s.primitives).toBe(1);
-    expect(page.url()).toContain("screen=ifc-spatial");
+    expect(page.url()).not.toContain("screen=");   // the default screen: ?demo=seagirt alone opens it
     await expect(page.locator(".isp .cesium-widget")).toHaveCount(1);
     await expect(page.locator("#cesiumContainer")).toBeHidden();
     for (const chrome of [".sg-top", ".sg-panel", ".sg-ask"]) await expect(page.locator(chrome)).toBeHidden();
@@ -150,6 +150,7 @@ test.describe("IFC Spatial Twin", () => {
     await expect(page.locator("#cesiumContainer")).toBeVisible();
     const after = await page.evaluate(() => (window as any).__seagirt.state());
     expect(after.screen).toBe("twin");
+    expect(page.url()).toContain("screen=twin");   // a reload stays on the map
     expect(after.scenario).toEqual(before.scenario);
     expect(after.investigation?.title).toBe(before.investigation?.title);
     expect(after.markerStatus).toEqual(before.markerStatus);
@@ -2101,5 +2102,17 @@ test.describe("IFC Spatial Twin", () => {
     expect(calls.interpret.length).toBe(3);
     await expect(page.locator(`${ANSWER} .isp-understood`)).toHaveCount(0);
     expect((await last()).rewritten).toBeNull();
+  });
+
+  test("22 ?demo=seagirt opens the IFC Spatial Twin by default, and the address is left as typed", async ({ page }) => {
+    await mockSpatial(page);
+    await page.goto("/?demo=seagirt");
+    await page.waitForFunction(() => (window as any).__seagirt, null, { timeout: 90_000 });
+    await ready(page);
+    expect((await page.evaluate(() => (window as any).__seagirt.state())).screen).toBe("ifc-spatial");
+    // The IFC loader covers the page until the first frame is drawn (capped at 10 s).
+    await expect(page.locator("#i595-boot-loader")).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.locator(".isp")).toBeVisible();
+    expect(new URL(page.url()).search).toBe("?demo=seagirt");
   });
 });

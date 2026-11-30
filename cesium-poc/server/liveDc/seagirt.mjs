@@ -58,7 +58,7 @@ export async function loadSeagirt({ env = process.env, logger = console, importM
   mkdirSync(stateDir, { recursive: true });
   const mod = await importModule(pathToFileURL(join(dir, 'api.mjs')).href);
   const { handlers, configured } = mod.createSeagirtApis({ env, logger, stateDir });
-  logger.log?.(`live-dc seagirt: on at ${SEAGIRT_PATH}/ (state in ${stateDir}; Autodesk sign-in ${configured.aps ? 'configured' : 'not configured: set APS_CLIENT_ID, APS_CLIENT_SECRET, APS_CALLBACK_URL'}; Gmail ${configured.gmail ? 'configured' : 'not configured'}; question reading by Claude ${configured.llm ? `on: ${configured.llm}` : 'off'})`);
+  logger.log?.(`live-dc seagirt: on at ${SEAGIRT_PATH}/ (state in ${stateDir}; Autodesk ${!configured.aps ? 'sign-in not configured: set APS_CLIENT_ID, APS_CLIENT_SECRET, APS_CALLBACK_URL (or APS_AUTH_MODE=app)' : configured.apsMode === 'app' ? 'app access (no sign-in)' : 'sign-in configured'}; Gmail ${configured.gmail ? 'configured' : 'not configured'}; question reading by Claude ${configured.llm ? `on: ${configured.llm}` : 'off'})`);
   return {
     stateDir, configured,
     async handle(req, res) {

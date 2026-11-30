@@ -16,13 +16,16 @@
  *   GET /api/aps/viewer-token  a short-lived viewables:read token for the Autodesk Viewer
  *   GET /api/aps/logout     forgets this browser's session and tokens
  *
+ * With APS_AUTH_MODE=app nobody signs in: every request uses the app's two-legged token (cached until
+ * shortly before it expires), which reads what the ACC account's Custom Integration grants the app.
+ *
  * The browser gets an opaque session id in an HttpOnly cookie and sanitized JSON. Tokens, the
  * client secret and PKCE verifiers never leave this side, and nothing here logs them. No CORS
  * header is sent: another origin must not be able to read a signed-in user's project data.
  */
 import { fileURLToPath } from 'node:url';
 import {
-  ApsError, authorizeUrl, checkCredentials, createPkce, exchangeCode, loadApsConfig, newState,
+  ApsError, appTokens, authorizeUrl, checkCredentials, createPkce, exchangeCode, loadApsConfig, newState,
   refreshTokens, sameSecret, tokenRecord,
 } from './oauth.mjs';
 import { createDataClient, derivativeManifest, discoverHubs, findFiles, itemVersions, listHubs, listProjects, topFolders } from './dataManagement.mjs';
@@ -51,6 +54,8 @@ export function createApsApi({ env = process.env, fetchImpl = fetch, now = Date.
   const sessions = store ?? createSessionStore(env, { logger, defaultPath: storePath });
   const secure = config.callback?.protocol === 'https:';
   const filesCache = new Map();
+  const appMode = config.authMode === 'app';
+  if (appMode && config.configured) logger.log?.('aps: app access (APS_AUTH_MODE=app): ACC is read with the app\'s own token; no Autodesk sign-in.');
 
   if (!config.configured) {
     const why = [...config.missing.map(name => `${name} not set`), ...config.problems].join('; ');
@@ -113,6 +118,19 @@ export function createApsApi({ env = process.env, fetchImpl = fetch, now = Date.
     });
   }
 
+  /** The app's own token for `scope`, reused until shortly before it expires; one request in flight per scope. */
+  const appCache = new Map();
+  function appToken(scope = config.scope, rejected = null) {
+    return serialized(`app|${scope}`, async () => {
+      const cached = appCache.get(scope);
+      if (cached && cached.accessToken !== rejected && cached.expiresAt - REFRESH_MARGIN_MS > now()) return cached;
+      const record = tokenRecord(await appTokens(config, { fetchImpl, scope }), { now: now(), requestedScope: scope });
+      const entry = { accessToken: record.accessToken, expiresAt: record.expiresAt, scope: record.scope };
+      appCache.set(scope, entry);
+      return entry;
+    });
+  }
+
   async function accessToken(id) {
     const tokens = sessions.get(id)?.tokens;
     if (!tokens) throw new ApsError('NOT_AUTHENTICATED', 401, 'Not signed in to Autodesk.', 'Open /api/aps/login to sign in.');
@@ -145,6 +163,10 @@ export function createApsApi({ env = process.env, fetchImpl = fetch, now = Date.
 
   function clientFor(req) {
     if (!config.configured) throw notConfigured();
+    if (appMode) {
+      return createDataClient({ fetchImpl, getToken: async () => (await appToken()).accessToken,
+        refresh: async rejected => (await appToken(config.scope, rejected)).accessToken });
+    }
     const current = sessionOf(req);
     if (!current?.session.tokens) throw new ApsError('NOT_AUTHENTICATED', 401, 'Not signed in to Autodesk.', 'Open /api/aps/login to sign in.');
     if (!hasScope(current.session.tokens.scope, 'data:read')) {
@@ -159,8 +181,11 @@ export function createApsApi({ env = process.env, fetchImpl = fetch, now = Date.
       'Add APS_CLIENT_ID, APS_CLIENT_SECRET and APS_CALLBACK_URL to cesium-poc/.env.local and restart the dev server.');
   }
 
-  const noHubs = () => new ApsError('HUB_INACCESSIBLE', 403, 'This Autodesk account can see no hubs through this app.',
-    'In the Forma hub\'s Account Admin, add the client id as a Custom Integration, and sign in with an account that is a member of that hub.');
+  const noHubs = () => (appMode
+    ? new ApsError('HUB_INACCESSIBLE', 403, 'The app has not been given access to any ACC account.',
+      `An ACC account admin must add the client id (ending ${config.clientId.slice(-4)}) under Account Admin → Custom Integrations, with access to the project.`)
+    : new ApsError('HUB_INACCESSIBLE', 403, 'This Autodesk account can see no hubs through this app.',
+      'In the Forma hub\'s Account Admin, add the client id as a Custom Integration, and sign in with an account that is a member of that hub.'));
 
   /** The target project, found by name across every accessible hub (or the one given). */
   async function targetProject(client, hubId) {
@@ -220,7 +245,7 @@ export function createApsApi({ env = process.env, fetchImpl = fetch, now = Date.
   /** The target project's IFC files for this request's session, cached per session (FILES_TTL_MS). */
   async function projectFiles(req, { hubId = null, refresh = false } = {}) {
     const client = clientFor(req);
-    const key = `${sessionOf(req).id}|${hubId ?? ''}`;
+    const key = `${appMode ? 'app' : sessionOf(req).id}|${hubId ?? ''}`;
     const hit = filesCache.get(key);
     if (hit && now() - hit.at < (refresh ? FILES_REFRESH_MIN_MS : FILES_TTL_MS)) return hit.payload;
     const payload = await files(client, hubId);
@@ -255,9 +280,13 @@ export function createApsApi({ env = process.env, fetchImpl = fetch, now = Date.
 
   function login(req, res, url) {
     if (!config.configured) return errorPage(res, notConfigured());
+    // App access: nothing to sign in to; go back to where the button was.
+    if (appMode) { res.writeHead(302, headers({ location: safeReturnTo(url.searchParams.get('returnTo')) ?? '/' })); return res.end(); }
     // The cookie set here must come back on the callback, which only happens on the callback's host.
     // Opened as 127.0.0.1 with a localhost callback, it would be lost, so start over on that host.
-    if (req.headers?.host && req.headers.host !== config.callback.host) {
+    // Not behind CloudFront: there the browser's host is the distribution's, and the Host the origin
+    // sees may be the origin's own name, so redirecting would loop.
+    if (req.headers?.host && req.headers.host !== config.callback.host && !req.headers['x-amz-cf-id']) {
       res.writeHead(302, headers({ location: `${config.callback.origin}${APS_BASE}/login${url.search}` }));
       return res.end();
     }
@@ -275,6 +304,7 @@ export function createApsApi({ env = process.env, fetchImpl = fetch, now = Date.
 
   async function callback(req, res, url) {
     if (!config.configured) return errorPage(res, notConfigured());
+    if (appMode) { res.writeHead(302, headers({ location: '/' })); return res.end(); }
     const params = url.searchParams;
     const current = sessionOf(req);
     const state = params.get('state');
@@ -322,9 +352,10 @@ ${missingScope ? `<p class="err">The granted scope "${escapeHtml(tokens.scope)}"
   }
 
   async function status(req, res, url) {
-    const tokens = sessionOf(req)?.session.tokens ?? null;
+    const tokens = appMode ? null : sessionOf(req)?.session.tokens ?? null;
     const payload = {
       configured: config.configured,
+      authMode: config.authMode,
       missingEnv: config.missing,
       configProblems: config.problems,
       // The client id is public (it is in every authorize URL); the tail is enough to tell which app
@@ -335,7 +366,7 @@ ${missingScope ? `<p class="err">The granted scope "${escapeHtml(tokens.scope)}"
       targetProjectName: config.projectName,
       targetFiles: config.fileNames,
       sessionStorage: sessions.kind,
-      authenticated: Boolean(tokens),
+      authenticated: appMode ? config.configured : Boolean(tokens),
       ...(tokens ? {
         grantedScope: tokens.scope || null,
         hasDataRead: hasScope(tokens.scope, 'data:read'),
@@ -347,7 +378,7 @@ ${missingScope ? `<p class="err">The granted scope "${escapeHtml(tokens.scope)}"
     };
     if (url.searchParams.get('test') === '1') {
       payload.test = await checkCredentials(config, { fetchImpl });
-      if (tokens && config.configured) {
+      if ((tokens || appMode) && config.configured) {
         try {
           const hubs = await listHubs(clientFor(req));
           payload.test.dataApi = { ok: true, hubCount: hubs.length };
@@ -398,9 +429,13 @@ ${missingScope ? `<p class="err">The granted scope "${escapeHtml(tokens.scope)}"
         }
         case `${APS_BASE}/viewer-token`: {
           if (!config.configured) throw notConfigured();
-          const current = sessionOf(req);
-          if (!current?.session.tokens) throw new ApsError('NOT_AUTHENTICATED', 401, 'Not signed in to Autodesk.', 'Open /api/aps/login to sign in.');
-          const token = await viewerToken(current.id);
+          let token;
+          if (appMode) token = await appToken(VIEWER_SCOPE);
+          else {
+            const current = sessionOf(req);
+            if (!current?.session.tokens) throw new ApsError('NOT_AUTHENTICATED', 401, 'Not signed in to Autodesk.', 'Open /api/aps/login to sign in.');
+            token = await viewerToken(current.id);
+          }
           // The shape the Autodesk Viewer's getAccessToken callback expects. Short-lived and view-only.
           sendJson(res, 200, { access_token: token.accessToken, expires_in: Math.max(0, Math.round((token.expiresAt - now()) / 1000)), scope: VIEWER_SCOPE });
           break;
@@ -430,6 +465,7 @@ ${missingScope ? `<p class="err">The granted scope "${escapeHtml(tokens.scope)}"
      */
     dataClient: req => clientFor(req),
     projectFiles,
-    sessionId: req => sessionOf(req)?.id ?? null,
+    sessionId: req => (appMode ? 'app' : sessionOf(req)?.id ?? null),
+    authMode: config.authMode,
   };
 }

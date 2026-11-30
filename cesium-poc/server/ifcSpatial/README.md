@@ -1,6 +1,6 @@
 # IFC Spatial Twin: IFC from Autodesk Forma → glTF → Cesium
 
-The screen `?demo=seagirt&screen=ifc-spatial` (rail entry **IFC Spatial Twin**) draws the IFC models stored
+The screen `?demo=seagirt` (the default; also `&screen=ifc-spatial`; rail entry **IFC Spatial Twin**; the electrical map is `&screen=twin`) draws the IFC models stored
 in Autodesk Forma on the Cesium globe. Autodesk is the file repository only; no Autodesk Viewer is
 loaded. The earlier Autodesk Viewer explorer is still reachable at `?screen=ifc` as a legacy/debug view.
 

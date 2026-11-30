@@ -14,7 +14,7 @@ const env = { APS_CLIENT_ID: 'client-abc', APS_CLIENT_SECRET: SECRET, APS_CALLBA
 const quiet = { info() {}, warn() {}, error() {} };
 
 /** A stand-in for Autodesk: the token endpoint plus a hub, a project, folders, items and versions. */
-function fakeAutodesk({ hubs = [{ id: 'b.hub1', name: 'Forma Hub' }], projectsStatus = 200, scope = 'data:read viewables:read', omitDisplay = false } = {}) {
+function fakeAutodesk({ hubs = [{ id: 'b.hub1', name: 'Forma Hub' }], projectsStatus = 200, scope = 'data:read viewables:read', omitDisplay = false, appGranted = true } = {}) {
   const calls = [];
   let issued = 0;
   const validData = new Set();
@@ -45,7 +45,7 @@ function fakeAutodesk({ hubs = [{ id: 'b.hub1', name: 'Forma Hub' }], projectsSt
       const body = new URLSearchParams(init.body);
       const auth = Buffer.from(String(init.headers.authorization).replace('Basic ', ''), 'base64').toString();
       if (auth !== `client-abc:${SECRET}`) return json(401, { error: 'invalid_client', error_description: 'The client_id or client_secret is invalid' });
-      if (body.get('grant_type') === 'client_credentials') return json(200, { access_token: '2legged', expires_in: 3599 });
+      if (body.get('grant_type') === 'client_credentials') { validData.add('2legged'); return json(200, { access_token: '2legged', expires_in: 3599, scope: body.get('scope') }); }
       if (body.get('grant_type') === 'authorization_code') {
         if (body.get('redirect_uri') !== env.APS_CALLBACK_URL) return json(400, { error: 'invalid_grant', error_description: 'redirect_uri does not match' });
         if (body.get('code') !== 'good-code') return json(400, { error: 'invalid_grant', error_description: 'code expired' });
@@ -67,6 +67,8 @@ function fakeAutodesk({ hubs = [{ id: 'b.hub1', name: 'Forma Hub' }], projectsSt
     if (url.pathname.startsWith('/modelderivative/')) return json(200, { status: 'success', progress: 'complete', derivatives: [{ outputType: 'svf2', status: 'success' }] });
     const token = String(init.headers?.authorization ?? '').replace('Bearer ', '');
     if (!validData.has(token)) return json(401, { developerMessage: 'The token is invalid' });
+    // An app that no ACC account added as a Custom Integration sees no hubs.
+    if (token === '2legged' && !appGranted && url.pathname === '/project/v1/hubs') return json(200, { data: [] });
     const route = routes[url.pathname + url.search];
     return route ? route() : json(404, { errors: [{ detail: `no route ${url.pathname}` }] });
   }
@@ -80,9 +82,9 @@ function makeApi(options = {}) {
   const fetchImpl = options.fetchImpl ?? fakeAutodesk(options.autodesk);
   const api = createApsApi({ env: options.env ?? env, fetchImpl, now: () => clock, logger: quiet, store: options.store ?? createMemoryStore() });
   let cookie = '';
-  async function call(path, { host = 'localhost:5188', useCookie = true } = {}) {
+  async function call(path, { host = 'localhost:5188', useCookie = true, extra = {} } = {}) {
     let status, headers = {}, body = '';
-    const handled = await api.handle({ url: path, method: 'GET', headers: { host, ...(useCookie && cookie ? { cookie } : {}) } }, {
+    const handled = await api.handle({ url: path, method: 'GET', headers: { host, ...extra, ...(useCookie && cookie ? { cookie } : {}) } }, {
       writeHead(code, h = {}) { status = code; headers = h; }, end(value) { body = value ?? ''; },
     });
     if (headers['set-cookie']) cookie = [].concat(headers['set-cookie'])[0].split(';')[0];
@@ -144,6 +146,14 @@ test('login opened on another host restarts on the callback host, so the cookie 
   assert.equal(login.status, 302);
   assert.equal(login.headers.location, 'http://localhost:5188/api/aps/login?returnTo=/x');
   assert.equal(login.headers['set-cookie'], undefined);
+});
+
+test('behind CloudFront the login is not sent to another host (the origin Host may differ), so it cannot loop', async () => {
+  const harness = makeApi({ env: { ...env, APS_CALLBACK_URL: 'https://twin.example.com/api/aps/callback' } });
+  const login = await harness.call('/api/aps/login?returnTo=/x', { host: 'origin.example.com:8095', extra: { 'x-amz-cf-id': 'abc' } });
+  assert.equal(login.status, 302);
+  assert.match(login.headers.location, /^https:\/\/developer\.api\.autodesk\.com\//);
+  assert.match([].concat(login.headers['set-cookie'])[0], /Secure/);
 });
 
 test('state validation: missing session, wrong state, reused state and expired state are refused', async () => {
@@ -454,4 +464,73 @@ test('encrypted session store survives a restart and holds no plaintext token', 
   assert.equal(createEncryptedFileStore({ path, key, logger: quiet }).get('sid').tokens.refreshToken, 'plain-refresh');
   assert.equal(createEncryptedFileStore({ path, key: 'b'.repeat(64), logger: quiet }).get('sid'), null, 'a wrong key reads nothing');
   assert.throws(() => createEncryptedFileStore({ path, key: 'short', logger: quiet }), /32 bytes/);
+});
+
+// ---- APS_AUTH_MODE=app: the app's own token, nobody signs in ----
+
+const appEnv = { APS_CLIENT_ID: 'client-abc', APS_CLIENT_SECRET: SECRET, APS_AUTH_MODE: 'app' };
+const tokenGrants = fetchImpl => fetchImpl.calls.filter(c => c.url.endsWith('/authentication/v2/token')).map(c => new URLSearchParams(c.init.body));
+
+test('app mode: configured without a callback URL; status says so', async () => {
+  assert.equal(loadApsConfig(appEnv).configured, true);
+  assert.equal(loadApsConfig(appEnv).authMode, 'app');
+  assert.deepEqual(loadApsConfig({ ...appEnv, APS_AUTH_MODE: '' }).missing, ['APS_CALLBACK_URL']);
+  const harness = makeApi({ env: appEnv });
+  const status = await harness.call('/api/aps/status');
+  assert.equal(status.json.authMode, 'app');
+  assert.equal(status.json.authenticated, true);
+});
+
+test('app mode: project files without a sign-in or a cookie; one token, reused', async () => {
+  const harness = makeApi({ env: appEnv });
+  const files = await harness.call('/api/aps/files', { useCookie: false });
+  assert.equal(files.status, 200, files.body);
+  assert.equal(files.json.project.name, 'Seagirt Electrical Digital Twin POC');
+  assert.equal(files.headers['set-cookie'], undefined);
+  const hubs = await harness.call('/api/aps/hubs', { useCookie: false });
+  assert.equal(hubs.status, 200);
+  const grants = tokenGrants(harness.fetchImpl);
+  assert.equal(grants.length, 1);
+  assert.equal(grants[0].get('grant_type'), 'client_credentials');
+  assert.equal(grants[0].get('scope'), 'data:read viewables:read');
+  // The data client is what the IFC Spatial Twin uses: no session needed.
+  assert.doesNotThrow(() => harness.api.dataClient({ headers: {} }));
+});
+
+test('app mode: the token is fetched again shortly before it expires', async () => {
+  const harness = makeApi({ env: appEnv });
+  await harness.call('/api/aps/hubs');
+  harness.tick(3599_000 - REFRESH_MARGIN_MS + 1);
+  await harness.call('/api/aps/hubs');
+  assert.equal(tokenGrants(harness.fetchImpl).length, 2);
+});
+
+test('app mode: /login goes straight back; the viewer token is a view-only app token', async () => {
+  const harness = makeApi({ env: appEnv });
+  const login = await harness.call('/api/aps/login?returnTo=/%3Fdemo%3Dseagirt');
+  assert.equal(login.status, 302);
+  assert.equal(login.headers.location, '/?demo=seagirt');
+  assert.equal(login.headers['set-cookie'], undefined);
+  assert.equal((await harness.call('/api/aps/login?returnTo=//evil.example')).headers.location, '/');
+  const viewer = await harness.call('/api/aps/viewer-token');
+  assert.equal(viewer.status, 200);
+  assert.equal(viewer.json.scope, 'viewables:read');
+  assert.equal(tokenGrants(harness.fetchImpl).at(-1).get('scope'), 'viewables:read');
+});
+
+test('app mode: an app not added to the ACC account says what the admin must do', async () => {
+  const harness = makeApi({ env: appEnv, autodesk: { appGranted: false } });
+  const hubs = await harness.call('/api/aps/hubs');
+  assert.equal(hubs.status, 403);
+  assert.equal(hubs.json.error.code, 'HUB_INACCESSIBLE');
+  assert.match(hubs.json.error.hint, /Custom Integrations/);
+  assert.match(hubs.json.error.hint, /-abc|ending -abc|abc/);
+  assert.doesNotMatch(hubs.body, new RegExp(SECRET));
+});
+
+test('app mode: wrong credentials are reported, the secret never echoed', async () => {
+  const harness = makeApi({ env: { ...appEnv, APS_CLIENT_SECRET: 'wrong-secret-value' } });
+  const files = await harness.call('/api/aps/files');
+  assert.ok(files.status >= 400);
+  assert.doesNotMatch(files.body, /wrong-secret-value/);
 });

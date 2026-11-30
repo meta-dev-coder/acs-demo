@@ -121,6 +121,30 @@ describe('demo host: login', () => {
     }
   });
 
+  test('/login?demo=<project> links: sign in, then that project; next wins; unknown goes home', async () => {
+    const to = async extra => (await (await login(ctx.base, PASSWORD, extra)).json()).next;
+    assert.equal(await to({ demo: 'i595' }), '/?demo=i595');
+    assert.equal(await to({ demo: 'seagirt' }), '/?demo=seagirt');
+    assert.equal(await to({ demo: 'seagrit' }), '/?demo=seagirt');
+    assert.equal(await to({ demo: 'SeaGirt' }), '/?demo=seagirt');
+    assert.equal(await to({ demo: 'portmiami' }), '/?demo=i595', 'no PortMiami in this host');
+    for (const demo of ['https://evil.example/', '__proto__', 'constructor', '', 42]) assert.equal(await to({ demo }), '/?demo=i595', String(demo));
+    assert.equal(await to({ demo: 'seagirt', next: '/?demo=i595&live=1' }), '/?demo=i595&live=1');
+    const html = await (await fetch(`${ctx.base}/login?demo=seagirt`)).text();
+    assert.match(html, /type="password"/, 'signed out: the form');
+    assert.match(html, /q\.get\('demo'\)/);
+  });
+
+  test('GET /login when already signed in goes straight to the project', async () => {
+    const cookie = cookieOf(await login(ctx.base, PASSWORD));
+    const go = async q => (await fetch(`${ctx.base}/login${q}`, { headers: { cookie }, redirect: 'manual' }));
+    let r = await go('?demo=seagirt');
+    assert.equal(r.status, 302);
+    assert.equal(r.headers.get('location'), '/?demo=seagirt');
+    assert.equal((await go('')).headers.get('location'), '/?demo=i595');
+    assert.equal((await go('?next=//evil.example/')).headers.get('location'), '/?demo=i595');
+  });
+
   test('form-encoded login works too', async () => {
     const response = await fetch(`${ctx.base}/api/login`, {
       method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: `password=${encodeURIComponent(PASSWORD)}`,
@@ -276,5 +300,15 @@ describe('demo host: no web build', () => {
       assert.equal((await fetch(`${ctx.base}/`, { headers: { cookie } })).status, 503);
       assert.equal((await fetch(`${ctx.base}/api/live-dc/classes`, { headers: { cookie } })).status, 200);
     } finally { await ctx.close(); }
+  });
+});
+
+describe('demo host: /login?demo=portmiami with PortMiami on', () => {
+  let ctx;
+  before(async () => { ctx = await startHost({ portMiami: { handle: async () => false } }); });
+  after(() => ctx.close());
+
+  test('signs in to /portmiami/', async () => {
+    assert.equal((await (await login(ctx.base, PASSWORD, { demo: 'portmiami' })).json()).next, '/portmiami/');
   });
 });

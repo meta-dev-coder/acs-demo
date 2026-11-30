@@ -52,10 +52,11 @@ p{min-height:1.2em;color:#ff8a8a;margin:10px 0 0;font-size:13px}</style></head><
 document.getElementById('f').addEventListener('submit', async e => {
   e.preventDefault();
   const m = document.getElementById('m'); m.textContent = '';
-  const next = new URLSearchParams(location.search).get('next') || undefined;
+  const q = new URLSearchParams(location.search);
+  const next = q.get('next') || undefined, demo = q.get('demo') || undefined;
   try {
     const r = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ password: document.getElementById('pw').value, next }) });
+      body: JSON.stringify({ password: document.getElementById('pw').value, next, demo }) });
     const b = await r.json().catch(() => ({}));
     if (r.ok) { location.href = b.next || '/'; return; }
     m.textContent = b.error || 'Sign-in failed.';
@@ -88,6 +89,11 @@ export function createDemoHost({
   const limiter = createLoginLimiter({ maxFailures, lockoutMs, now });
   const webRoot = webDir && existsSync(webDir) ? realpathSync(webDir) : null;
   const safeNext = next => (typeof next === 'string' && next.length < 2048 && /^\/(?![/\\])[^\s\\]*$/.test(next) ? next : home);
+  // Shareable sign-in links: /login?demo=i595 | portmiami | seagirt go to that project once signed in.
+  // A `next` (set when a signed-out visit is sent to /login) wins; an unknown or absent project goes home.
+  const demoHomes = { i595: '/?demo=i595', seagirt: '/?demo=seagirt', seagrit: '/?demo=seagirt', ...(portMiami ? { portmiami: `${PORTMIAMI_PATH}/` } : {}) };
+  const destination = ({ next, demo } = {}) => (next ? safeNext(next)
+    : (typeof demo === 'string' && Object.hasOwn(demoHomes, demo.toLowerCase()) ? demoHomes[demo.toLowerCase()] : home));
 
   const send = (req, res, code, body, headers = {}) => {
     if (!req.readableEnded) req.resume();
@@ -122,7 +128,7 @@ export function createDemoHost({
     }
     limiter.succeed(ip);
     logger.log?.(`live-dc login ok from ${ip}`);
-    return send(req, res, 200, { ok: true, next: safeNext(fields.next) }, { 'set-cookie': cookie(signer.issue(), Math.floor(sessionTtlMs / 1000)) });
+    return send(req, res, 200, { ok: true, next: destination(fields) }, { 'set-cookie': cookie(signer.issue(), Math.floor(sessionTtlMs / 1000)) });
   }
 
   function serveStatic(req, res, pathname) {
@@ -159,6 +165,10 @@ export function createDemoHost({
       return send(req, res, 200, { ok: Boolean(health.ok ?? true), lastCycleAt: health.lastCycleAt ?? null });
     }
     if (pathname === '/login' && read) {
+      // Already signed in (same-site visits only: the cookie is SameSite=Strict): straight to the project.
+      if (signer.verify(parseCookies(req.headers.cookie)[SESSION_COOKIE])) {
+        return send(req, res, 302, { error: 'Moved.' }, { location: destination({ next: url.searchParams.get('next'), demo: url.searchParams.get('demo') }) });
+      }
       const nonce = randomBytes(16).toString('base64');
       return send(req, res, 200, loginPage(nonce), {
         'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'`,

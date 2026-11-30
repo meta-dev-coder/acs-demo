@@ -15,7 +15,7 @@
         'construction-integration': ['Loading Construction Integration Demo', 'Preparing the integration workspace\u2026'],
       };
       var bootParams = new URLSearchParams(location.search);
-      var booting = bootParams.get('demo') === 'seagirt' && bootParams.get('screen') === 'ifc-spatial'
+      var booting = bootParams.get('demo') === 'seagirt' && (bootParams.get('screen') || 'ifc-spatial') === 'ifc-spatial'
         ? ['Loading IFC Spatial Twin', 'Preparing the map and IFC model\u2026']
         : bootTitles[bootParams.get('demo')];
       if (booting) {

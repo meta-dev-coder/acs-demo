@@ -33,6 +33,8 @@ One Node process (`live-dc-sync.mjs`, systemd unit `live-dc`) on an EC2 instance
   HMAC-signed with a per-process key, so a restart or a password change signs everyone out). 5 failed
   logins from one IP lock it out for 15 min. Everything except `/login` and `/healthz` needs the session.
   `/healthz` returns only `{ok, lastCycleAt}`.
+  Shareable sign-in links: `/login?demo=i595`, `/login?demo=portmiami`, `/login?demo=seagirt` open that project after
+  sign-in (or at once, when already signed in).
 
 The password is stored only as a salted scrypt hash in `LIVE_DEMO_PASSWORD_HASH`. The DataConnect service
 client comes from Secrets Manager at startup (`i595/dataconnect/service-client`) and stays in the process.
@@ -162,6 +164,12 @@ Add to `/etc/live-dc/env` (each key once; template in `env.example`): `APS_CLIEN
 `APS_CALLBACK_URL`, `APS_SESSION_ENCRYPTION_KEY`, and for Gmail `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
 `GOOGLE_REDIRECT_URI`, `GMAIL_TOKEN_ENCRYPTION_KEY` (optional `GMAIL_TEST_RECIPIENTS`, `EMAIL_RECIPIENT_GROUPS`).
 `livedc.sh logs` shows `live-dc seagirt: on at /seagirt/ (… Autodesk sign-in configured …)`.
+
+**No Autodesk sign-in (app access).** With `APS_AUTH_MODE=app` in `/etc/live-dc/env`, the server reads ACC with the APS app's
+own (two-legged) token and nobody signs in to Autodesk: the demo password is the only gate to the project's models and
+documents. An ACC account admin must first add the app's client id under Account Admin → Custom Integrations with access
+to the Seagirt project; until then the IFC screen says so (`HUB_INACCESSIBLE`). `APS_CALLBACK_URL` is then not needed.
+`livedc.sh logs` shows `Autodesk app access (no sign-in)`. Remove the line (and restart) to go back to per-user sign-in.
 
 **Question reading by Claude (optional).** With `SEAGIRT_ASK_LLM=on` in `/etc/live-dc/env`, questions the Seagirt
 rules do not understand are rewritten by Claude Haiku 5.5 (`SEAGIRT_ASK_MODEL`) into a form the rules know, using I-595's

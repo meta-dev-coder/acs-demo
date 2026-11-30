@@ -24,7 +24,7 @@ const askTwin = async (page: Page, q: string) => {
 };
 
 async function open(page: Page) {
-  await page.goto("/?demo=seagirt");
+  await page.goto("/?demo=seagirt&screen=twin");
   await page.waitForFunction(() => (window as any).__seagirt, null, { timeout: 90_000 });
 }
 
@@ -364,7 +364,7 @@ test.describe("Seagirt electrical twin", () => {
     await page.waitForTimeout(1500);
     expect(await page.evaluate(() => Boolean((window as any).__seagirt))).toBe(false);
     expect(await page.locator(".sg-top, .sg-rail, .sg-panel, #cesiumContainer").count()).toBe(0);
-    await page.goto("/?demo=seagirt");
+    await page.goto("/?demo=seagirt&screen=twin");
     await page.waitForFunction(() => (window as any).__seagirt, null, { timeout: 90_000 });
     expect((await state(page)).scenario).toBeNull();
     expect((await state(page)).panel.kind).toBeNull();

@@ -201,7 +201,10 @@ const insets = () => ({
 });
 $('#reset-view').onclick = () => layer.flyHome({ insets: insets() });
 layer.flyHome({ duration: 0 });
-const bootingIfc = new URLSearchParams(location.search).get('screen') === 'ifc-spatial';
+// ?demo=seagirt opens the IFC Spatial Twin; ?screen=twin opens the electrical map instead.
+const DEFAULT_SCREEN = 'ifc-spatial';
+const requestedScreen = new URLSearchParams(location.search).get('screen') ?? DEFAULT_SCREEN;
+const bootingIfc = requestedScreen === 'ifc-spatial';
 if (!bootingIfc) document.querySelector('#i595-boot-loader')?.remove();
 
 // ---- shared bits ----
@@ -746,7 +749,7 @@ async function openScreen(name) {
   askInput.blur();
   document.body.dataset.screen = name;
   viewer.useDefaultRenderLoop = false;
-  setParams({ screen: name });
+  setParams({ screen: name === DEFAULT_SCREEN ? null : name });   // the default needs no parameter: ?demo=seagirt stays as typed
   if (!mounted[name]) {
     const mount = await SCREENS[name].load();
     mounted[name] ??= mount({ initialModel: new URLSearchParams(location.search).get('model'), onModelChange: model => setParams({ model }) });
@@ -759,13 +762,13 @@ function closeScreen({ keepParams = false } = {}) {
   delete document.body.dataset.screen;
   viewer.useDefaultRenderLoop = true;
   viewer.resize();
-  if (!keepParams) setParams({ screen: null, model: null });
+  if (!keepParams) setParams({ screen: 'twin', model: null });   // without it, a reload would open the default screen
   markRail(ui.tab);
 }
 
 setTab('overview');
 {
-  const requested = new URLSearchParams(location.search).get('screen');
+  const requested = requestedScreen;
   if (SCREENS[requested]) {
     void openScreen(requested).catch(error => {
       // A failed module/viewer startup must expose a useful error instead of trapping the loader.
