@@ -2148,4 +2148,28 @@ test.describe("IFC Spatial Twin", () => {
     await expect(btn).toHaveAttribute("aria-pressed", "false");
     expect(await shown()).toBe(false);
   });
+
+  test("24 a report that asks which assets: the reply names the type (even misspelled) and the report starts", async ({ page }) => {
+    await mockSpatial(page);
+    const posted: any[] = [];
+    await page.route("**/api/ifc-spatial/reports?**", route => {
+      if (route.request().method() !== "POST") return route.fallback();
+      posted.push(route.request().postDataJSON());
+      return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: { code: "TEST_STOP", message: "Stopped by the test." } }) });
+    });
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await openTwin(page, "&screen=ifc-spatial");
+    await ready(page);
+    await openAsk(page);
+    const askQ = async (q: string) => { await page.fill(".isp-askbar input", q); await page.press(".isp-askbar input", "Enter"); };
+    await askQ("i need report for this");
+    await expect(page.locator(".isp-askp-chat .isp-turn:last-child")).toContainText("Which assets?");
+    await askQ("Tranformer");
+    await expect.poll(() => posted.length, { timeout: 30_000 }).toBe(1);
+    expect(posted[0].request.types).toEqual(["TRANSFORMER"]);
+    // Asked once: a later bare type is a new question, not this report again.
+    await askQ("cranes");
+    await page.waitForTimeout(1500);
+    expect(posted.length).toBe(1);
+  });
 });

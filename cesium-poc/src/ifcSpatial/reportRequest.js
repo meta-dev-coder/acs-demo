@@ -92,6 +92,12 @@ export function parseReportFollowUp(question, last, { knownTypes = null } = {}) 
   if (remove) return { email: { removeType: /pdf|report/i.test(remove[1] ?? remove[3]) ? 'PDF' : 'XLSX' } };
   if (/\bregenerate (the )?(e-?mail|draft)\b/i.test(q)) return { email: { regenerate: true } };
   if (/\bdraft (an |the )?e-?mail\b/i.test(q) && !/\breport of\b/i.test(q)) return { email: { regenerate: true, recipientGroup: recipientOf(q) ?? undefined } };
+  // "I want to send email for this report", "email this to the team": the report just made, not a new one
+  // (a new one names its assets: "email a report of all cranes"). An existing draft is opened, not rewritten.
+  if (EMAIL.test(q) && !/\breport (of|on)\b/i.test(q) && !typesIn(q.toLowerCase()).length) {
+    const group = recipientOf(q);
+    return { email: { regenerate: true, ...(group ? { recipientGroup: group } : { open: true }) } };
+  }
   // Changes to what the report covers: a new revision of the same request.
   const req = last.request;
   const named = typesIn(q.toLowerCase()).filter(t => !knownTypes || knownTypes.has(t));

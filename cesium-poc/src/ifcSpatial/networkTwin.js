@@ -14,7 +14,7 @@
 import { BoundingSphere, Cartesian3, EasingFunction, HeadingPitchRange, Math as CMath } from 'cesium';
 import { baselineScenario, compareScenario, energize, STATE, SWITCH, SWITCHING_TYPES, traceSupplyPath, CONSUMER_TYPES } from '../seagirt/electricalGraph.js';
 import { createScenarioSession } from '../seagirt/outageScenario.js';
-import { ask, investigate, validateResult, TYPE_LABEL } from '../seagirt/askSeagirt.js';
+import { ask, investigate, typesIn, validateResult, TYPE_LABEL } from '../seagirt/askSeagirt.js';
 import { buildIfcNetwork, symbolOf, voltageClass } from './ifcNetwork.js';
 import { mockPxToModel, symbolImage, ZONES } from './mockStyle.js';
 import { createNetworkOverlay } from './networkOverlay.js';
@@ -38,7 +38,7 @@ import { createFocusEffects, createLocatorSound } from './focusEffects.js';
 import { activeAlerts, assetStatuses, investigateOutage, STATUS, STATUS_LABEL, statusSummary } from './operations.js';
 import { IFC_QUESTION_BANK } from './ifcQuestionBank.js';
 import { AREA_MODE, createAreaDraw } from './areaDraw.js';
-import { INTENT, isMaintenancePlan, planQuestion } from './askIntent.js';
+import { INTENT, isMaintenancePlan, normalizeQuestion, planQuestion } from './askIntent.js';
 import { resolveTargets, runInvestigation } from './askOrchestrator.js';
 import { buildMaintenanceAssessment } from './maintenance.js';
 import { maintenanceHtml, maintenanceSayFor, maintenanceSuggestions } from './maintenanceAnswer.js';
@@ -1662,7 +1662,9 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
       render();
       return;
     }
-    if (req.needsTypes) { ui.view = { question, kind: 'Report', status: 'answered', say: 'Which assets?', lead: 'Name an asset type, for example transformers, circuit breakers, cranes or lighting.' }; render(); return; }
+    // Asked which assets: the next reply that names a type ("transformers", even "tranformer") completes this request.
+    if (req.needsTypes) { ui.reportPending = { question, req, area }; ui.view = { question, kind: 'Report', status: 'answered', say: 'Which assets?', lead: 'Name an asset type, for example transformers, circuit breakers, cranes or lighting.' }; render(); return; }
+    ui.reportPending = null;
     tracked(startReport(question, { kind: req.kind, types: req.types, typeLabels: req.typeLabels, outputs: req.outputs, recipientGroup: req.recipientGroup, filters: req.filters, options: req.options }, { area }));
   }
   /** A follow-up on the last report: the draft edited, the assets shown again, or a new revision. */
@@ -1679,8 +1681,15 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
       if (ids.length) { setAskResults(ids, question, { noun: 'assets' }); render(); frame(ids, { pitch: -55, minRange: 350 }); }
       return;
     }
+    if (f.email?.open && r.emailDraft) {
+      // The draft exists: show it again, as it is.
+      const next = { ...rec, turn: ui.turn, ui: { emailOpen: true }, say: 'Here is the email draft for this report.', say2: 'Review it, then send it from the draft.' };
+      ui.reports.set(r.reportId, next);
+      renderReport(r.reportId);
+      return;
+    }
     if (f.email) {
-      const body = { ...f.email };
+      const { open: _open, ...body } = f.email;
       if (body.removeType) { body.attachmentIds = (r.emailDraft?.attachmentIds ?? r.artifacts.filter(a => a.status === 'COMPLETED').map(a => a.artifactId)).filter(x => r.artifacts.find(a => a.artifactId === x)?.type !== body.removeType); delete body.removeType; }
       // An edited draft keeps its text when only the recipient changes.
       if (r.emailDraft?.edited && body.recipientGroup && !body.style) delete body.regenerate;
@@ -2132,6 +2141,9 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
     beginTurn(asked);
     // The question as typed stays in the conversation; routing reads it with "sub station(s)" as one word.
     const question = String(asked).replace(/\bsub[\s-]+(stations?)\b/gi, 'sub$1');
+    // "Which assets?" is answered by this question or not at all.
+    const pending = ui.reportPending;
+    ui.reportPending = null;
     // Versions and documents first: the engine knows neither, and must not take "V3" for an asset.
     // Questions answered from an asset's documents (inspections, specifications, replacement): before the
     // version comparison and the document list, which would take them as "which files" (docQuestions.js).
@@ -2153,9 +2165,14 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
     const followUp = resolvedFollowUp(question, plan);
     if (followUp) { askQuestionAs(followUp, question); return; }
     if (docTools?.report) {
+      // The answer to "Which assets?": a type completes the pending report; anything else drops it.
+      if (pending) {
+        const named = typesIn(normalizeQuestion(question).toLowerCase()).filter(t => reportTypes().has(t));
+        if (named.length) { askReport(question, { ...pending.req, types: named, typeLabels: typeLabels(named), needsTypes: false }, { area: pending.area }); return; }
+      }
       const follow = ui.lastReport ? parseReportFollowUp(question, ui.reports.get(ui.lastReport)?.data, { knownTypes: reportTypes() }) : null;
       if (follow) { tracked(askReportFollowUp(question, follow)); return; }
-      const rq = parseReportRequest(question, { knownTypes: reportTypes() });
+      const rq = parseReportRequest(normalizeQuestion(question), { knownTypes: reportTypes() });
       if (rq) { askReport(question, rq, { area: areaScope?.scope === 'AREA' ? ui.area : null }); return; }
     }
     if (ui.area && areaScope.scope !== 'TERMINAL' && askArea(question, areaScope)) return;
@@ -3547,7 +3564,7 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
     /** Nothing selected, focused or highlighted (Reset view); the conversation and a running simulation stay. */
     resetView() { clearFocus(); clearAsk(); ui.inspector = null; ui.investigation = null; if (!ui.sim) ui.selectedId = null; render(); },
     // The network (lines, symbols and status markers) is shown or hidden as one; Ask the Twin highlights stay.
-    setLayers: layers => { overlay.setVisible(layers); if (layers.network !== undefined) { networkShown = layers.network; markers.setVisible(networkShown && !st.active); viewer.scene.requestRender(); } },
+    setLayers: layers => { overlay.setVisible(layers); if (layers.network !== undefined) { networkShown = layers.network; markers.setVisible(networkShown && !session.state().active); viewer.scene.requestRender(); } },
     investigate: investigateAsset,
     /** The asset documentation index (documentsPanel.js); an open asset panel shows its documents. */
     setDocuments(index) { ui.docs = index; if (ui.selectedId && !ui.result && !ui.investigation) render(); },

@@ -373,6 +373,10 @@ test('requests: compound intents and categories from the question; plain questio
   assert.deepEqual(g('Show me the assets included in the report.'), { show: true });
   assert.deepEqual(g('Regenerate using the latest IFC version.'), { revise: { regenerate: true } });
   assert.equal(g('What does TX-M1 supply?'), null);
+  // An email for the report just made: opened (or first drafted), never a new "Which assets?" request.
+  assert.deepEqual(g('I want to send email for this report'), { email: { regenerate: true, open: true } });
+  assert.deepEqual(g('email this to the electrical maintenance team'), { email: { regenerate: true, recipientGroup: 'Electrical Maintenance Team' } });
+  assert.equal(g('Email a report of all cranes requiring inspection'), null, 'a new report names its assets');
 });
 
 test('gmail with the real report store: addresses saved in the draft, real files attached, other users refused, a sent draft locked', async () => {
