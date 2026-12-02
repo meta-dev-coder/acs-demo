@@ -24,10 +24,10 @@ import { EventBridgeClient, PutEventsCommand } from '@aws-sdk/client-eventbridge
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { SecretsManagerClient, GetSecretValueCommand } from '@aws-sdk/client-secrets-manager';
 
-import { loadConfig } from '../../../server/config.mjs';
-import { loadI595Network } from '../../../server/i595Network.mjs';
-import { createFl511Service } from '../../../server/fl511Service.mjs';
-import { createS3SnapshotStore } from '../../../server/liveDc/eventSnapshots.mjs';
+import { loadConfig } from '../../../projects/i595/server/config.mjs';
+import { loadI595Network } from '../../../projects/i595/server/i595Network.mjs';
+import { createFl511Service } from '../../../projects/i595/server/fl511Service.mjs';
+import { createS3SnapshotStore } from '../../../shared/server/liveDc/eventSnapshots.mjs';
 import {
   DEFAULT_SERVICE_CLIENT_SECRET_NAME, LIVE_DC_STATUS_KEY, createPollerHandler, createSecretCredentials,
 } from './poller.mjs';

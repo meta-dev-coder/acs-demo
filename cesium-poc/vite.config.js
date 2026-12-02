@@ -1,13 +1,13 @@
-import { loadServerEnv } from './server/loadEnv.mjs';
-import { createMessageSignsApi } from './server/messageSigns.mjs';
-import { createDataConnectApi } from './server/dataConnect.mjs';
-import { createLiveDcReadApi } from './server/liveDc/liveReadApi.mjs';
-import { createConstructionApi } from './server/construction/api.mjs';
-import { createApsApi } from './server/aps/api.mjs';
-import { createIfcSpatialApi } from './server/ifcSpatial/api.mjs';
-import { createGmailApi } from './server/gmail/api.mjs';
-import { createInterpretApi } from './server/ifcSpatial/interpret.mjs';
-import { createConverseApi } from './server/ifcSpatial/converse.mjs';
+import { loadServerEnv } from './shared/server/loadEnv.mjs';
+import { createMessageSignsApi } from './projects/i595/server/messageSigns.mjs';
+import { createDataConnectApi } from './projects/i595/server/dataConnect.mjs';
+import { createLiveDcReadApi } from './shared/server/liveDc/liveReadApi.mjs';
+import { createConstructionApi } from './projects/construction/server/construction/api.mjs';
+import { createApsApi } from './projects/seagirt/server/aps/api.mjs';
+import { createIfcSpatialApi } from './projects/seagirt/server/ifcSpatial/api.mjs';
+import { createGmailApi } from './projects/seagirt/server/gmail/api.mjs';
+import { createInterpretApi } from './projects/seagirt/server/ifcSpatial/interpret.mjs';
+import { createConverseApi } from './projects/seagirt/server/ifcSpatial/converse.mjs';
 
 // Before any plugin reads process.env: Vite only exposes VITE_-prefixed variables, and the
 // server-side credentials are deliberately not prefixed, so nothing else would load them. The EC2 web
@@ -17,7 +17,7 @@ import { defineConfig } from "vite";
 import cesium from "vite-plugin-cesium";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
-import { createLiveEventsApi, createSnapshotApi } from "./server/api.mjs";
+import { createLiveEventsApi, createSnapshotApi } from "./projects/i595/server/api.mjs";
 
 const cesiumBuildRootPath = join(dirname(createRequire(import.meta.url).resolve("cesium/package.json")), "Build");
 
@@ -48,7 +48,7 @@ const askApi = (liveEvents, liveDc, historical) => ({
       return;
     }
     try {
-      const { createLocalAsk } = await import("./server/ask/localAsk.mjs");
+      const { createLocalAsk } = await import("./projects/i595/server/ask/localAsk.mjs");
       const ask = createLocalAsk({
         // The events the map shows: the DataConnect Live Events class when configured, else FL511 direct.
         getLiveEvents: async () => (await liveEvents.dataConnectEvents().catch(() => null)) ?? liveEvents.fl511Events().catch(() => null),

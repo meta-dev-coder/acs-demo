@@ -1,7 +1,10 @@
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
-  testDir: './e2e',
+  // Each project's browser tests (projects/<name>/e2e) and the shared ones; only *.spec.ts (unit tests are node --test).
+  testDir: '.',
+  testMatch: ['projects/*/e2e/**/*.spec.ts', 'shared/e2e/**/*.spec.ts'],
+  testIgnore: ['**/node_modules/**'],
   workers: 3,        // cap workers: SwiftShader tests are GPU-intensive; 5 workers causes timeout flakiness
   timeout: 40_000,   // per-test: live Booth residual needs > 30 s to warm up (35 s waitForFunction + overhead)
   reporter: [['list'], ['html', { open: 'never' }]],

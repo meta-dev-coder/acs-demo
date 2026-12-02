@@ -27,7 +27,7 @@ is no second chatbot and no second assistant.
 ## Why the tools are client-side
 
 The spec asks for the backend tool layer to be extended. The audit found that it cannot be: the
-server's tools (`server/liveDc/askTools.mjs`) read DataConnect, and none of this material is in
+server's tools (`shared/server/liveDc/askTools.mjs`) read DataConnect, and none of this material is in
 DataConnect. The seven cases come from a committed JSON file, their statuses are derived in the
 browser by the shared validation engine, their evidence search runs against the browser's loaded
 records, and their claim figures are computed from the case file. A server-side

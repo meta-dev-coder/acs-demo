@@ -17,8 +17,8 @@ import { createHash, randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
-import { loadDataConnectConfig } from '../server/dataConnect.mjs';
-import { loadServerEnv } from '../server/loadEnv.mjs';
+import { loadDataConnectConfig } from '../projects/i595/server/dataConnect.mjs';
+import { loadServerEnv } from '../shared/server/loadEnv.mjs';
 
 loadServerEnv();
 const config = loadDataConnectConfig();

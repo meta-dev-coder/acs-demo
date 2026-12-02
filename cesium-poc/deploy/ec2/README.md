@@ -20,12 +20,12 @@ One Node process (`live-dc-sync.mjs`, systemd unit `live-dc`) on an EC2 instance
   DataConnect on,
 - the Seagirt IFC Spatial Twin on `http://<host>:8095/seagirt/` (part of the main web build; its server APIs
   `/api/aps`, `/api/ifc-spatial`, `/api/gmail` are bundled into `seagirt/api.mjs` with their packages in
-  `seagirt/node_modules`, loaded in the same process by `server/liveDc/seagirt.mjs`). Unlike the rest it writes
+  `seagirt/node_modules`, loaded in the same process by `shared/server/liveDc/seagirt.mjs`). Unlike the rest it writes
   (model conversions, placements, reports, email drafts), behind the same password; its stores are in
   `/var/lib/live-dc/seagirt/`. See "Seagirt IFC Spatial Twin" below for its settings and callback URLs,
 - the PortMiami Digital Twin (`../portmiami-digital-twin`, a separate project) on `http://<host>:8095/portmiami/`,
   built into `web/portmiami/` with its API (`/api/portmiami/...`) mounted in the same process from `portmiami/`
-  (`server/liveDc/portMiami.mjs`). Same password, same port. Read-only: its design and geometry stores are
+  (`shared/server/liveDc/portMiami.mjs`). Same password, same port. Read-only: its design and geometry stores are
   seeded once into `/var/lib/live-dc/portmiami/` and never overwritten by an update,
 - the read-only APIs (`/api/live-dc`, `/api/i595/live-events[?source=dataconnect]`, `/api/dataconnect`, camera
   snapshots, message signs). No write routes, and the DataConnect interactive sign-in is not exposed,
@@ -176,7 +176,7 @@ to the Seagirt project; until then the IFC screen says so (`HUB_INACCESSIBLE`). 
 makes reports and email drafts itself (drafts only: sending stays the user's click, and only addresses the user typed are used), and hands the document review, maintenance assessment, the outage simulation on the map and version comparison to the built-in features. The server holds
 the key, prompt, tool list and limits (8 rounds and 24 tool calls per question, `SEAGIRT_CONVERSE_DAILY_TOKENS`, default
 5,000,000). Off, failing or over budget, the rules answer. `livedc.sh logs` shows `conversations with Claude on: …` and one
-`seagirt_converse` line per round (no question text). Design and status: `seagirt_conversational_ask.md`.
+`seagirt_converse` line per round (no question text). Design and status: `projects/seagirt/docs/seagirt_conversational_ask.md`.
 
 **Question reading by Claude (optional).** With `SEAGIRT_ASK_LLM=on` in `/etc/live-dc/env`, questions the Seagirt
 rules do not understand are rewritten by Claude Haiku 5.5 (`SEAGIRT_ASK_MODEL`) into a form the rules know, using I-595's
@@ -215,7 +215,7 @@ With `ASK_TWIN_ANTHROPIC_SECRET_NAME=i595/anthropic-key` in `/etc/live-dc/env`, 
 password) answers with Claude (`ASK_TWIN_MODEL`, default `claude-sonnet-5`). Unset, it answers 503 and only the
 built-in answers work. The key is read on the first question through the instance role and never logged.
 
-**Which engine runs.** On Node 22.5+ (it needs `node:sqlite`) the host runs the orchestrator in `server/ask/`, the
+**Which engine runs.** On Node 22.5+ (it needs `node:sqlite`) the host runs the orchestrator in `projects/i595/server/ask/`, the
 same service `npm run dev` runs locally:
 - the twin store is SQLite, built at startup from the bundled snapshot (`data/dataconnect-data/`) into the state
   directory (`/var/lib/live-dc/twin.sqlite`, or `ASK_TWIN_STORE`);
@@ -224,7 +224,7 @@ same service `npm run dev` runs locally:
 - event streams are sent when the page asks for them;
 - rate limits are per session.
 
-On an older Node, or with `ASK_TWIN_ENGINE=legacy`, the earlier handler (`server/liveDc/askTwin.mjs`) answers
+On an older Node, or with `ASK_TWIN_ENGINE=legacy`, the earlier handler (`shared/server/liveDc/askTwin.mjs`) answers
 instead. The start-up log says which one runs: `live-dc ask-the-twin: orchestrator (…)` or `… legacy handler (…)`.
 Each answered question also logs one `ask_turn` JSON line with rounds, timings, tokens and lookups.
 

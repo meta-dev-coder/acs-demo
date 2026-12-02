@@ -3,8 +3,8 @@
  * and .env files, then asks Autodesk for a two-legged token to prove the client id and secret are
  * accepted. Prints only the verdict: the token is discarded and no credential is echoed.
  */
-import { loadServerEnv } from '../server/loadEnv.mjs';
-import { checkCredentials, loadApsConfig } from '../server/aps/oauth.mjs';
+import { loadServerEnv } from '../shared/server/loadEnv.mjs';
+import { checkCredentials, loadApsConfig } from '../projects/seagirt/server/aps/oauth.mjs';
 
 loadServerEnv();
 const config = loadApsConfig();

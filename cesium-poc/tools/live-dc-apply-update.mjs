@@ -12,9 +12,9 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadServerEnv } from '../server/loadEnv.mjs';
-import { LIVE_CLASS, buildClassUpdateRequest } from '../server/liveDc/classes.mjs';
-import { fetchWithTimeout } from '../server/liveDc/timeouts.mjs';
+import { loadServerEnv } from '../shared/server/loadEnv.mjs';
+import { LIVE_CLASS, buildClassUpdateRequest } from '../shared/server/liveDc/classes.mjs';
+import { fetchWithTimeout } from '../shared/server/liveDc/timeouts.mjs';
 
 export const TARGET_CLASS = 'SDNA Florida I595 Live Events';
 export const DC_DATA_MGMT_URL = 'https://dc-data-mgmt-demo-dqa3.cohesivecloud.app/api/v1';

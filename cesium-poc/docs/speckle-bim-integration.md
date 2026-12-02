@@ -20,7 +20,7 @@ model. The two sit side by side in the navigation on purpose.
 Speckle Cloud
    │  POST /graphql  { latest version id }          ← one small query, every 60 s
    ▼
-server/construction/speckle.mjs ──── allowlisted host, Bearer token, scrubbed errors
+projects/construction/server/construction/speckle.mjs ──── allowlisted host, Bearer token, scrubbed errors
    │  version id changed?
    │      no  → record UNCHANGED, stop. Nothing is downloaded.
    │      yes ↓

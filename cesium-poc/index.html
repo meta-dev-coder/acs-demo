@@ -174,7 +174,7 @@
         <div id="wz-offline-note" class="wz-offline-note hidden">Schematic — offline replay does not re-route traffic; go LIVE for physics.</div>
       </div>
 
-      <!-- Component 4: DataConnect-backed Scenario A asset layer (see cesium-poc/src/dataconnect.js
+      <!-- Component 4: DataConnect-backed Scenario A asset layer (see cesium-poc/projects/sumo-toll-plaza/src/dataconnect.js
            + scoringA.js + assetLayer.js). Toggled on demand — fetch/score/place is deferred to
            first enable, not boot, so the plain SUMO twin still loads instantly with no DataConnect
            dependency. -->
@@ -282,6 +282,6 @@
     <!-- Full-viewport weather tint overlay (toggled by main.js applyWeatherOverlay) -->
     <div id="weather-overlay" style="display:none"></div>
 
-    <script type="module" src="/src/entry.js"></script>
+    <script type="module" src="/shared/src/entry.js"></script>
   </body>
 </html>

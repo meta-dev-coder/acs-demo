@@ -21,10 +21,10 @@ to OpenProject, to SYNCHRO 4D, to P6, to SAP or to ACC.
 OpenProject Cloud  (superdnatechnolab.openproject.com, project 3 "Construction")
         │  HTTPS GET, API v3, HAL+JSON, Basic apikey:<token>
         ▼
-server/construction/openProjectHttp.mjs      hardened client: allowlisted host, timeout,
+projects/construction/server/construction/openProjectHttp.mjs      hardened client: allowlisted host, timeout,
         │                                    redirect:'error', body cap, token scrub
         ▼
-server/construction/openProject.mjs          adapter: pagination, normalization, relations
+projects/construction/server/construction/openProject.mjs          adapter: pagination, normalization, relations
         │
         ├──► openProjectDuration.mjs         ISO 8601 durations, on a STATED basis
         ├──► openProjectChanges.mjs          pure diff: what changed since last read
@@ -32,13 +32,13 @@ server/construction/openProject.mjs          adapter: pagination, normalization,
         └──► openProjectMapping.mjs          candidate link + read-only comparison
         │
         ▼
-server/construction/api.mjs                  /api/construction/openproject/*
+projects/construction/server/construction/api.mjs                  /api/construction/openproject/*
         │  same-origin JSON; the token never crosses this line
         ▼
-src/construction/openProjectSchedule.js      "OpenProject Live Schedule" subtab
+projects/construction/src/construction/openProjectSchedule.js      "OpenProject Live Schedule" subtab
 ```
 
-The shared, system-agnostic HTTP guarantees live in `server/construction/httpCore.mjs`, which the
+The shared, system-agnostic HTTP guarantees live in `projects/construction/server/construction/httpCore.mjs`, which the
 SAP client also uses. That extraction was the point: two copies of "read the body, but not an
 unbounded one" is how the second copy ends up missing the cap the first one has.
 

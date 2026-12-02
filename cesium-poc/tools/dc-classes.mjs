@@ -6,8 +6,8 @@
  *
  * Prints id, name and record count only — never a token, a password or a header.
  */
-import { createDataConnectApi, loadDataConnectConfig, missingConfig, tokenExpiry } from '../server/dataConnect.mjs';
-import { loadServerEnv } from '../server/loadEnv.mjs';
+import { createDataConnectApi, loadDataConnectConfig, missingConfig, tokenExpiry } from '../projects/i595/server/dataConnect.mjs';
+import { loadServerEnv } from '../shared/server/loadEnv.mjs';
 
 loadServerEnv();
 const config = loadDataConnectConfig();

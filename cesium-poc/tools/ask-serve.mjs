@@ -19,7 +19,7 @@
 import { realpathSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
-import { originOf } from '../server/ask/twinStore.mjs';
+import { originOf } from '../projects/i595/server/ask/twinStore.mjs';
 
 export const DEFAULT_PORT = 8787;
 
@@ -62,14 +62,14 @@ export function createAskServer({ ask }) {
 }
 
 async function main() {
-  const { loadServerEnv } = await import('../server/loadEnv.mjs');
+  const { loadServerEnv } = await import('../shared/server/loadEnv.mjs');
   loadServerEnv();
-  const { createLiveDcReadApi } = await import('../server/liveDc/liveReadApi.mjs');
-  const { createDataConnectApi } = await import('../server/dataConnect.mjs');
-  const { createLiveEventsApi } = await import('../server/api.mjs');
-  const { createLocalAsk } = await import('../server/ask/localAsk.mjs');
-  const { applyServiceClientSecret } = await import('../server/liveDc/awsSecret.mjs');
-  const { createAskLimiter } = await import('../server/liveDc/askTwin.mjs');
+  const { createLiveDcReadApi } = await import('../shared/server/liveDc/liveReadApi.mjs');
+  const { createDataConnectApi } = await import('../projects/i595/server/dataConnect.mjs');
+  const { createLiveEventsApi } = await import('../projects/i595/server/api.mjs');
+  const { createLocalAsk } = await import('../projects/i595/server/ask/localAsk.mjs');
+  const { applyServiceClientSecret } = await import('../shared/server/liveDc/awsSecret.mjs');
+  const { createAskLimiter } = await import('../shared/server/liveDc/askTwin.mjs');
 
   // On EC2 the DataConnect read clients come from the service-client secret (as for live-dc);
   // a no-op on a laptop, where .env.local has them.

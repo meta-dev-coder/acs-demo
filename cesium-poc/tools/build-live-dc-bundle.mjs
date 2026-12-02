@@ -25,8 +25,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
-import { ASK_LAYER_FILES, DICTIONARY_FILE, buildDataDictionary } from '../server/liveDc/dataDictionary.mjs';
-import { SNAPSHOT_CLASSES } from '../server/ask/twinStore.mjs';
+import { ASK_LAYER_FILES, DICTIONARY_FILE, buildDataDictionary } from '../shared/server/liveDc/dataDictionary.mjs';
+import { SNAPSHOT_CLASSES } from '../projects/i595/server/ask/twinStore.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const EC2_DIR = join(ROOT, 'deploy', 'ec2');
@@ -273,7 +273,7 @@ export async function buildSeagirt({ outDir, logger = console } = {}) {
   const dir = join(outDir, 'seagirt');
   rmSync(dir, { recursive: true, force: true });
   await build({
-    entryPoints: [join(ROOT, 'server', 'liveDc', 'seagirtApi.mjs')],
+    entryPoints: [join(ROOT, 'shared', 'server', 'liveDc', 'seagirtApi.mjs')],
     outfile: join(dir, 'api.mjs'), bundle: true, platform: 'node', target: 'node20', format: 'esm', packages: 'external', legalComments: 'none', logLevel: 'warning',
   });
   const dirs = seagirtPackageDirs();

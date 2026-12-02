@@ -31,14 +31,14 @@ export function parseArgs(argv) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const { loadServerEnv } = await import('../server/loadEnv.mjs');
+  const { loadServerEnv } = await import('../shared/server/loadEnv.mjs');
   loadServerEnv();
   const env = { ...process.env, ASK_TWIN_REFRESH: 'off', ...(args.record ? { ASK_TWIN_RECORD: args.record } : {}), ...(args.replay ? { ASK_TWIN_REPLAY: args.replay } : {}) };
-  const { createLiveDcReadApi } = await import('../server/liveDc/liveReadApi.mjs');
-  const { createLiveEventsApi } = await import('../server/api.mjs');
-  const { createLocalAsk } = await import('../server/ask/localAsk.mjs');
-  const { sanitizeEnvelope } = await import('../server/ask/envelope.mjs');
-  const { gradeRun } = await import('../server/ask/evalGrade.mjs');
+  const { createLiveDcReadApi } = await import('../shared/server/liveDc/liveReadApi.mjs');
+  const { createLiveEventsApi } = await import('../projects/i595/server/api.mjs');
+  const { createLocalAsk } = await import('../projects/i595/server/ask/localAsk.mjs');
+  const { sanitizeEnvelope } = await import('../projects/i595/server/ask/envelope.mjs');
+  const { gradeRun } = await import('../projects/i595/server/ask/evalGrade.mjs');
 
   const liveEvents = createLiveEventsApi({ liveDc: createLiveDcReadApi() });
   const ask = createLocalAsk({ env, logger: { log() {}, warn: console.warn, error: console.error },

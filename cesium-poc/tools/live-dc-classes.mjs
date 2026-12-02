@@ -15,7 +15,7 @@ import { resolve } from 'node:path';
 import {
   HISTORICAL_CLASSES, LINK_MODES, LIVE_RELATIONSHIP_TYPES, isLiveClassName,
   LIVE_CLASS, buildCreateRequests, buildRelationshipTypesDelta, buildClassReference, buildClassUpdateRequest,
-} from '../server/liveDc/classes.mjs';
+} from '../shared/server/liveDc/classes.mjs';
 
 const CONFIG_DIR = fileURLToPath(new URL('../config/liveDc/', import.meta.url));
 const HISTORICAL_ID_BY_NAME = new Map(HISTORICAL_CLASSES.map((c) => [c.className, c.id]));

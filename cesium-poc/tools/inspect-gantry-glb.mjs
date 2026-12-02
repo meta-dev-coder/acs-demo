@@ -20,7 +20,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { buildEquipmentAssets, inventoryOf } from '../src/tolling/gantryEquipment.js';
+import { buildEquipmentAssets, inventoryOf } from '../projects/i595/src/tolling/gantryEquipment.js';
 
 const GLB_MAGIC = 0x46546c67;
 const CHUNK_JSON = 0x4e4f534a;

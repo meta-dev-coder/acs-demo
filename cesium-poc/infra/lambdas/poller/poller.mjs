@@ -7,11 +7,11 @@
  *      client (client_credentials) read from Secrets Manager, and writes the non-secret
  *      status/live-dc-status.json either way. The two steps fail independently.
  */
-import { DcWriterError, WRITER_ERRORS, createClientCredentialsTokenProvider, createDcWriter, loadDcWriterConfig } from '../../../server/liveDc/dcWriter.mjs';
-import { createAssetCache, createCycleMemory, parseHoldOpen, runLiveDcCycle } from '../../../server/liveDc/cycle.mjs';
-import { createEventCapture } from '../../../server/liveDc/eventCapture.mjs';
-import { loadWorkflowConfig } from '../../../server/liveDc/workflow.mjs';
-import { withDeadline } from '../../../server/liveDc/timeouts.mjs';
+import { DcWriterError, WRITER_ERRORS, createClientCredentialsTokenProvider, createDcWriter, loadDcWriterConfig } from '../../../shared/server/liveDc/dcWriter.mjs';
+import { createAssetCache, createCycleMemory, parseHoldOpen, runLiveDcCycle } from '../../../shared/server/liveDc/cycle.mjs';
+import { createEventCapture } from '../../../shared/server/liveDc/eventCapture.mjs';
+import { loadWorkflowConfig } from '../../../shared/server/liveDc/workflow.mjs';
+import { withDeadline } from '../../../shared/server/liveDc/timeouts.mjs';
 
 export const DEFAULT_SERVICE_CLIENT_SECRET_NAME = 'i595/dataconnect/service-client';
 export const LIVE_DC_STATUS_KEY = 'status/live-dc-status.json';

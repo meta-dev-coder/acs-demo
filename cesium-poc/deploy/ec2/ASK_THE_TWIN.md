@@ -4,7 +4,7 @@ Status (2026-10-11): **nothing here is deployed.** It all runs on a laptop today
 plan for a person to carry out after local verification. Claude does not deploy, does not run AWS commands
 and does not merge `askthetwin` into `demo` (pushing `demo` rebuilds the public GitHub Pages site).
 
-Related files: `README.md` (this folder, the current host), `server/ask/README.md` (the orchestrator),
+Related files: `README.md` (this folder, the current host), `projects/i595/server/ask/README.md` (the orchestrator),
 `docs/superpowers/specs/2026-10-11-ask-the-twin-architecture-design.md` (the design).
 
 ---
@@ -64,7 +64,7 @@ ASK_TWIN_ANTHROPIC_SECRET_NAME=i595/anthropic-key   # same secret as EC2; needs 
 # ANTHROPIC_API_KEY=…                               # or a key directly
 ASK_TWIN_MODEL=claude-sonnet-5
 LIVE_DC_AWS_REGION=us-east-1
-# DataConnect (read-only), as for `npm run dev` — see server/liveDc/README.md
+# DataConnect (read-only), as for `npm run dev` — see shared/server/liveDc/README.md
 LIVE_DC_READ_BASE_URL=…            # SDNA live classes
 DC_BASE_URL=…  DC_CLIENT_ID=…      # historical classes (+ `npm run dc:login`)
 # make sure this is NOT set, or the page asks the Lambda instead:
@@ -179,7 +179,7 @@ browser ──HTTP(S)──▶ live-dc (:8095, password gate, web + read APIs) �
   `MemoryMax=768M`, `CPUQuota=50%`, `ReadWritePaths=/var/lib/live-dc`, listening on 127.0.0.1 only.
   A model or refresh problem can then never take down the DataConnect writer, and it restarts on its own.
 - `live-dc` forwards `/api/i595/ask` to it, after its session check, when `ASK_TWIN_SERVICE_URL=http://127.0.0.1:8787`
-  is set (`server/ask/askProxy.mjs`). **Built, not deployed:** the release carries `live-dc-ask.mjs` and
+  is set (`projects/i595/server/ask/askProxy.mjs`). **Built, not deployed:** the release carries `live-dc-ask.mjs` and
   `live-dc-ask.service`; `install.sh` installs the unit without enabling it; `livedc.sh` restarts, updates,
   rolls back and reports both units once `live-dc-ask` is enabled (`livedc.sh ask-logs` for its journal).
   To switch: `sudo systemctl enable --now live-dc-ask`, set `ASK_TWIN_SERVICE_URL` in the env, `livedc.sh restart`.
@@ -199,7 +199,7 @@ Status: **code only, not deployed.** `infra/lib/i595-stack.ts` (section 12b) can
 CloudFront `d3syo4sqvwi009.cloudfront.net` (stack `I595StackV5`) to the EC2 host. With no context flags the
 synthesized template is byte-identical to today's (checked by diffing it before and after the change, and by
 `infra/test/askEc2Origin.test.ts`, run with `cd infra && npm test`). The host side below is **not built**:
-it is the contract for whoever adds it to `demoServer.mjs` / `server/ask`.
+it is the contract for whoever adds it to `demoServer.mjs` / `projects/i595/server/ask`.
 
 **Flags** (`cdk deploy -c key=value`; a person runs `cdk diff` and `cdk deploy`, never Claude):
 
@@ -248,7 +248,7 @@ That is acceptable for a demo-grade shared secret, but it is not a vault. To rot
 host (`new,old`), change the parameter, `cdk deploy` (the parameter is read again on every deploy), then
 remove `old` from the host.
 
-**Host contract (implemented in `server/liveDc/edgeGate.mjs` and `demoHost.mjs`; `/api/i595/ask/status` is not exposed at the edge)**
+**Host contract (implemented in `shared/server/liveDc/edgeGate.mjs` and `demoHost.mjs`; `/api/i595/ask/status` is not exposed at the edge)**
 
 1. **Header:** `x-ask-edge-key`. Accepted keys come from the host env, e.g.
    `ASK_TWIN_EDGE_KEYS=<key>[,<previous key>]` in `/etc/live-dc/env`. (Reading SSM from the host instead

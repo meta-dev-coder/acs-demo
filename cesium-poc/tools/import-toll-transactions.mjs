@@ -120,7 +120,7 @@ export function gantryIndex(geojson) {
  * @returns {{outPath: string, rows: number}}
  */
 export async function importIntoStore({ storePath, rows, label, snapshotDir }) {
-  const { buildStoreFromSnapshot, openTwinStore, writeTwinStore, SNAPSHOT_CLASSES } = await import('../server/ask/twinStore.mjs');
+  const { buildStoreFromSnapshot, openTwinStore, writeTwinStore, SNAPSHOT_CLASSES } = await import('../projects/i595/server/ask/twinStore.mjs');
   if (!existsSync(storePath)) buildStoreFromSnapshot({ snapshotDir, outPath: storePath });
   const store = openTwinStore(storePath);
   const others = store.classes().map(c => c.className).filter(name => name !== TOLL_CLASS);

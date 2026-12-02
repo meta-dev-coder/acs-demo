@@ -15,7 +15,7 @@
  */
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
-import { buildStoreFromSnapshot } from '../server/ask/twinStore.mjs';
+import { buildStoreFromSnapshot } from '../projects/i595/server/ask/twinStore.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const DEFAULT_STORE_PATH = join(ROOT, '.twin-store', 'twin.sqlite');
@@ -38,10 +38,10 @@ const kb = n => `${Math.round(n / 1024).toLocaleString('en-US')} KB`;
 
 /** The DataConnect read clients `npm run dev` uses, or the reason each is unavailable. */
 export async function readClients() {
-  const { loadServerEnv } = await import('../server/loadEnv.mjs');
+  const { loadServerEnv } = await import('../shared/server/loadEnv.mjs');
   loadServerEnv();
-  const { createLiveDcReadApi, loadLiveDcReadConfig } = await import('../server/liveDc/liveReadApi.mjs');
-  const { createDataConnectApi } = await import('../server/dataConnect.mjs');
+  const { createLiveDcReadApi, loadLiveDcReadConfig } = await import('../shared/server/liveDc/liveReadApi.mjs');
+  const { createDataConnectApi } = await import('../projects/i595/server/dataConnect.mjs');
   const quiet = { log() {}, warn() {}, error() {} };
   const historical = createDataConnectApi({ logger: quiet });
   const missing = historical.missing();
@@ -64,7 +64,7 @@ async function main() {
     console.log(`twin store written: ${outPath}`);
     return;
   }
-  const { buildStoreFromDataConnect } = await import('../server/ask/dataConnectPull.mjs');
+  const { buildStoreFromDataConnect } = await import('../projects/i595/server/ask/dataConnectPull.mjs');
   const { liveDc, historical, notes } = await readClients();
   for (const note of notes) console.log(`note: ${note}`);
   if (!liveDc && !historical) throw new Error('DataConnect is not configured: see cesium-poc/server/liveDc/README.md (.env.local, npm run dc:login)');

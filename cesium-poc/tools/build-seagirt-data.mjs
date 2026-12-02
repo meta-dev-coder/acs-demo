@@ -26,7 +26,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { distanceM, lerp, offsetM, pointInPolygon, ringCentroid } from '../src/seagirt/geo.js';
+import { distanceM, lerp, offsetM, pointInPolygon, ringCentroid } from '../projects/seagirt/src/seagirt/geo.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = join(ROOT, 'data', 'seagirt', 'source');

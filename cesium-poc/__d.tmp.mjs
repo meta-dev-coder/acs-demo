@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import { revealLayerGroup } from './e2e/i595Explorer.mjs';
+import { revealLayerGroup } from './projects/i595/e2e/i595Explorer.mjs';
 const b = await chromium.launch({ channel: 'chrome', headless: true });
 const page = await b.newPage({ viewport: { width: 1500, height: 940 } });
 page.on('pageerror', e => console.log('PAGEERROR:', String(e).slice(0, 200)));

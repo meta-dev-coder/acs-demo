@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { buildIfcNetwork } from './src/ifcSpatial/ifcNetwork.js';
-import { IFC_QUESTION_BANK } from './src/ifcSpatial/ifcQuestionBank.js';
-import { createScenarioSession } from './src/seagirt/outageScenario.js';
-import { ask, validateResult } from './src/seagirt/askSeagirt.js';
+import { buildIfcNetwork } from './projects/seagirt/src/ifcSpatial/ifcNetwork.js';
+import { IFC_QUESTION_BANK } from './projects/seagirt/src/ifcSpatial/ifcQuestionBank.js';
+import { createScenarioSession } from './projects/seagirt/src/seagirt/outageScenario.js';
+import { ask, validateResult } from './projects/seagirt/src/seagirt/askSeagirt.js';
 const fx = JSON.parse(readFileSync('tests/fixtures/ifc-network.json', 'utf8'));
 const { assets, edges, network } = buildIfcNetwork({ ...fx, toLonLat: (x, y, z) => ({ lon: -76.54 + x / 86000, lat: 39.256 + y / 111000, height: z }) });
 let n = 0;

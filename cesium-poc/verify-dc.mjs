@@ -2,7 +2,7 @@
  * Confirms the service client can mint a token and read DataConnect. No secret is printed.
  * Run from cesium-poc:  node <this file>
  */
-import { loadServerEnv } from './server/loadEnv.mjs';
+import { loadServerEnv } from './shared/server/loadEnv.mjs';
 loadServerEnv();
 
 const id = process.env.LIVE_DC_READ_CLIENT_ID, secret = process.env.LIVE_DC_READ_CLIENT_SECRET;

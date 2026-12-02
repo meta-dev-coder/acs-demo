@@ -234,7 +234,7 @@ Where I claim an API does not exist, that claim rests on documentation (§6), no
 
 ## 4. Field-level mapping feasibility
 
-Against the live schema in `server/construction/db.mjs`.
+Against the live schema in `projects/construction/server/construction/db.mjs`.
 
 | Our field | Table | Candidate SAP API | SAP field | Availability | Transformation |
 |---|---|---|---|---|---|
