@@ -6,8 +6,8 @@ This closed-form generator estimated demand with a single constant slice at dema
 SHOULDER multiplier, which never exceeds a closed segment's capacity for any segment's
 demandScale — so every one of the ~15 seeded decisions' revenueAtRiskUsd.point came out $0, every
 time. It has been replaced by tools/seed_decisions.mjs, which runs the same historical rows
-through the REAL evaluator (createWindowEvaluator() in cesium-poc/src/windowEval.js, fed by
-cesium-poc/src/demand.js's actual 15-minute demand curve) instead of re-deriving the math here.
+through the REAL evaluator (createWindowEvaluator() in cesium-poc/projects/sumo-toll-plaza/src/windowEval.js, fed by
+cesium-poc/projects/sumo-toll-plaza/src/demand.js's actual 15-minute demand curve) instead of re-deriving the math here.
 
 Run: node tools/seed_decisions.mjs
 """

@@ -4,7 +4,7 @@
  * tools/dataconnect-data/decisions_seed.json (and its runtime copy,
  * cesium-poc/public/dataconnect-data/decisions_seed.json) by running the ~15 historical
  * lane-closure rows straight through the REAL evaluator — createWindowEvaluator()
- * (cesium-poc/src/windowEval.js), fed by cesium-poc/src/demand.js's actual 15-minute demand
+ * (cesium-poc/projects/sumo-toll-plaza/src/windowEval.js), fed by cesium-poc/projects/sumo-toll-plaza/src/demand.js's actual 15-minute demand
  * curve — instead of tools/seed_decisions.py's closed-form single-slice approximation.
  *
  * Root cause of the $0 bug: the old script estimated demand with a single constant slice at
@@ -31,8 +31,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
-import { createDemandModel } from "../cesium-poc/src/demand.js";
-import { createWindowEvaluator } from "../cesium-poc/src/windowEval.js";
+import { createDemandModel } from "../cesium-poc/projects/sumo-toll-plaza/src/demand.js";
+import { createWindowEvaluator } from "../cesium-poc/projects/sumo-toll-plaza/src/windowEval.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.dirname(HERE);
