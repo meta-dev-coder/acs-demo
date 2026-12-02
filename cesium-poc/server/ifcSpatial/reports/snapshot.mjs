@@ -9,7 +9,7 @@
  */
 import { CLASSIFICATION, CLASSIFICATION_LABEL, evaluateInspection, NO_POLICY, RULES } from './eligibility.mjs';
 
-export const REPORT_KIND = Object.freeze({ INSPECTION: 'INSPECTION', ASSET_LIST: 'ASSET_LIST', MAINTENANCE: 'MAINTENANCE' });
+export const REPORT_KIND = Object.freeze({ INSPECTION: 'INSPECTION', ASSET_LIST: 'ASSET_LIST', MAINTENANCE: 'MAINTENANCE', ELECTRICAL: 'ELECTRICAL' });
 const ILLUSTRATIVE = /illustrative|demo|mock|not as-built|not a real|fictional/i;
 
 const titleCase = s => String(s ?? '').replace(/\b[a-z]/g, c => c.toUpperCase());

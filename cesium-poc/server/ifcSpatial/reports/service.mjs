@@ -20,6 +20,7 @@ import { buildMaintenanceSnapshot } from './maintenanceSnapshot.mjs';
 import { renderReportPdf } from './pdfReport.mjs';
 import { renderRegisterXlsx } from './xlsxRegister.mjs';
 import { draftEmail, toEml } from './emailDraft.mjs';
+import { ANALYSIS_KINDS, buildElectricalSnapshot, cleanAnalysis } from './electricalSnapshot.mjs';
 import { emailHtmlToText, sanitizeEmailHtml } from './emailHtml.mjs';
 
 export const JOB = Object.freeze({ PENDING: 'PENDING', ANALYZING: 'ANALYZING', GENERATING: 'GENERATING', COMPLETED: 'COMPLETED', PARTIALLY_COMPLETED: 'PARTIALLY_COMPLETED', FAILED: 'FAILED', CANCELLED: 'CANCELLED' });
@@ -38,7 +39,9 @@ export function validateReportBody(body) {
   if (!Array.isArray(body.assets)) throw new ApsError('INVALID_REPORT', 400, 'List the assets the request covers (assets).');
   if (body.assets.length > 2000) throw new ApsError('INVALID_REPORT', 400, 'Too many assets for one report.');
   const request = {
-    question: str(r.question, 600) ?? '', kind: [REPORT_KIND.ASSET_LIST, REPORT_KIND.MAINTENANCE].includes(r.kind) ? r.kind : REPORT_KIND.INSPECTION,
+    question: str(r.question, 600) ?? '', kind: [REPORT_KIND.ASSET_LIST, REPORT_KIND.MAINTENANCE, REPORT_KIND.ELECTRICAL].includes(r.kind) ? r.kind : REPORT_KIND.INSPECTION,
+    // An electrical analysis report: the analysis as the twin calculated it (bounded plain data), and whether the model is illustrative.
+    analysis: r.kind === REPORT_KIND.ELECTRICAL ? electricalAnalysisOf(r.analysis) : null, illustrative: Boolean(r.illustrative),
     // A maintenance report: the investigation it comes from (its question, objective, filters and scope label).
     investigation: r.kind === REPORT_KIND.MAINTENANCE && r.investigation ? { question: str(r.investigation.question, 600), primaryIntent: str(r.investigation.primaryIntent, 40),
       statusFilters: (Array.isArray(r.investigation.statusFilters) ? r.investigation.statusFilters : []).filter(x => STATUS_CODES.has(x)).slice(0, 5), scopeLabel: str(r.investigation.scopeLabel, 120) } : null,
@@ -58,6 +61,13 @@ export function validateReportBody(body) {
   const context = (Array.isArray(body.context) ? body.context : []).slice(0, 2000).map(c => ({ id: str(c?.id, 80), lon: num(c?.lon), lat: num(c?.lat) })).filter(c => c.lon !== null && c.lat !== null);
   return { request, assets: [...new Map(assets.map(a => [a.id, a])).values()], context, revisionOf: REPORT_ID.test(body.revisionOf ?? '') ? body.revisionOf : null, regenerate: Boolean(body.regenerate),
     area: areaOf(body.area) };
+}
+
+/** The analysis of an electrical report: a known kind, an id, plain data under 400 kB. */
+function electricalAnalysisOf(a) {
+  if (!a || typeof a !== 'object' || !ANALYSIS_KINDS.includes(a.result?.kind)) throw new ApsError('INVALID_REPORT', 400, 'An electrical report needs the analysis it reports (request.analysis).');
+  if (JSON.stringify(a).length > 400_000) throw new ApsError('INVALID_REPORT', 400, 'The analysis is too large for a report.');
+  return { analysisId: str(a.analysisId, 12), tool: str(a.tool, 20), params: cleanAnalysis(a.params ?? {}), result: cleanAnalysis(a.result), calculatedAt: str(a.calculatedAt, 30) };
 }
 
 /**
@@ -167,8 +177,9 @@ export function createReportService({ dir, aps, analyzeAsset, listing, now = () 
       createdAt: new Date(now()).toISOString(), updatedAt: new Date(now()).toISOString(), status: JOB.PENDING, request: input.request, unknown, area: input.area,
       steps: [
         { id: 'select', label: 'Identifying matching assets', state: 'done', detail: `${assets.length} ${input.request.typeLabels.map(l => l.plural).join(', ') || 'assets'} ${input.area ? `in the selected area (${input.area.label})` : 'in the model'}` },
-        { id: 'documents', label: 'Reviewing ACC documents', state: 'pending', done: 0, total: assets.length },
-        { id: 'evaluate', label: input.request.kind === REPORT_KIND.INSPECTION ? 'Evaluating inspection requirements' : input.request.kind === REPORT_KIND.MAINTENANCE ? 'Building the maintenance assessment' : 'Building the asset summary', state: 'pending' },
+        ...(input.request.kind === REPORT_KIND.ELECTRICAL ? [] : [{ id: 'documents', label: 'Reviewing ACC documents', state: 'pending', done: 0, total: assets.length }]),
+        { id: 'evaluate', label: input.request.kind === REPORT_KIND.INSPECTION ? 'Evaluating inspection requirements' : input.request.kind === REPORT_KIND.MAINTENANCE ? 'Building the maintenance assessment'
+          : input.request.kind === REPORT_KIND.ELECTRICAL ? 'Recording the electrical analysis' : 'Building the asset summary', state: 'pending' },
         ...(outputs.pdf ? [{ id: 'pdf', label: 'Generating PDF report', state: 'pending' }] : []),
         ...(outputs.xlsx ? [{ id: 'xlsx', label: 'Generating Excel register', state: 'pending' }] : []),
         ...(outputs.email ? [{ id: 'email', label: 'Preparing email draft', state: 'pending' }] : []),
@@ -186,6 +197,7 @@ export function createReportService({ dir, aps, analyzeAsset, listing, now = () 
   }
 
   async function run(job, req, { assets, context, index, project }) {
+    if (job.request.kind === REPORT_KIND.ELECTRICAL) return runElectrical(job, { project });
     job.status = JOB.ANALYZING;
     step(job, 'documents', { state: 'running' });
     const results = new Map();
@@ -230,6 +242,24 @@ export function createReportService({ dir, aps, analyzeAsset, listing, now = () 
     persist(job);
   }
 
+  /** An electrical analysis report: no documents to read; the snapshot is the analysis, then the files and the draft. */
+  async function runElectrical(job, { project }) {
+    job.status = JOB.ANALYZING;
+    step(job, 'evaluate', { state: 'running' });
+    job.snapshot = buildElectricalSnapshot({ reportId: job.reportId, revision: job.revision, revisionOf: job.revisionOf, request: job.request, project, model: job.model, now: now() });
+    step(job, 'evaluate', { state: 'done', detail: job.snapshot.electrical.headline });
+    job.status = JOB.GENERATING;
+    persist(job);
+    const want = job.request.outputs;
+    if (want.pdf) await artifact(job, 'PDF');
+    if (want.xlsx) await artifact(job, 'XLSX');
+    if (want.email) { step(job, 'email', { state: 'running' }); job.emailDraft = draftEmail(job.snapshot, { attachments: job.artifacts.filter(a => a.status === 'COMPLETED'), directory }); step(job, 'email', { state: 'done' }); }
+    const failed = job.artifacts.some(a => a.status === 'FAILED');
+    job.status = failed ? (job.artifacts.some(a => a.status === 'COMPLETED') || want.email ? JOB.PARTIALLY_COMPLETED : JOB.FAILED) : JOB.COMPLETED;
+    job.running = false;
+    persist(job);
+  }
+
   /** One file from the snapshot; a failure is recorded on that file only, and it can be retried. */
   async function artifact(job, type) {
     const sid = type.toLowerCase();
@@ -258,7 +288,10 @@ export function createReportService({ dir, aps, analyzeAsset, listing, now = () 
     const s = job.snapshot;
     return {
       reportId: job.reportId, revision: job.revision, revisionOf: job.revisionOf, status: job.status, createdAt: job.createdAt, updatedAt: job.updatedAt, steps: job.steps, error: job.error, ...extra,
-      request: job.request, model: job.model, illustrative: s?.illustrative ?? null,
+      // The analysis of an electrical report stays in its snapshot; the view names it only.
+      request: job.request.analysis ? { ...job.request, analysis: { analysisId: job.request.analysis.analysisId, kind: job.request.analysis.result?.kind ?? null } } : job.request,
+      model: job.model, illustrative: s?.illustrative ?? null,
+      electrical: s?.electrical ? { analysisId: s.electrical.analysisId, analysisKind: s.electrical.analysisKind, headline: s.electrical.headline, scenario: s.electrical.scenario, assetIds: s.electrical.assetIds } : null,
       summary: s?.summary ?? null, coverage: s?.inventoryCoverage ?? null, criteria: s?.appliedCriteria ?? null, limitations: s?.limitations ?? null, names: s?.names ?? null,
       selectedIds: s?.selectedIds ?? [], reviewIds: s?.reviewIds ?? [],
       assets: (s?.assets ?? []).map(a => (s.kind === REPORT_KIND.MAINTENANCE ? { id: a.id, typeLabel: a.typeLabel, classification: a.evidenceAvailability, label: a.row.text, priority: null, reason: a.row.evidence,

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { CONVERSATIONS, prices, type EvalConversation, type Obs } from "./seagirtLiveEval.data";
 import { readFileSync, writeFileSync } from "node:fs";
 
 /**
@@ -118,6 +119,345 @@ async function clickElement(page: Page, globalId: string) {
     if ((await spatial(page)).selected?.globalId === globalId) return;
   }
 }
+
+/**
+ * The real report service (server/ifcSpatial/api.mjs) over controlled ACC records and a converted fixture model, with
+ * the real Gmail module on fake Google clients (nothing leaves the machine; sent messages are only recorded).
+ * `ctl.gate` holds report creation until the test releases it.
+ */
+async function reportTwin(page: Page) {
+  const ctl: { gate: Promise<void> | null } = { gate: null };
+  const { createIfcSpatialApi } = await import("../server/ifcSpatial/api.mjs");
+  const { specSheet, inspectionReport } = await import("../tests/pdfFixtures.mjs");
+  const { mkdtempSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { Readable } = await import("node:stream");
+  // Controlled ACC records: TX-M1 has an inspection action in its latest report, TX-M2 is past its documented due date,
+  // TX-1 has a clean record, TX-3 is in poor condition only (a review candidate); the other transformers have none.
+  const pdfs: Record<string, Uint8Array> = {
+    "TX-M1_Transformer.pdf": specSheet({ assetId: "TX-M1", fields: [["Rating", "34.5/13.8 kV, 12 MVA"]] }),
+    "TX-M1_Transformer_Inspection-2026-001_2026-10-28.pdf": inspectionReport({ assetId: "TX-M1", date: "2026-10-28", number: "M1-26", condition: "POOR (2/5)", findings: [["Radiators and cooling fans", "Defect", "Leaking."]],
+      actions: [["Thermographic inspection of LV connections", "High", "2026-12-15"]] }),
+    "TX-M2_Transformer_Inspection-2025-001_2025-06-01.pdf": inspectionReport({ assetId: "TX-M2", date: "2025-06-01", number: "M2-25", condition: "GOOD (4/5)", findings: [["Bushings (HV and LV)", "OK", "Clean."]], nextDue: "2026-06-01" }),
+    "TX-1_Transformer_Inspection-2026-001_2026-09-01.pdf": inspectionReport({ assetId: "TX-1", date: "2026-09-01", number: "T1-26", condition: "GOOD (4/5)", findings: [["Bushings (HV and LV)", "OK", "Clean."]] }),
+    "TX-3_Transformer_Inspection-2026-001_2026-08-01.pdf": inspectionReport({ assetId: "TX-3", date: "2026-08-01", number: "T3-26", condition: "POOR (2/5)", findings: [["Tank, welds and gaskets", "Attention", "Staining."]] }),
+  };
+  const tree: Record<string, { folders: { id: string; name: string }[]; files: string[] }> = {
+    top: { folders: [{ id: "docs", name: "Asset Documentation" }], files: [] }, docs: { folders: [{ id: "f2", name: "02_Transformers" }], files: [] }, f2: { folders: [], files: Object.keys(pdfs) } };
+  const client = {
+    async getAll(path: string) {
+      const id = decodeURIComponent(/folders\/([^/]+)\/contents/.exec(path)![1]);
+      const node = tree[id] ?? { folders: [], files: [] };
+      return { data: [...node.folders.map(f => ({ type: "folders", id: f.id, attributes: { displayName: f.name } })),
+        ...node.files.map(f => ({ type: "items", id: `urn:item:${f}`, attributes: { displayName: f }, relationships: { tip: { data: { id: `urn:v:${f}?version=1` } } }, links: { webView: { href: `https://acc.autodesk.com/docs/files/projects/p?entityId=${f}` } } }))],
+        included: node.files.map(f => ({ type: "versions", id: `urn:v:${f}?version=1`, attributes: { name: f, versionNumber: 1, fileType: "pdf", storageSize: pdfs[f].length, lastModifiedTime: "2026-11-25T08:00:00Z" } })) };
+    },
+    async get() { return { data: {} }; },
+  };
+  const model = readFileSync(new URL("../tests/fixtures/ifc/seagirt-compare-v2.ifc", import.meta.url));
+  const v = "urn:model?version=3";
+  const files = { hub: { id: "h" }, project: { id: "b.p", name: "Seagirt Electrical Digital Twin POC" }, topFolders: [{ id: "top", name: "Project Files" }],
+    files: [{ fileName: "seagirt_power_network.ifc", itemId: "urn:i", tipVersionId: v, versions: [{ id: v, versionNumber: 3 }] }] };
+  const posts: string[] = [];
+  const cancels: string[] = [];
+  // Holds report creation until the test releases it (so a Stop lands while the answer is still running).
+  const api = createIfcSpatialApi({ aps: { dataClient: () => client, projectFiles: async () => files, sessionId: () => "browser-session" }, cacheDir: mkdtempSync(join(tmpdir(), "ifc-report-e2e-")),
+    logger: { info() {}, warn() {}, error() {} }, download: async () => ({ bytes: model }), now: () => Date.parse("2026-11-26T09:00:00Z"),
+    openStream: async (_c: unknown, _p: unknown, versionId: string) => {
+      const name = versionId.replace(/^urn:v:/, "").replace(/\?.*$/, "");
+      return { body: Readable.from([Buffer.from(pdfs[name])]), contentLength: pdfs[name].length, fileName: name };
+    } });
+  await page.route(/googleapis\.com/, route => route.abort());
+  // Gmail: the real /api/gmail module with fake Google clients. The fake consent URL is the app's own callback,
+  // so the popup, the state check, the cookie and the postMessage back to the conversation all really run.
+  const { createGmailApi, SEND_SCOPE } = await import("../server/gmail/api.mjs");
+  const gmailSent: string[] = [];
+  const google = {
+    oauth: () => ({ credentials: {}, async generateCodeVerifierAsync() { return { codeVerifier: "v".repeat(43), codeChallenge: "c" }; },
+      generateAuthUrl: (o: any) => `http://localhost:5188/api/gmail/auth/callback?state=${o.state}&code=consent-ok`,
+      async getToken() { return { tokens: { access_token: "at", refresh_token: "rt", expiry_date: Date.now() + 3600e3, scope: `${SEND_SCOPE} openid email`, id_token: "i" } }; },
+      async verifyIdToken() { return { getPayload: () => ({ email: "inspections.demo@gmail.com" }) }; }, setCredentials() {}, on() {}, async getAccessToken() { return { token: "at" }; }, async revokeToken() {} }),
+    gmail: () => ({ users: { messages: { async send({ requestBody }: any) { gmailSent.push(requestBody.raw); return { data: { id: "18c0f2a9d1e3b7aa", threadId: "t1" } }; } } } }),
+  };
+  const gmailApi = createGmailApi({ env: { GOOGLE_CLIENT_ID: "c", GOOGLE_CLIENT_SECRET: "s", GOOGLE_REDIRECT_URI: "http://localhost:5188/api/gmail/auth/callback" }, google, reports: api.reportAccess,
+    dataDir: mkdtempSync(join(tmpdir(), "gmail-e2e-")), logger: { info() {}, warn() {}, error() {} } });
+  const forward = (handler: any) => async (route: any) => {
+    const u = new URL(route.request().url());
+    const body = route.request().postDataBuffer();
+    const req: any = Readable.from(body ? [body] : []);
+    Object.assign(req, { method: route.request().method(), url: u.pathname + u.search, headers: { cookie: (await route.request().allHeaders()).cookie ?? "" } });
+    let status = 200, headers: any = {}; const parts: Buffer[] = [];
+    await handler.handle(req, { writeHead(s: number, h: any) { status = s; headers = h ?? {}; }, write(c: any) { parts.push(Buffer.from(c)); }, end(b: any) { if (b) parts.push(Buffer.from(b)); } } as any);
+    // Playwright does not keep a Set-Cookie on a fulfilled 302: the redirect is replayed as a page that navigates.
+    if (status === 302) return route.fulfill({ status: 200, headers: { ...headers, "content-type": "text/html", location: undefined }, body: `<script>location.replace(${JSON.stringify(headers.location)})</script>` });
+    await route.fulfill({ status, headers, body: Buffer.concat(parts) });
+  };
+  await page.context().route("**/api/gmail/**", forward(gmailApi));
+  await page.route("**/api/ifc-spatial/**", async route => {
+    const u = new URL(route.request().url());
+    if (u.pathname.endsWith("/reports") && route.request().method() === "POST") { posts.push(u.pathname); if (ctl.gate) await ctl.gate; }
+    if (u.pathname.endsWith("/cancel")) cancels.push(u.pathname);
+    const body = route.request().postDataBuffer();
+    const req: any = Readable.from(body ? [body] : []);
+    Object.assign(req, { method: route.request().method(), url: u.pathname + u.search, headers: {} });
+    let status = 200, headers: any = {}; const parts: Buffer[] = [];
+    await api.handle(req, { writeHead(s: number, h: any) { status = s; headers = h; }, write(c: any) { parts.push(Buffer.from(c)); }, end(b: any) { if (b) parts.push(Buffer.from(b)); } } as any);
+    await route.fulfill({ status, headers, body: Buffer.concat(parts) });
+  });
+  const bytesOf = async (url: string) => Buffer.from(await page.evaluate(async u => { const r = await fetch(u); const b = new Uint8Array(await r.arrayBuffer()); let s = ""; for (const x of b) s += String.fromCharCode(x); return btoa(s); }, url), "base64");
+  return { ctl, posts, cancels, gmailSent, bytesOf };
+}
+
+
+// ---- conversations with a scripted Claude (acceptance scenarios A–M) ----
+type Call = [string, any];
+type Turn = { ctx: any; res: any[]; q: string; history: string[] };
+type Script = { match: RegExp; steps: Array<(t: Turn) => Call[]> };
+type Logged = { q: string; name: string; input: any; id: string; result?: any; isError?: boolean };
+/**
+ * A scripted Claude on /api/ifc-spatial/converse: each user turn is matched to a script, and each round of it
+ * answers with the next step's tool calls, computed from the app context and the tool results the page sent (so
+ * every id, collection and report comes from the app, never from the test). Every call and its result is logged.
+ */
+async function scriptedClaude(page: Page, scripts: Script[]) {
+  const rounds: any[] = [];
+  const log: Logged[] = [];
+  await page.route("**/api/ifc-spatial/converse/status", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ enabled: true, model: "scripted-claude" }) }));
+  await page.route("**/api/ifc-spatial/converse", async route => {
+    const body = route.request().postDataJSON();
+    rounds.push(body);
+    const msgs = body.messages;
+    let k = msgs.length - 1;
+    while (k >= 0 && !(msgs[k].role === "user" && /^APP CONTEXT/.test(msgs[k].content[0]?.text ?? ""))) k -= 1;
+    const text = msgs[k].content[0].text;
+    const ctx = JSON.parse(text.slice(text.indexOf("\n") + 1, text.indexOf("\n\nUSER: ")));
+    const q = text.split("\n\nUSER: ")[1];
+    const step = msgs.slice(k + 1).filter((m: any) => m.role === "user").length;
+    const res = msgs.at(-1).content.filter((b: any) => b.type === "tool_result").map((b: any) => {
+      let r: any; try { r = JSON.parse(b.content); } catch { r = { raw: b.content }; }
+      const e = log.find(x => x.id === b.tool_use_id);
+      if (e) { e.result = r; e.isError = Boolean(b.is_error); }
+      return { ...r, isError: Boolean(b.is_error) };
+    });
+    const history = msgs.slice(0, k).filter((m: any) => m.role === "assistant").map((m: any) => m.content[0]?.text ?? "");
+    const sc = scripts.find(x => x.match.test(q));
+    const calls: Call[] = sc ? (sc.steps[step] ?? sc.steps.at(-1)!)({ ctx, res, q, history }) : [["give_answer", { message: "OK." }]];
+    const content = calls.map(([name, input], i) => { const id = `t${rounds.length}_${i}`; log.push({ q, name, input, id }); return { type: "tool_use", id, name, input }; });
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ content, usage: { in: 1500, cached: 1100, out: 90 } }) });
+  });
+  const calls = (name: string, q?: RegExp) => log.filter(x => x.name === name && (!q || q.test(x.q)));
+  /** The last call of a tool (in a turn matching q), with its result. */
+  const last = (name: string, q?: RegExp) => calls(name, q).at(-1)!;
+  /** The app context sent with the first round of the last turn matching q. */
+  const contextOf = (q: RegExp) => {
+    const r = rounds.filter(b => { const t = b.messages.at(-1).content[0]?.text ?? ""; return /^APP CONTEXT/.test(t) && q.test(t.split("\n\nUSER: ")[1]); }).at(-1);
+    const t = r.messages.at(-1).content[0].text;
+    return JSON.parse(t.slice(t.indexOf("\n") + 1, t.indexOf("\n\nUSER: ")));
+  };
+  return { rounds, log, calls, last, contextOf };
+}
+/** The real report service (reportTwin) with a scripted Claude, the documents indexed and the Ask panel open. */
+async function reportConverse(page: Page, scripts: Script[]) {
+  const twin = await reportTwin(page);
+  const claude = await scriptedClaude(page, scripts);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openTwin(page, "&screen=ifc-spatial");
+  await page.waitForFunction(() => (window as any).__ifcSpatial?.state().phase === "ready", null, { timeout: 180_000 });
+  await page.waitForFunction(() => (window as any).__ifcSpatial.documents.state().summary, null, { timeout: 60_000 });
+  await openAsk(page);
+  await page.waitForFunction(() => (window as any).__ifcSpatial.state().network.converse?.on === true, null, { timeout: 30_000 });
+  return { ...twin, claude };
+}
+/**
+ * Real Claude for the live evaluation: /api/ifc-spatial/converse answered by the server's own handler
+ * (server/ifcSpatial/converse.mjs: its prompt, tools, limits and model), with the key from the environment or
+ * cesium-poc/.env.local (never printed). Its token budget caps the run (SEAGIRT_LIVE_EVAL_TOKENS, default 3M).
+ * Every call and its result is logged as with the scripted Claude.
+ */
+async function liveClaude(page: Page) {
+  const { createConverseApi } = await import("../server/ifcSpatial/converse.mjs");
+  const { Readable } = await import("node:stream");
+  const env: Record<string, string | undefined> = { ...process.env, SEAGIRT_CONVERSE: "on", SEAGIRT_CONVERSE_DAILY_TOKENS: process.env.SEAGIRT_LIVE_EVAL_TOKENS ?? "3000000" };
+  if (!env.ANTHROPIC_API_KEY) {
+    try {
+      const line = readFileSync(new URL("../.env.local", import.meta.url), "utf8").split(/\r?\n/).find(l => /^\s*ANTHROPIC_API_KEY\s*=/.test(l));
+      if (line) env.ANTHROPIC_API_KEY = line.slice(line.indexOf("=") + 1).trim().replace(/^["']|["']$/g, "");
+    } catch { /* no .env.local */ }
+  }
+  // SEAGIRT_LIVE_EVAL_DRYRUN=1: a canned model (one lookup, then an answer) to check the harness without spending.
+  const dry = process.env.SEAGIRT_LIVE_EVAL_DRYRUN ? { name: "dry-run", model: "dry-run", async complete({ messages }: any) {
+    const answered = (messages.at(-1)?.content ?? []).some((b: any) => b.type === "tool_result");
+    return { content: [answered ? { type: "tool_use", id: `d${Date.now()}`, name: "give_answer", input: { message: "Dry run." } } : { type: "tool_use", id: `f${Date.now()}`, name: "get_overview", input: {} }],
+      stop_reason: "tool_use", usage: { input_tokens: 1000, cache_read_input_tokens: 4000, output_tokens: 50 } };
+  } } : undefined;
+  const api: any = createConverseApi({ env, logger: { info() {}, warn() {}, error() {}, log() {} } as any, limiter: { take: () => true }, ...(dry ? { provider: dry } : {}) });
+  if (!api.enabled) throw new Error(`Claude is not configured for the live evaluation: ${api.label}`);
+  const log: Logged[] = [];
+  const forward = async (route: any) => {
+    const u = new URL(route.request().url());
+    const raw = route.request().postDataBuffer();
+    let q = "";
+    if (raw) {
+      const msgs = JSON.parse(raw.toString()).messages ?? [];
+      let k = msgs.length - 1;
+      while (k >= 0 && !(msgs[k].role === "user" && /^APP CONTEXT/.test(msgs[k].content[0]?.text ?? ""))) k -= 1;
+      q = k >= 0 ? msgs[k].content[0].text.split("\n\nUSER: ")[1] : "";
+      for (const b of msgs.at(-1)?.content ?? []) if (b.type === "tool_result") {
+        const e = log.find(x => x.id === b.tool_use_id);
+        if (e) { try { e.result = JSON.parse(b.content); } catch { e.result = { raw: b.content }; } e.isError = Boolean(b.is_error); }
+      }
+    }
+    const req: any = Readable.from(raw ? [raw] : []);
+    Object.assign(req, { method: route.request().method(), url: u.pathname + u.search, headers: { "content-type": "application/json" }, askClient: "live-eval" });
+    let status = 200, headers: any = {}; const parts: Buffer[] = [];
+    await api.handle(req, { writeHead(s: number, h: any) { status = s; headers = h ?? {}; }, setHeader() {}, write(c: any) { parts.push(Buffer.from(c)); }, end(b: any) { if (b) parts.push(Buffer.from(b)); } } as any);
+    const body = Buffer.concat(parts);
+    if (raw && status === 200) for (const b of JSON.parse(body.toString()).content ?? []) if (b.type === "tool_use") log.push({ q, name: b.name, input: b.input, id: b.id });
+    await route.fulfill({ status, headers: { "content-type": "application/json", ...headers }, body });
+  };
+  await page.route("**/api/ifc-spatial/converse/status", forward);
+  await page.route("**/api/ifc-spatial/converse", forward);
+  return { log, model: api.label as string };
+}
+const FINALS = new Set(["give_answer", "ask_clarification", "use_twin_feature"]);
+const ID_TOKEN = /\b(?:TX|STS|USS|QSS|HM|AP|RTU|UTIL|BUS|GEN|AT|ATS|RS|BT|SCADA|RMU|LP|CB|SW)-[A-Z0-9]{1,4}(?:-[A-Z0-9]+)?\b/g;
+/** Run the conversations of one fixture against real Claude; grade every turn; return the measurements. */
+async function runLiveEval(page: Page, fixture: "network" | "reports") {
+  const list: EvalConversation[] = CONVERSATIONS.filter(c => c.fixture === fixture && (!process.env.SEAGIRT_LIVE_EVAL_ONLY || new RegExp(process.env.SEAGIRT_LIVE_EVAL_ONLY).test(c.id)));
+  let twin: any = null;
+  if (fixture === "network") await mockSpatial(page, { status: list[0]?.status ?? {} });
+  else twin = await reportTwin(page);
+  const claude = await liveClaude(page);
+  if (fixture === "network") {
+    // ACC: TX-M2 has cited inspection findings; the other assets have no linked documents.
+    const cite = (p: number) => ({ documentId: "d1", fileName: "TX-M2_Inspection_2026-08-01.pdf", page: p, evidenceText: "Oil seepage at the radiator gasket, larger than in 2025." });
+    await page.route("**/api/ifc-spatial/documents/analysis?**", route => {
+      const asset = new URL(route.request().url()).searchParams.get("asset");
+      const empty = { analysisType: "INSPECTION_HISTORY", modelVersion: "V1", asset: { id: asset }, documents: { linked: 0, analysed: 0, unreadable: 0, byType: {} }, sources: [], inspections: { count: 0, timeline: [], undated: [] }, review: null, outstanding: [], specifications: null, worsening: [], caveats: ["No documents are linked to this asset."] };
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(asset !== "TX-M2" ? empty : {
+        analysisType: "INSPECTION_HISTORY", modelVersion: "V1", asset: { id: "TX-M2" }, documents: { linked: 3, analysed: 3, unreadable: 0, byType: { INSPECTION: 2, DATASHEET: 1 } },
+        sources: [{ fileName: "TX-M2_Inspection_2026-08-01.pdf", documentType: "INSPECTION", inspectionDate: "2026-08-01" }, { fileName: "TX-M2_Inspection_2025-02-03.pdf", documentType: "INSPECTION", inspectionDate: "2025-02-03" }],
+        inspections: { count: 2, timeline: [{ date: "2025-02-03" }, { date: "2026-08-01", restrictions: [{ text: "Load limited to 80% until the gasket is replaced", citation: cite(3) }] }], undated: [] },
+        review: { counts: { openFindings: 1, recurringFindings: 1 }, conditionTrend: { text: "Worsening: the gasket leak recorded in 2025 is larger in 2026." },
+          concerns: [{ text: "Radiator gasket leak, recurring and worse", citations: [cite(2)] }],
+          components: [{ item: "Radiator gasket", open: true, severity: "DEFECT", trend: "WORSENING_WITH_EVIDENCE", recurring: true, latestNote: "Seepage, larger than in 2025", observations: [{ citation: cite(2) }] }],
+          nextSteps: [{ text: "Replace the gasket at the next outage window" }], conclusion: null },
+        outstanding: [{ action: "Replace radiator gasket", priority: "High", due: "2026-12-15", closure: { status: "NOT_DOCUMENTED" }, citation: cite(3) }],
+        specifications: { keyFields: [{ label: "Rating", value: "34.5/13.8 kV, 12 MVA", source: cite(1) }], missing: ["Oil volume", "Impedance"], conflicts: [] }, worsening: [], caveats: [] }) });
+    });
+  }
+  await page.setViewportSize({ width: 1600, height: 900 });
+  const results: any[] = [];
+  for (const conv of list) {
+    await openTwin(page, "&screen=ifc-spatial");
+    if (fixture === "network") await ready(page);
+    else {
+      await page.waitForFunction(() => (window as any).__ifcSpatial?.state().phase === "ready", null, { timeout: 180_000 });
+      await page.waitForFunction(() => (window as any).__ifcSpatial.documents.state().summary, null, { timeout: 60_000 });
+    }
+    await openAsk(page);
+    await page.waitForFunction(() => (window as any).__ifcSpatial.state().network.converse?.on === true, null, { timeout: 30_000 });
+    if (conv.select) await page.evaluate(id => (window as any).__ifcSpatial.selectAsset(id), conv.select);
+    if (conv.area) await selectAreaAround(page, conv.area);
+    const before: Obs[] = [];
+    const turns: any[] = [];
+    for (const [i, t] of conv.turns.entries()) {
+      const t0 = Date.now();
+      await askQ(page, t.q);
+      await answeredN(page, i + 1 + (conv.area ? 1 : 0)).catch(() => {});
+      const ms = Date.now() - t0;
+      const st = (await spatial(page)).network;
+      const mine = claude.log.filter(x => x.q === t.q);
+      const o: Obs = { q: t.q, calls: mine.filter(x => !FINALS.has(x.name)).map(({ name, input, result, isError }) => ({ name, input, result, isError })),
+        final: (({ name, input }: any) => ({ name, input }))(mine.filter(x => FINALS.has(x.name)).at(-1) ?? { name: null, input: null }), kind: st.converse?.last?.kind ?? null,
+        ms, usage: st.converse?.last?.usage ?? null, askIds: [...(st.askIds ?? [])], ctx: st.converse?.context ?? null };
+      if (!o.final?.name) o.final = null;
+      const problems: string[] = [];
+      if (o.kind === "error" || !o.kind) problems.push("Claude did not finish the turn (the rules answered instead)");
+      if (t.tools && !o.calls.some(c => t.tools!.includes(c.name))) problems.push(`expected one of ${t.tools.join(", ")}; called ${o.calls.map(c => c.name).join(", ") || "nothing"}`);
+      const forbidden = o.calls.filter(c => t.notTools?.includes(c.name)).map(c => c.name);
+      if (forbidden.length) problems.push(`called ${forbidden.join(", ")}`);
+      const want = t.final ?? "answer|feature";
+      const clarOk = want === "any" || want.split("|").includes(o.kind ?? "");
+      if (!clarOk) problems.push(`ended as ${o.kind}, expected ${want}`);
+      try { problems.push(...(t.check?.(o, before) ?? [])); } catch (error) { problems.push(`check failed: ${(error as Error).message}`); }
+      // Grounding: every asset id the answer names was returned by a tool or is in the app context.
+      const seen = JSON.stringify([before.map(b => b.calls.map(c => c.result)), o.calls.map(c => c.result), before.map(b => b.ctx), o.ctx, conv.select ?? null]);
+      const said = [...new Set([...(o.final?.input?.assetIds ?? []), ...String(o.final?.input?.message ?? "").match(ID_TOKEN) ?? []])];
+      const unsupported = said.filter(id => !seen.includes(`"${id}"`) && !seen.includes(id) && !t.q.includes(id));
+      const message = String(o.final?.input?.message ?? o.final?.input?.question ?? "");
+      const notAnswerable = t.answerable !== false && /\b(can(no|['’])t|unable to) (determine|answer|tell)\b|not answerable/i.test(message);
+      turns.push({ q: t.q, category: t.category, reference: Boolean(t.reference), passed: problems.length === 0, problems, toolsOk: !problems.some(p => /^expected one of|^called /.test(p)),
+        clarificationOk: clarOk, expectedClarification: want === "clarification", kind: o.kind, tools: o.calls.map(c => c.name), toolCalls: o.calls.length, rounds: o.usage?.rounds ?? null, ms,
+        usage: o.usage, unsupported, notAnswerable, cites: /\.pdf\b/i.test(message + JSON.stringify(o.final?.input?.limitations ?? [])), message: message.slice(0, 600) });
+      before.push(o);
+    }
+    results.push({ id: conv.id, fixture, passed: turns.every(x => x.passed), turns });
+  }
+  return { model: claude.model, results, gmailSent: twin?.gmailSent?.length ?? 0 };
+}
+/** Measurements over the graded turns (counts, not guesses): accuracy by kind of check, latency, tokens, cost. */
+function evalSummary(runs: any[]) {
+  const all = runs.flatMap(r => r.results);
+  const turns = all.flatMap((c: any) => c.turns);
+  const pct = (n: number, d: number) => (d ? Math.round((n / d) * 1000) / 10 : null);
+  const share = (xs: any[], f: (x: any) => boolean) => ({ passed: xs.filter(f).length, of: xs.length, pct: pct(xs.filter(f).length, xs.length) });
+  const lat = turns.map((t: any) => t.ms).sort((a: number, b: number) => a - b);
+  const q = (p: number) => lat[Math.min(lat.length - 1, Math.floor(p * lat.length))] ?? null;
+  const tok = turns.reduce((s: any, t: any) => ({ in: s.in + (t.usage?.in ?? 0), cached: s.cached + (t.usage?.cached ?? 0), out: s.out + (t.usage?.out ?? 0) }), { in: 0, cached: 0, out: 0 });
+  const p = prices(process.env);
+  const cost = (tok.in * p.in + tok.cached * p.cached + tok.out * p.out) / 1e6;
+  const withTools = turns.filter((t: any) => t.toolCalls > 0);
+  return {
+    turns: turns.length, conversations: all.length,
+    turnsPassed: share(turns, (t: any) => t.passed),
+    toolSelection: share(turns, (t: any) => t.toolsOk),
+    referenceResolution: share(turns.filter((t: any) => t.reference), (t: any) => t.passed),
+    multiStepCompletion: share(all, (c: any) => c.passed),
+    clarificationAppropriate: share(turns, (t: any) => t.clarificationOk),
+    unsupportedIdClaims: turns.reduce((n: number, t: any) => n + t.unsupported.length, 0),
+    notAnswerableResponses: turns.filter((t: any) => t.notAnswerable).length,
+    evidenceAttributionDocTurns: share(turns.filter((t: any) => t.category === "document"), (t: any) => t.cites),
+    reportToEmail: share(all.filter((c: any) => /^R1/.test(c.id)), (c: any) => c.passed),
+    byCategory: Object.fromEntries([...new Set(turns.map((t: any) => t.category))].map(cat => [cat, share(turns.filter((t: any) => t.category === cat), (t: any) => t.passed)])),
+    latencyMs: { p50: q(0.5), p90: q(0.9), max: lat.at(-1) ?? null },
+    toolCallsPerTurn: withTools.length ? Math.round((withTools.reduce((s: number, t: any) => s + t.toolCalls, 0) / withTools.length) * 10) / 10 : 0,
+    roundsPerTurn: turns.length ? Math.round((turns.reduce((s: number, t: any) => s + (t.rounds ?? 0), 0) / turns.length) * 10) / 10 : 0,
+    tokens: tok, estimatedCostUsd: Math.round(cost * 1000) / 1000, pricesPerMTok: p,
+    emailsSent: runs.reduce((n, r) => n + (r.gmailSent ?? 0), 0),
+  };
+}
+const askQ = async (page: Page, q: string) => { await page.fill(".isp-askbar input", q); await page.press(".isp-askbar input", "Enter"); };
+/** The n-th answer is on screen and finished. */
+const answeredN = (page: Page, n: number) => page.waitForFunction(k => document.querySelectorAll(".isp-askp-chat .isp-turn").length >= k && (window as any).__ifcSpatial.state().network.answer?.status !== "loading"
+  && document.querySelector(".isp-askp-chat .isp-turn:last-child .tw-say"), n, { timeout: 150_000 });
+/** Select a rectangle around assets (the Select Area result, without drawing it). */
+async function selectAreaAround(page: Page, ids: string[], padDeg = 0.0004) {
+  const ring = await page.evaluate(([list, m]) => {
+    const pts = (list as string[]).map(id => (window as any).__ifcSpatial.area.lonLat(id)).filter(Boolean);
+    const lo = pts.map((p: any) => p.lon), la = pts.map((p: any) => p.lat), d = m as number;
+    return [[Math.min(...lo) - d, Math.min(...la) - d], [Math.max(...lo) + d, Math.min(...la) - d], [Math.max(...lo) + d, Math.max(...la) + d], [Math.min(...lo) - d, Math.max(...la) + d]];
+  }, [ids, padDeg]);
+  await page.evaluate(r => (window as any).__ifcSpatial.area.select(r, "RECTANGLE"), ring);
+  await page.waitForFunction(() => (window as any).__ifcSpatial.state().network.area, null, { timeout: 30_000 });
+  return (await spatial(page)).network.area;
+}
+/** The network fixture with a scripted Claude, the Ask panel open. */
+async function converseTwin(page: Page, scripts: Script[], { status = {} as Record<string, Record<string, string>> } = {}) {
+  const calls = await mockSpatial(page, { status });
+  const claude = await scriptedClaude(page, scripts);
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await openTwin(page, "&screen=ifc-spatial");
+  await ready(page);
+  await openAsk(page);
+  await page.waitForFunction(() => (window as any).__ifcSpatial.state().network.converse?.on === true, null, { timeout: 30_000 });
+  return Object.assign(claude, { mock: calls });
+}
+const NO_POWER = { PowerStatus: "No power", StatusDate: "2026-11-28" };
+const DEGRADED = { PowerStatus: "Powered", StatusFlag: "Overheating", StatusDate: "2026-11-28" };
+const answer = (message: string, more: any = {}): Call => ["give_answer", { message, ...more }];
+const ids = (r: any) => (r?.items ?? []).map((x: any) => x.id);
 
 test.describe("IFC Spatial Twin", () => {
   test.setTimeout(150_000);
@@ -1112,89 +1452,10 @@ test.describe("IFC Spatial Twin", () => {
 
   test("15 generated report: transformers requiring inspection, a PDF, an Excel register and an email draft from one snapshot", async ({ page }) => {
     test.setTimeout(300_000);
-    const { createIfcSpatialApi } = await import("../server/ifcSpatial/api.mjs");
-    const { specSheet, inspectionReport } = await import("../tests/pdfFixtures.mjs");
+    const { ctl, posts, cancels, gmailSent, bytesOf } = await reportTwin(page);
     const { extractPdfText } = await import("../server/ifcSpatial/docExtract.mjs");
     const ExcelJS = (await import("exceljs")).default;
-    const { mkdtempSync } = await import("node:fs");
-    const { tmpdir } = await import("node:os");
-    const { join } = await import("node:path");
-    const { Readable } = await import("node:stream");
-    // Controlled ACC records: TX-M1 has an inspection action in its latest report, TX-M2 is past its documented due date,
-    // TX-1 has a clean record, TX-3 is in poor condition only (a review candidate); the other transformers have none.
-    const pdfs: Record<string, Uint8Array> = {
-      "TX-M1_Transformer.pdf": specSheet({ assetId: "TX-M1", fields: [["Rating", "34.5/13.8 kV, 12 MVA"]] }),
-      "TX-M1_Transformer_Inspection-2026-001_2026-10-28.pdf": inspectionReport({ assetId: "TX-M1", date: "2026-10-28", number: "M1-26", condition: "POOR (2/5)", findings: [["Radiators and cooling fans", "Defect", "Leaking."]],
-        actions: [["Thermographic inspection of LV connections", "High", "2026-12-15"]] }),
-      "TX-M2_Transformer_Inspection-2025-001_2025-06-01.pdf": inspectionReport({ assetId: "TX-M2", date: "2025-06-01", number: "M2-25", condition: "GOOD (4/5)", findings: [["Bushings (HV and LV)", "OK", "Clean."]], nextDue: "2026-06-01" }),
-      "TX-1_Transformer_Inspection-2026-001_2026-09-01.pdf": inspectionReport({ assetId: "TX-1", date: "2026-09-01", number: "T1-26", condition: "GOOD (4/5)", findings: [["Bushings (HV and LV)", "OK", "Clean."]] }),
-      "TX-3_Transformer_Inspection-2026-001_2026-08-01.pdf": inspectionReport({ assetId: "TX-3", date: "2026-08-01", number: "T3-26", condition: "POOR (2/5)", findings: [["Tank, welds and gaskets", "Attention", "Staining."]] }),
-    };
-    const tree: Record<string, { folders: { id: string; name: string }[]; files: string[] }> = {
-      top: { folders: [{ id: "docs", name: "Asset Documentation" }], files: [] }, docs: { folders: [{ id: "f2", name: "02_Transformers" }], files: [] }, f2: { folders: [], files: Object.keys(pdfs) } };
-    const client = {
-      async getAll(path: string) {
-        const id = decodeURIComponent(/folders\/([^/]+)\/contents/.exec(path)![1]);
-        const node = tree[id] ?? { folders: [], files: [] };
-        return { data: [...node.folders.map(f => ({ type: "folders", id: f.id, attributes: { displayName: f.name } })),
-          ...node.files.map(f => ({ type: "items", id: `urn:item:${f}`, attributes: { displayName: f }, relationships: { tip: { data: { id: `urn:v:${f}?version=1` } } }, links: { webView: { href: `https://acc.autodesk.com/docs/files/projects/p?entityId=${f}` } } }))],
-          included: node.files.map(f => ({ type: "versions", id: `urn:v:${f}?version=1`, attributes: { name: f, versionNumber: 1, fileType: "pdf", storageSize: pdfs[f].length, lastModifiedTime: "2026-11-25T08:00:00Z" } })) };
-      },
-      async get() { return { data: {} }; },
-    };
-    const model = readFileSync(new URL("../tests/fixtures/ifc/seagirt-compare-v2.ifc", import.meta.url));
-    const v = "urn:model?version=3";
-    const files = { hub: { id: "h" }, project: { id: "b.p", name: "Seagirt Electrical Digital Twin POC" }, topFolders: [{ id: "top", name: "Project Files" }],
-      files: [{ fileName: "seagirt_power_network.ifc", itemId: "urn:i", tipVersionId: v, versions: [{ id: v, versionNumber: 3 }] }] };
-    const posts: string[] = [];
-    const cancels: string[] = [];
-    // Holds report creation until the test releases it (so a Stop lands while the answer is still running).
-    let gate: Promise<void> | null = null;
     let release = () => {};
-    const api = createIfcSpatialApi({ aps: { dataClient: () => client, projectFiles: async () => files, sessionId: () => "browser-session" }, cacheDir: mkdtempSync(join(tmpdir(), "ifc-report-e2e-")),
-      logger: { info() {}, warn() {}, error() {} }, download: async () => ({ bytes: model }), now: () => Date.parse("2026-11-26T09:00:00Z"),
-      openStream: async (_c: unknown, _p: unknown, versionId: string) => {
-        const name = versionId.replace(/^urn:v:/, "").replace(/\?.*$/, "");
-        return { body: Readable.from([Buffer.from(pdfs[name])]), contentLength: pdfs[name].length, fileName: name };
-      } });
-    await page.route(/googleapis\.com/, route => route.abort());
-    // Gmail: the real /api/gmail module with fake Google clients. The fake consent URL is the app's own callback,
-    // so the popup, the state check, the cookie and the postMessage back to the conversation all really run.
-    const { createGmailApi, SEND_SCOPE } = await import("../server/gmail/api.mjs");
-    const gmailSent: string[] = [];
-    const google = {
-      oauth: () => ({ credentials: {}, async generateCodeVerifierAsync() { return { codeVerifier: "v".repeat(43), codeChallenge: "c" }; },
-        generateAuthUrl: (o: any) => `http://localhost:5188/api/gmail/auth/callback?state=${o.state}&code=consent-ok`,
-        async getToken() { return { tokens: { access_token: "at", refresh_token: "rt", expiry_date: Date.now() + 3600e3, scope: `${SEND_SCOPE} openid email`, id_token: "i" } }; },
-        async verifyIdToken() { return { getPayload: () => ({ email: "inspections.demo@gmail.com" }) }; }, setCredentials() {}, on() {}, async getAccessToken() { return { token: "at" }; }, async revokeToken() {} }),
-      gmail: () => ({ users: { messages: { async send({ requestBody }: any) { gmailSent.push(requestBody.raw); return { data: { id: "18c0f2a9d1e3b7aa", threadId: "t1" } }; } } } }),
-    };
-    const gmailApi = createGmailApi({ env: { GOOGLE_CLIENT_ID: "c", GOOGLE_CLIENT_SECRET: "s", GOOGLE_REDIRECT_URI: "http://localhost:5188/api/gmail/auth/callback" }, google, reports: api.reportAccess,
-      dataDir: mkdtempSync(join(tmpdir(), "gmail-e2e-")), logger: { info() {}, warn() {}, error() {} } });
-    const forward = (handler: any) => async (route: any) => {
-      const u = new URL(route.request().url());
-      const body = route.request().postDataBuffer();
-      const req: any = Readable.from(body ? [body] : []);
-      Object.assign(req, { method: route.request().method(), url: u.pathname + u.search, headers: { cookie: (await route.request().allHeaders()).cookie ?? "" } });
-      let status = 200, headers: any = {}; const parts: Buffer[] = [];
-      await handler.handle(req, { writeHead(s: number, h: any) { status = s; headers = h ?? {}; }, write(c: any) { parts.push(Buffer.from(c)); }, end(b: any) { if (b) parts.push(Buffer.from(b)); } } as any);
-      // Playwright does not keep a Set-Cookie on a fulfilled 302: the redirect is replayed as a page that navigates.
-      if (status === 302) return route.fulfill({ status: 200, headers: { ...headers, "content-type": "text/html", location: undefined }, body: `<script>location.replace(${JSON.stringify(headers.location)})</script>` });
-      await route.fulfill({ status, headers, body: Buffer.concat(parts) });
-    };
-    await page.context().route("**/api/gmail/**", forward(gmailApi));
-    await page.route("**/api/ifc-spatial/**", async route => {
-      const u = new URL(route.request().url());
-      if (u.pathname.endsWith("/reports") && route.request().method() === "POST") { posts.push(u.pathname); if (gate) await gate; }
-      if (u.pathname.endsWith("/cancel")) cancels.push(u.pathname);
-      const body = route.request().postDataBuffer();
-      const req: any = Readable.from(body ? [body] : []);
-      Object.assign(req, { method: route.request().method(), url: u.pathname + u.search, headers: {} });
-      let status = 200, headers: any = {}; const parts: Buffer[] = [];
-      await api.handle(req, { writeHead(s: number, h: any) { status = s; headers = h; }, write(c: any) { parts.push(Buffer.from(c)); }, end(b: any) { if (b) parts.push(Buffer.from(b)); } } as any);
-      await route.fulfill({ status, headers, body: Buffer.concat(parts) });
-    });
-    const bytesOf = async (url: string) => Buffer.from(await page.evaluate(async u => { const r = await fetch(u); const b = new Uint8Array(await r.arrayBuffer()); let s = ""; for (const x of b) s += String.fromCharCode(x); return btoa(s); }, url), "base64");
     await page.setViewportSize({ width: 1440, height: 900 });
     await openTwin(page, "&screen=ifc-spatial");
     await page.waitForFunction(() => (window as any).__ifcSpatial?.state().phase === "ready", null, { timeout: 180_000 });
@@ -1389,7 +1650,7 @@ test.describe("IFC Spatial Twin", () => {
 
     // Stop: while an answer runs the send button is a Stop button; stopping says so, drops the late result and
     // cancels the report job on the server. Esc does the same. Then the button sends again.
-    gate = new Promise<void>(r => { release = r; });
+    ctl.gate = new Promise<void>(r => { release = r; });
     const send = page.locator(".isp-askp .isp-send");
     await page.fill(".isp-askbar input", "Prepare a report of all transformers requiring inspection.");
     await page.press(".isp-askbar input", "Enter");
@@ -1405,7 +1666,7 @@ test.describe("IFC Spatial Twin", () => {
     await page.waitForTimeout(800);
     await expect(page.locator(`${ANSWER} .tw-say`)).toHaveText(/^(Stopped\.|Report generation was cancelled\.)$/);
     await expect(page.locator(`${ANSWER} .tw-art`)).toHaveCount(0);
-    gate = new Promise<void>(r => { release = r; });
+    ctl.gate = new Promise<void>(r => { release = r; });
     await page.fill(".isp-askbar input", "Prepare a report of all cranes requiring inspection.");
     await page.press(".isp-askbar input", "Enter");
     await expect(send).toHaveClass(/is-busy/);
@@ -1413,7 +1674,7 @@ test.describe("IFC Spatial Twin", () => {
     await expect(page.locator(`${ANSWER} .tw-say`)).toHaveText("Stopped.");
     await expect(send).not.toHaveClass(/is-busy/);
     release();
-    gate = null;
+    ctl.gate = null;
     await expect.poll(() => cancels.length, { timeout: 10_000 }).toBe(2);
 
     // A plain question is an evaluation, not a report; other categories go through the same workflow.
@@ -2367,6 +2628,883 @@ test.describe("IFC Spatial Twin", () => {
     await askQ("which tranformers are degraded");
     await page.waitForTimeout(1500);
     expect((await ids()).sort()).toEqual(tx);
+  });
+
+  test("28 investigations: outage what-if and alternate supply in one step, ACC evidence with citations, missing evidence said as such", async ({ page }) => {
+    test.setTimeout(300_000);
+    await mockSpatial(page);
+    // ACC document analysis: a synthetic, cited analysis for TX-M2; ACC failing for STS-05.
+    const cite = (page: number) => ({ documentId: "d1", fileName: "TX-M2_Inspection_2026-08-01.pdf", page, evidenceText: "Oil seepage at the radiator gasket, larger than in 2025." });
+    await page.route("**/api/ifc-spatial/documents/analysis?**", route => {
+      const asset = new URL(route.request().url()).searchParams.get("asset");
+      if (asset !== "TX-M2") return route.fulfill({ status: 502, contentType: "application/json", body: JSON.stringify({ error: { code: "ACC_UNAVAILABLE", message: "ACC could not be reached." } }) });
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
+        analysisType: "INSPECTION_HISTORY", modelVersion: "V1", asset: { id: "TX-M2" }, documents: { linked: 2, analysed: 2, unreadable: 0, byType: { INSPECTION: 2 } },
+        sources: [{ fileName: "TX-M2_Inspection_2026-08-01.pdf", documentType: "INSPECTION", inspectionDate: "2026-08-01" }, { fileName: "TX-M2_Inspection_2025-02-03.pdf", documentType: "INSPECTION", inspectionDate: "2025-02-03" }],
+        inspections: { count: 2, timeline: [{ date: "2025-02-03" }, { date: "2026-08-01", restrictions: [] }], undated: [] },
+        review: { counts: { openFindings: 1, recurringFindings: 1 }, conditionTrend: { text: "Worsening: the gasket leak recorded in 2025 is larger in 2026." },
+          concerns: [{ text: "Radiator gasket leak, recurring and worse", citations: [cite(2)] }],
+          components: [{ item: "Radiator gasket", open: true, severity: "DEFECT", trend: "WORSENING_WITH_EVIDENCE", recurring: true, latestNote: "Seepage, larger", observations: [{ citation: cite(2) }] }],
+          nextSteps: [{ text: "Replace the gasket at the next outage window" }], conclusion: null },
+        outstanding: [{ action: "Replace radiator gasket", priority: "High", due: "2026-12-15", closure: { status: "NOT_DOCUMENTED" }, citation: cite(3) }],
+        specifications: { keyFields: [], missing: [], conflicts: [] }, worsening: [], caveats: [] }) });
+    });
+    const rounds: any[] = [];
+    await page.route("**/api/ifc-spatial/converse/status", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ enabled: true, model: "scripted-claude" }) }));
+    await page.route("**/api/ifc-spatial/converse", async route => {
+      const body = route.request().postDataJSON();
+      rounds.push(body);
+      const turnText = String(body.messages.filter((m: any) => m.role === "user" && /^APP CONTEXT/.test(m.content[0]?.text ?? "")).at(-1).content[0].text);
+      const question = turnText.split("USER: ")[1];
+      const results = body.messages.at(-1).content.filter((b: any) => b.type === "tool_result");
+      const say = (content: any[]) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ content, usage: { in: 1200, cached: 900, out: 80 } }) });
+      const use = (id: string, name: string, input: any) => ({ type: "tool_use", id, name, input });
+      if (/TX-M1 fails/.test(question)) {
+        if (!results.length) return say([use("o1", "simulate_outage", { assetIds: ["TX-M1"] }), use("o2", "find_alternate_supply", { failedId: "TX-M1" })]);
+        const out = JSON.parse(results[0].content), alt = JSON.parse(results[1].content);
+        return say([use("o3", "give_answer", { message: `If TX-M1 fails, ${out.consumersLoseSupply.length} consumers lose supply; ${alt.restoreBySwitching.length} switching options could restore some.`, assetIds: out.losesSupply, responseType: "OUTAGE_ANALYSIS", limitations: out.notes })]);
+      }
+      if (/wrong with TX-M2/.test(question)) {
+        if (!results.length) return say([use("d1", "analyse_asset_documents", { assetId: "TX-M2", focus: "INSPECTION_HISTORY" })]);
+        const d = JSON.parse(results[0].content);
+        return say([use("d2", "give_answer", { message: `${d.openFindings[0].item}: ${d.conditionTrend} Source: ${d.openFindings[0].sources[0]}.`, assetIds: ["TX-M2"] })]);
+      }
+      if (/wrong with STS-05/.test(question)) {
+        if (!results.length) return say([use("e1", "analyse_asset_documents", { assetId: "STS-05" })]);
+        return say([use("e2", "give_answer", { message: "STS-05's ACC records could not be read just now, so its defects are not known.", responseType: "PARTIAL_ANSWER", assetIds: ["STS-05"], limitations: ["ACC could not be reached; ask again to retry."] })]);
+      }
+      return say([use("z", "give_answer", { message: "OK." })]);
+    });
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await openTwin(page, "&screen=ifc-spatial");
+    await ready(page);
+    await openAsk(page);
+    await page.waitForFunction(() => (window as any).__ifcSpatial.state().network.converse?.on === true, null, { timeout: 30_000 });
+    const askQ = async (q: string) => { await page.fill(".isp-askbar input", q); await page.press(".isp-askbar input", "Enter"); };
+    const answered = (n: number) => page.waitForFunction(k => document.querySelectorAll(".isp-askp-chat .isp-turn").length >= k && (window as any).__ifcSpatial.state().network.answer?.status !== "loading" && document.querySelector(".isp-askp-chat .isp-turn:last-child .tw-say"), n, { timeout: 90_000 });
+    const net = () => page.evaluate(() => (window as any).__ifcSpatial.state().network);
+
+    // Two independent tools in one step; a what-if: the map has no simulation afterwards.
+    await askQ("What happens if TX-M1 fails, and can its loads get power from somewhere else?");
+    await answered(1);
+    const step = rounds[1].messages.at(-1).content;
+    expect(step.map((b: any) => b.tool_use_id)).toEqual(["o1", "o2"]);
+    const outage = JSON.parse(step[0].content);
+    expect(outage.simulated).toBe(true);
+    expect(outage.losesSupply.length).toBeGreaterThan(0);
+    expect((await net()).scenario).toBeNull();
+    expect((await net()).converse.last.tools).toEqual(["simulate_outage", "find_alternate_supply"]);
+    await expect(page.locator(`${ANSWER} .tw-say`).first()).toContainText("If TX-M1 fails");
+    await expect(page.locator(ANSWER)).toContainText(/engineering approval/);
+
+    // ACC evidence, condensed with its citation; the progress line said what it was doing.
+    await askQ("What is wrong with TX-M2, and is it getting worse?");
+    await answered(2);
+    const digest = JSON.parse(rounds.at(-1).messages.at(-1).content[0].content);
+    expect(digest.openFindings[0]).toMatchObject({ item: "Radiator gasket", recurring: true, sources: ["TX-M2_Inspection_2026-08-01.pdf p.2"] });
+    expect(digest.actions[0]).toMatchObject({ action: "Replace radiator gasket", closure: "NOT_DOCUMENTED", sources: ["TX-M2_Inspection_2026-08-01.pdf p.3"] });
+    await expect(page.locator(`${ANSWER} .tw-say`).first()).toContainText("TX-M2_Inspection_2026-08-01.pdf p.2");
+
+    // ACC failing: the error reaches Claude as an error result; the answer is partial, not invented.
+    await askQ("What is wrong with STS-05?");
+    await answered(3);
+    const failed = rounds.at(-1).messages.at(-1).content[0];
+    expect(failed.is_error).toBe(true);
+    expect(failed.content).toMatch(/ACC could not be reached|ACC_UNAVAILABLE/);
+    expect((await net()).answer.status).toBe("limited");
+  });
+
+  test("29 reports and email from the conversation: a report of the investigated assets, its draft changed by request, addresses only as typed, nothing sent", async ({ page }) => {
+    test.setTimeout(300_000);
+    const { posts, gmailSent } = await reportTwin(page);
+    const rounds: any[] = [];
+    await page.route("**/api/ifc-spatial/converse/status", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ enabled: true, model: "scripted-claude" }) }));
+    await page.route("**/api/ifc-spatial/converse", async route => {
+      const body = route.request().postDataJSON();
+      rounds.push(body);
+      const turnText = String(body.messages.filter((m: any) => m.role === "user" && /^APP CONTEXT/.test(m.content[0]?.text ?? "")).at(-1).content[0].text);
+      const ctx = JSON.parse(turnText.slice(turnText.indexOf("\n") + 1, turnText.indexOf("\n\nUSER: ")));
+      const question = turnText.split("USER: ")[1];
+      const results = body.messages.at(-1).content.filter((b: any) => b.type === "tool_result");
+      const n = results.length && body.messages.filter((m: any) => m.role === "user" && m.content.some((b: any) => b.type === "tool_result")).length;
+      const say = (content: any[]) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ content, usage: { in: 1500, cached: 1100, out: 90 } }) });
+      const use = (id: string, name: string, input: any) => ({ type: "tool_use", id, name, input });
+      const current = ctx.reports.find((r: any) => r.current)?.reportId;
+      if (/transformers need inspection/.test(question)) {
+        if (!results.length) return say([use("f1", "find_assets", { types: ["TRANSFORMER"] })]);
+        if (n === 1) {
+          const found = JSON.parse(results[0].content);
+          return say([use("r1", "create_report", { kind: "INSPECTION", request: "Transformers requiring inspection", assetIds: found.items.map((x: any) => x.id), emailDraft: true, recipientGroup: "Electrical Maintenance Team" })]);
+        }
+        const r = JSON.parse(results[0].content);
+        return say([use("a1", "give_answer", { message: `The inspection report is ready: ${r.summary.inspectionRequired} transformers require inspection.\n\nThe email draft to the Electrical Maintenance Team is ready for your review.`, responseType: "REPORT_GENERATED", reportId: r.reportId })]);
+      }
+      if (/only the PDF/.test(question)) {
+        if (!results.length) return say([use("m1", "draft_email", { reportId: current, attach: ["PDF"], style: "short" })]);
+        return say([use("m2", "give_answer", { message: "The draft is shorter and has only the PDF attached. It has not been sent.", responseType: "EMAIL_DRAFT" })]);
+      }
+      if (/operations manager/.test(question)) {
+        // A guessed address is refused; the group is used instead.
+        if (!results.length) return say([use("g1", "draft_email", { reportId: current, addresses: ["ops.manager@seagirt.example"] })]);
+        if (n === 1) return say([use("g2", "draft_email", { reportId: current, recipientGroup: "Operations Manager" })]);
+        return say([use("g3", "give_answer", { message: "The draft is now for the Operations Manager; add their address before sending.", responseType: "EMAIL_DRAFT" })]);
+      }
+      if (/maint\.lead@test\.example/.test(question)) {
+        if (!results.length) return say([use("t1", "draft_email", { reportId: current, addresses: ["maint.lead@test.example"] })]);
+        return say([use("t2", "give_answer", { message: "maint.lead@test.example is on the To line. Review the draft and send it with the Send button.", responseType: "EMAIL_DRAFT" })]);
+      }
+      if (/^Send it/.test(question)) return say([use("s1", "give_answer", { message: "I can't send email. The draft is ready: review it and press Send in the draft." })]);
+      if (/circuit breakers too/.test(question)) {
+        if (!results.length) return say([use("v1", "create_report", { kind: "INSPECTION", request: "Transformers and circuit breakers requiring inspection", types: ["TRANSFORMER", "CIRCUIT_BREAKER"], revisionOf: current })]);
+        const r = JSON.parse(results[0].content);
+        return say([use("v2", "give_answer", { message: `Revision ${r.revision} covers transformers and circuit breakers.`, responseType: "REPORT_GENERATED", reportId: r.reportId })]);
+      }
+      return say([use("z", "give_answer", { message: "OK." })]);
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openTwin(page, "&screen=ifc-spatial");
+    await page.waitForFunction(() => (window as any).__ifcSpatial?.state().phase === "ready", null, { timeout: 180_000 });
+    await page.waitForFunction(() => (window as any).__ifcSpatial.documents.state().summary, null, { timeout: 60_000 });
+    await openAsk(page);
+    await page.waitForFunction(() => (window as any).__ifcSpatial.state().network.converse?.on === true, null, { timeout: 30_000 });
+    const askQ = async (q: string) => { await page.fill(".isp-askbar input", q); await page.press(".isp-askbar input", "Enter"); };
+    const answered = (n: number) => page.waitForFunction(k => document.querySelectorAll(".isp-askp-chat .isp-turn").length >= k && (window as any).__ifcSpatial.state().network.answer?.status !== "loading" && document.querySelector(".isp-askp-chat .isp-turn:last-child .tw-say"), n, { timeout: 120_000 });
+    const results = (id: string) => rounds.flatMap(r => r.messages.at(-1).content).filter((b: any) => b.tool_use_id === id).map((b: any) => ({ ...JSON.parse(b.content), isError: Boolean(b.is_error) }))[0];
+
+    // A report of the assets the conversation found, with its draft: the card under Claude's answer.
+    await askQ("Which transformers need inspection? Prepare a report and email it to the electrical maintenance team.");
+    await answered(1);
+    const made = results("r1");
+    expect(made.isError).toBe(false);
+    expect(made.reportId).toMatch(/^RPT-\d{8}-[a-z0-9]{8}$/);
+    expect(made.kind).toBe("INSPECTION");
+    expect(made.files.map((f: any) => f.type).sort()).toEqual(["PDF", "XLSX"]);
+    expect(made.emailDraft).toMatchObject({ recipientGroup: "Electrical Maintenance Team", sent: false, to: 0 });
+    expect(JSON.stringify(made)).not.toMatch(/\/api\/ifc-spatial\/reports\/.*artifacts/);
+    expect(posts).toHaveLength(1);
+    await expect(page.locator(`${ANSWER} .tw-say`)).toContainText("The inspection report is ready: 2 transformers require inspection.");
+    await expect(page.locator(`${ANSWER} .tw-report[data-report="${made.reportId}"]`)).toBeVisible();
+    await expect(page.locator(`${ANSWER} .tw-mail`)).toBeVisible();
+    const context1 = (await spatial(page)).network.converse.context;
+    expect(context1.reports).toEqual([expect.objectContaining({ reportId: made.reportId, current: true, emailDraft: expect.objectContaining({ exists: true, sent: false }) })]);
+
+    // "Send only the PDF and make it shorter": the draft changes; no new report job.
+    await askQ("Send only the PDF and make it shorter.");
+    await answered(2);
+    const short = results("m1");
+    expect(short.draft).toMatchObject({ style: "short", attachments: [{ type: "PDF" }], sent: false });
+    expect(short.note).toMatch(/nothing was sent/);
+    expect(posts).toHaveLength(1);
+    await expect(page.locator(`${ANSWER} .tw-report[data-report="${made.reportId}"] .tw-mail`)).toBeVisible();
+
+    // A guessed address is refused (the user never typed it); the group is used instead.
+    await askQ("Address it to the operations manager.");
+    await answered(3);
+    expect(results("g1")).toMatchObject({ isError: true, error: { code: "ADDRESS_NOT_GIVEN" } });
+    expect(results("g2").draft).toMatchObject({ recipientGroup: "Operations Manager", to: 0 });
+
+    // An address the user typed goes on the To line.
+    await askQ("Put maint.lead@test.example on it.");
+    await answered(4);
+    expect(results("t1").draft.to).toBe(1);
+    await expect(page.locator(`${ANSWER} .tw-mail [data-chips="to"] .tw-chip2`)).toHaveText("maint.lead@test.example");
+
+    // "Send it": nothing is sent by the conversation; the Send button stays the user's.
+    await askQ("Send it");
+    await answered(5);
+    expect(gmailSent).toHaveLength(0);
+
+    // A changed coverage is a new revision of the report.
+    await askQ("Include circuit breakers too.");
+    await answered(6);
+    const rev = results("v1");
+    expect(rev.isError).toBe(false);
+    expect(rev.revisionOf).toBe(made.reportId);
+    expect(rev.about).toEqual(expect.arrayContaining(["transformers"]));
+    expect(posts).toHaveLength(2);
+    await expect(page.locator(`${ANSWER} .tw-report[data-report="${rev.reportId}"]`)).toBeVisible();
+    expect(gmailSent).toHaveLength(0);
+  });
+
+  // ---- acceptance scenarios (seagirt_conversational_ask.md, spec §25) with a scripted Claude ----
+  // The model is scripted; everything else is real: the tools run on the loaded network and its engines, ids
+  // come from tool results and the app context, and the checks are on tool arguments, results, context and map.
+
+  test("S-C electrical investigation: the selected machine's supply, its transformer failing, alternate supply, the affected equipment shown", async ({ page }) => {
+    test.setTimeout(300_000);
+    const txIn = (t: string) => [...t.matchAll(/\bTX-[A-Z0-9]+\b/g)].map(m => m[0]);
+    const claude = await converseTwin(page, [
+      { match: /get its electricity/, steps: [
+        ({ ctx }) => [["trace_supply", { assetId: ctx.selectedAsset }]],
+        ({ ctx, res }) => [answer(`${ctx.selectedAsset} gets its electricity through ${res[0].chain.join(" → ")}.`, { assetIds: res[0].chain, responseType: "ELECTRICAL_SUPPLY_PATH" })]] },
+      { match: /transformer supplying it fails/, steps: [
+        ({ history }) => [["simulate_outage", { assetIds: [txIn(history.at(-1)!).at(-1)] }]],
+        ({ res }) => [answer(`If ${res[0].failed[0]} fails, ${res[0].losesSupply.length} assets lose supply.`, { assetIds: res[0].losesSupply, collectionLabel: "affected equipment", responseType: "OUTAGE_ANALYSIS", limitations: res[0].notes })]] },
+      { match: /somewhere else/, steps: [
+        ({ ctx, history }) => [["find_alternate_supply", { failedId: txIn(history.join(" ")).find(x => history.some(h => h.includes(`If ${x} fails`)))!, targetId: ctx.selectedAsset }]],
+        ({ res }) => [answer(res[0].target?.keepsPower ? "Yes: it keeps power over another route." : `Not in normal service; closing ${res[0].target?.restoredByClosing?.join(", ") || "a tie"} would restore it.`, { responseType: "ALTERNATE_SUPPLY_ANALYSIS" })]] },
+      { match: /Show the affected equipment/, steps: [
+        ({ ctx }) => { const c = ctx.collections.find((x: any) => /affected/.test(x.label)); return [["show_on_map", { action: "highlight", assetIds: c.assets, label: "affected equipment" }]]; },
+        ({ ctx }) => [answer("The affected equipment is highlighted.", { assetIds: ctx.collections.find((x: any) => /affected/.test(x.label)).assets })]] },
+    ]);
+    await page.evaluate(() => (window as any).__ifcSpatial.selectAsset("STS-05"));
+    await askQ(page, "Where does this machine get its electricity from?");
+    await answeredN(page, 1);
+    const trace = claude.last("trace_supply");
+    expect(trace.input.assetId).toBe("STS-05");
+    expect(trace.result.chain.at(-1)).toBe("STS-05");
+    const tx = txIn(trace.result.chain.join(" ")).at(-1)!;
+    expect(tx).toMatch(/^TX-/);
+
+    await askQ(page, "What happens if the transformer supplying it fails?");
+    await answeredN(page, 2);
+    const sim = claude.last("simulate_outage");
+    expect(sim.input.assetIds).toEqual([tx]);
+    expect(sim.result.simulated).toBe(true);
+    expect([...sim.result.losesSupply, ...sim.result.stillSuppliedOverAnotherRoute]).toContain("STS-05");
+    expect((await spatial(page)).network.scenario).toBeNull();
+
+    await askQ(page, "Can it get electricity from somewhere else?");
+    await answeredN(page, 3);
+    const alt = claude.last("find_alternate_supply");
+    expect(alt.input).toEqual({ failedId: tx, targetId: "STS-05" });
+    expect(alt.result.target.id).toBe("STS-05");
+
+    await askQ(page, "Show the affected equipment.");
+    await answeredN(page, 4);
+    const shown = claude.last("show_on_map");
+    expect(shown.input.assetIds).toEqual(sim.result.losesSupply.slice(0, 40));
+    expect([...(await spatial(page)).network.askIds].sort()).toEqual([...shown.input.assetIds].sort());
+  });
+
+  test("S-D clarification: two main transformers, a card with the real options, 'the second one' continues the simulation", async ({ page }) => {
+    test.setTimeout(300_000);
+    const claude = await converseTwin(page, [
+      { match: /main transformer fails/, steps: [
+        () => [["find_assets", { text: "main transformer", types: ["TRANSFORMER"] }]],
+        ({ res }) => [["ask_clarification", { question: "Which main transformer?", options: res[0].items.map((i: any) => ({ label: i.id, assetId: i.id })) }]]] },
+      { match: /second one/, steps: [
+        ({ ctx }) => [["simulate_outage", { assetIds: [ctx.pendingClarification.options[1].assetId] }]],
+        ({ res }) => [answer(`If ${res[0].failed[0]} fails, ${res[0].losesSupply.length} assets lose supply.`, { assetIds: res[0].losesSupply, responseType: "OUTAGE_ANALYSIS" })]] },
+    ]);
+    await askQ(page, "What happens if the main transformer fails?");
+    await answeredN(page, 1);
+    const found = claude.last("find_assets").result;
+    expect(ids(found)).toEqual(["TX-M1", "TX-M2"]);
+    await expect(page.locator(`${ANSWER} .tw-choice`)).toHaveCount(2);
+    await expect(page.locator(`${ANSWER} .tw-say`)).toHaveText("Which main transformer?");
+
+    await askQ(page, "The second one.");
+    await answeredN(page, 2);
+    expect(claude.contextOf(/second one/).pendingClarification.options.map((o: any) => o.assetId)).toEqual(["TX-M1", "TX-M2"]);
+    expect(claude.last("simulate_outage").input.assetIds).toEqual(["TX-M2"]);
+    expect((await spatial(page)).network.converse.context.pendingClarification).toBeNull();
+  });
+
+  test("S-E layman terms: 'broken cranes' are the cranes with no power or degraded, from the recorded status", async ({ page }) => {
+    test.setTimeout(300_000);
+    const claude = await converseTwin(page, [
+      { match: /cranes are broken/, steps: [
+        () => [["find_assets", { types: ["CRANE"], statuses: ["NO_POWER", "DEGRADED", "OFFLINE"] }]],
+        ({ res }) => [answer(`${res[0].total} cranes are not working normally: they have no power or are degraded. The records do not show a mechanical failure.`, { assetIds: ids(res[0]), collectionLabel: "cranes with problems", responseType: "ASSET_COLLECTION" })]] },
+      // Claude names the cranes in its text only (no assetIds): the page still makes them chips (model ids only).
+      { match: /without power again/, steps: [() => [answer("STS-02 (Berth Zone W) and STS-11 have no power; STS-99 does not exist.")]] },
+    ], { status: { "STS-02": NO_POWER, "STS-11": NO_POWER, "STS-07": DEGRADED, "TX-3": DEGRADED } });
+    await askQ(page, "Which cranes are broken?");
+    await answeredN(page, 1);
+    const f = claude.last("find_assets");
+    expect(ids(f.result).sort()).toEqual(["STS-02", "STS-07", "STS-11"]);
+    expect(f.result.items.map((x: any) => x.status).sort()).toEqual(["DEGRADED", "NO_POWER", "NO_POWER"]);
+    await expect(page.locator(`${ANSWER} .tw-say`)).toContainText("no power or are degraded");
+    expect((await spatial(page)).network.converse.context.collections.at(-1)).toMatchObject({ label: "cranes with problems", total: 3 });
+    // The cranes as chips: id, short name, zone, a status dot; a click selects the crane and flies the map to it.
+    const chips = page.locator(`${ANSWER} .tw-achip`);
+    await expect(chips).toHaveCount(3);
+    const chip = page.locator(`${ANSWER} .tw-achip[data-asset="STS-02"]`);
+    await expect(chip.locator("b")).toHaveText("STS-02");
+    await expect(chip.locator("span")).not.toBeEmpty();
+    await expect(chip.locator(".tw-achip-dot")).toHaveClass(/is-bad/);
+    await chip.click();
+    await expect.poll(async () => (await spatial(page)).network.selectedId).toBe("STS-02");
+    await askQ(page, "Which cranes are without power again?");
+    await answeredN(page, 2);
+    await expect(page.locator(`${ANSWER} .tw-achip`)).toHaveCount(2);
+    expect(await page.locator(`${ANSWER} .tw-achip`).evaluateAll(n => n.map(x => (x as HTMLElement).dataset.asset))).toEqual(["STS-02", "STS-11"]);
+    await page.locator(`${ANSWER} .tw-achip[data-asset="STS-11"]`).click();
+    await expect.poll(async () => (await spatial(page)).network.selectedId).toBe("STS-11");
+    await page.locator(".isp-askp").screenshot({ path: test.info().outputPath("crane-chips.png") });
+  });
+
+  test("S-F spatial follow-up: the substations, the lights near the first one, which of those depend on it", async ({ page }) => {
+    test.setTimeout(300_000);
+    const claude = await converseTwin(page, [
+      { match: /all substations/, steps: [
+        () => [["find_assets", { types: ["SUBSTATION"], limit: 60 }]],
+        ({ res }) => [answer(`There are ${res[0].total} substations.`, { assetIds: ids(res[0]), collectionLabel: "substations" })]] },
+      { match: /lights are near the first one/, steps: [
+        ({ ctx }) => [["find_nearby", { assetId: ctx.collections.at(-1).assets[0], radiusM: 1500, types: ["LIGHTING_CIRCUIT"] }]],
+        ({ res }) => [answer(`${res[0].total} lights are within 1.5 km of ${res[0].from}.`, { assetIds: ids(res[0]), collectionLabel: `lights near ${res[0].from}` })]] },
+      { match: /depend on it/, steps: [
+        ({ ctx }) => [["get_downstream", { assetId: ctx.collections.at(-2).assets[0], types: ["LIGHTING_CIRCUIT"] }]],
+        ({ ctx, res }) => { const near = new Set(ctx.collections.at(-1).assets); const dep = ids(res[0]).filter((x: string) => near.has(x));
+          return [answer(`${dep.length} of them are supplied through it.`, { assetIds: dep, collectionLabel: "nearby lights it supplies", responseType: "SPATIAL_ANALYSIS" })]; }] },
+    ]);
+    await askQ(page, "Show me all substations.");
+    await answeredN(page, 1);
+    const subs = ids(claude.last("find_assets").result);
+    expect(subs.length).toBeGreaterThan(1);
+    await askQ(page, "Which lights are near the first one?");
+    await answeredN(page, 2);
+    const near = claude.last("find_nearby");
+    expect(near.input.assetId).toBe(subs[0]);
+    expect(near.result.items.every((x: any) => x.type === "LIGHTING_CIRCUIT" && x.distanceM <= 1500)).toBe(true);
+    expect(near.result.notes.join(" ")).toMatch(/nothing about electrical connection/);
+    await askQ(page, "Which of these depend on it for electricity?");
+    await answeredN(page, 3);
+    const down = claude.last("get_downstream");
+    expect(down.input.assetId).toBe(subs[0]);
+    const shown = (await spatial(page)).network.converse.context.collections.at(-1);
+    // Only assets both near it and fed by it (the intersection is from the tools, not from distance).
+    for (const id of shown.assets) { expect(ids(near.result)).toContain(id); expect(ids(down.result)).toContain(id); }
+  });
+
+  test("S-G document intelligence: what is wrong with TX-M2, is it getting worse, before replacing it — 'it' from the conversation", async ({ page }) => {
+    test.setTimeout(300_000);
+    const analyses: string[] = [];
+    const cite = (p: number) => ({ documentId: "d1", fileName: "TX-M2_Inspection_2026-08-01.pdf", page: p, evidenceText: "Oil seepage at the radiator gasket." });
+    const claude = await converseTwin(page, [
+      { match: /wrong with TX-M2/, steps: [
+        () => [["analyse_asset_documents", { assetId: "TX-M2", focus: "INSPECTION_HISTORY" }]],
+        ({ res }) => [answer(`${res[0].openFindings[0].item}: open defect (${res[0].openFindings[0].sources[0]}).`, { assetIds: ["TX-M2"], responseType: "INSPECTION_HISTORY" })]] },
+      { match: /getting worse/, steps: [
+        ({ ctx }) => [["analyse_asset_documents", { assetId: ctx.lastAsset, focus: "CONDITION_TRENDS" }]],
+        ({ res }) => [answer(res[0].conditionTrend, { assetIds: [res[0].assetId] })]] },
+      { match: /before replacing it/, steps: [
+        ({ ctx }) => [["analyse_asset_documents", { assetId: ctx.lastAsset, focus: "REPLACEMENT_READINESS" }], ["get_downstream", { assetId: ctx.lastAsset }]],
+        ({ res }) => [answer(`Before replacing it: ${res[1].total} assets depend on it; the specifications lack ${res[0].specifications.missing.join(", ")}.`, { assetIds: [res[0].assetId] })]] },
+    ]);
+    await page.route("**/api/ifc-spatial/documents/analysis?**", route => {
+      const u = new URL(route.request().url());
+      analyses.push(`${u.searchParams.get("asset")}:${u.searchParams.get("type") ?? u.searchParams.get("analysisType") ?? ""}`);
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
+        analysisType: "INSPECTION_HISTORY", modelVersion: "V1", asset: { id: "TX-M2" }, documents: { linked: 3, analysed: 3, unreadable: 0, byType: { INSPECTION: 2, DATASHEET: 1 } },
+        sources: [{ fileName: "TX-M2_Inspection_2026-08-01.pdf", documentType: "INSPECTION", inspectionDate: "2026-08-01" }, { fileName: "TX-M2_Inspection_2025-02-03.pdf", documentType: "INSPECTION", inspectionDate: "2025-02-03" }],
+        inspections: { count: 2, timeline: [{ date: "2025-02-03" }, { date: "2026-08-01", restrictions: [] }], undated: [] },
+        review: { counts: { openFindings: 1 }, conditionTrend: { text: "Worsening: the gasket leak recorded in 2025 is larger in 2026." },
+          components: [{ item: "Radiator gasket", open: true, severity: "DEFECT", trend: "WORSENING_WITH_EVIDENCE", recurring: true, latestNote: "Seepage, larger", observations: [{ citation: cite(2) }] }], nextSteps: [], conclusion: null },
+        outstanding: [{ action: "Replace radiator gasket", priority: "High", due: "2026-12-15", closure: { status: "NOT_DOCUMENTED" }, citation: cite(3) }],
+        specifications: { keyFields: [{ label: "Rating", value: "34.5/13.8 kV, 12 MVA", source: cite(1) }], missing: ["Oil volume"], conflicts: [] }, worsening: [], caveats: [] }) });
+    });
+    await askQ(page, "What is wrong with TX-M2?");
+    await answeredN(page, 1);
+    expect(claude.last("analyse_asset_documents").result.openFindings[0]).toMatchObject({ item: "Radiator gasket", recurring: true, sources: ["TX-M2_Inspection_2026-08-01.pdf p.2"] });
+    await askQ(page, "Is it getting worse?");
+    await answeredN(page, 2);
+    expect(claude.contextOf(/getting worse/).lastAsset).toBe("TX-M2");
+    expect(claude.last("analyse_asset_documents", /getting worse/).result.conditionTrend).toMatch(/Worsening/);
+    await askQ(page, "What needs to be done before replacing it?");
+    await answeredN(page, 3);
+    const both = claude.calls("analyse_asset_documents", /before replacing/).concat(claude.calls("get_downstream", /before replacing/));
+    expect(both.map(x => x.input.assetId)).toEqual(["TX-M2", "TX-M2"]);
+    expect(claude.last("get_downstream").result.total).toBeGreaterThan(0);
+    await expect(page.locator(`${ANSWER} .tw-say`)).toContainText("Oil volume");
+    // One reading of ACC per asset, cached for the follow-ups.
+    expect(analyses.length).toBe(1);
+  });
+
+  test("S-H version comparison: what changed, only the moved ones, a report of those (the request covers the moved assets only)", async ({ page }) => {
+    test.setTimeout(300_000);
+    const reportBodies: any[] = [];
+    const changes = [
+      { status: "MOVED", networkId: "STS-05", name: "STS-05 crane e-house", ifcClass: "IfcElectricDistributionBoard", displacement: { distance: 12.4 } },
+      { status: "MOVED", networkId: "HM-3", name: "High-mast light HM-3", ifcClass: "IfcLightFixture", displacement: { distance: 3.1 } },
+      { status: "ADDED", networkId: "HM-12", name: "High-mast light HM-12", ifcClass: "IfcLightFixture" },
+      { status: "MODIFIED", networkId: "TX-2", name: "TX-2", ifcClass: "IfcTransformer", modifications: [{ label: "Rating changed" }] },
+    ];
+    const claude = await converseTwin(page, [
+      { match: /changed in the latest model/, steps: [
+        () => [["compare_model_versions", {}]],
+        ({ res }) => [answer(`Between V${res[0].base} and V${res[0].target}: ${Object.entries(res[0].counts).filter(([, n]) => n).map(([k, n]) => `${n} ${k.toLowerCase()}`).join(", ")}.`, { responseType: "VERSION_COMPARISON" })]] },
+      { match: /only the moved/, steps: [
+        () => [["compare_model_versions", { statuses: ["MOVED"] }]],
+        ({ res }) => [answer(`${res[0].changes.length} were moved.`, { assetIds: res[0].changes.map((c: any) => c.assetId), collectionLabel: "moved equipment", responseType: "VERSION_COMPARISON" })]] },
+      { match: /report of those changes/, steps: [
+        ({ ctx }) => [["create_report", { kind: "ASSET_LIST", request: "Equipment moved between the last two model versions", collectionId: ctx.collections.at(-1).id }]],
+        ({ res }) => [answer(res[0].isError ? "The report could not be generated just now." : "The report is ready.", { responseType: res[0].isError ? "PARTIAL_ANSWER" : "REPORT_GENERATED" })]] },
+    ]);
+    await page.route("**/api/ifc-spatial/versions?**", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ versions: [{ versionNumber: 1 }, { versionNumber: 2 }] }) }));
+    await page.route("**/api/ifc-spatial/compare?**", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ changes, statusUpdates: [], unchanged: 170 }) }));
+    await page.route("**/api/ifc-spatial/reports?**", route => { reportBodies.push(route.request().postDataJSON()); return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: { code: "UNAVAILABLE", message: "Reports are unavailable in this test." } }) }); });
+    await askQ(page, "What changed in the latest model?");
+    await answeredN(page, 1);
+    expect(claude.last("compare_model_versions").result).toMatchObject({ base: 1, target: 2, counts: { MOVED: 2, ADDED: 1, MODIFIED: 1, REMOVED: 0 } });
+    await askQ(page, "Show only the moved equipment.");
+    await answeredN(page, 2);
+    expect(claude.last("compare_model_versions").result.changes.map((c: any) => c.assetId)).toEqual(["STS-05", "HM-3"]);
+    await askQ(page, "Prepare a report of those changes.");
+    await answeredN(page, 3);
+    expect(reportBodies).toHaveLength(1);
+    expect(reportBodies[0].assets.map((a: any) => a.id).sort()).toEqual(["HM-3", "STS-05"]);
+    expect(reportBodies[0].request.kind).toBe("ASSET_LIST");
+    expect(claude.last("create_report").isError).toBe(true);
+    expect((await spatial(page)).network.answer.status).toBe("limited");
+  });
+
+  test("S-I missing evidence: why is this asset degraded — status, supply and documents read; no cause invented", async ({ page }) => {
+    test.setTimeout(300_000);
+    const claude = await converseTwin(page, [
+      { match: /Why is this asset degraded/, steps: [
+        ({ ctx }) => [["get_asset", { assetId: ctx.selectedAsset }], ["trace_supply", { assetId: ctx.selectedAsset }], ["analyse_asset_documents", { assetId: ctx.selectedAsset }]],
+        ({ res }) => [answer(`${res[0].id} is recorded as degraded (${res[0].status.flag}). Its supply is ${res[1].found ? "traced to the source" : "not modelled"}, and no documents explain it.`,
+          { assetIds: [res[0].id], responseType: "PARTIAL_ANSWER", limitations: ["The records do not establish the cause."] })]] },
+    ], { status: { "TX-1": DEGRADED } });
+    await page.route("**/api/ifc-spatial/documents/analysis?**", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
+      analysisType: "INSPECTION_HISTORY", modelVersion: "V1", asset: { id: "TX-1" }, documents: { linked: 0, analysed: 0, unreadable: 0, byType: {} }, sources: [],
+      inspections: { count: 0, timeline: [], undated: [] }, review: null, outstanding: [], specifications: null, worsening: [], caveats: ["No documents are linked to this asset."] }) }));
+    await page.evaluate(() => (window as any).__ifcSpatial.selectAsset("TX-1"));
+    await askQ(page, "Why is this asset degraded?");
+    await answeredN(page, 1);
+    const step = claude.log.filter(x => /Why is this/.test(x.q) && x.name !== "give_answer");
+    expect(step.map(x => [x.name, x.input.assetId])).toEqual([["get_asset", "TX-1"], ["trace_supply", "TX-1"], ["analyse_asset_documents", "TX-1"]]);
+    expect(new Set(step.map(x => x.id.split("_")[0])).size).toBe(1);
+    expect(step[0].result.status).toMatchObject({ value: "DEGRADED", flag: "Overheating" });
+    expect(step[2].result.documents.linked).toBe(0);
+    expect((await spatial(page)).network.answer.status).toBe("limited");
+    await expect(page.locator(ANSWER)).toContainText("The records do not establish the cause.");
+  });
+
+  test("S-J scope override: degraded assets in the area, then the entire terminal; the area stays selected", async ({ page }) => {
+    test.setTimeout(300_000);
+    const claude = await converseTwin(page, [
+      { match: /Show degraded assets/, steps: [
+        ({ ctx }) => [["find_assets", { statuses: ["DEGRADED"], scope: ctx.selectedArea ? "selected_area" : "terminal" }]],
+        ({ res }) => [answer(`${res[0].total} degraded in ${res[0].scope}.`, { assetIds: ids(res[0]), collectionLabel: "degraded assets" })]] },
+      { match: /entire terminal/, steps: [
+        () => [["find_assets", { statuses: ["DEGRADED"], scope: "terminal" }]],
+        ({ res }) => [answer(`${res[0].total} degraded across the terminal.`, { assetIds: ids(res[0]), collectionLabel: "degraded assets, whole terminal" })]] },
+    ], { status: { "STS-05": DEGRADED, "TX-3": DEGRADED } });
+    const area = await selectAreaAround(page, ["STS-04", "STS-05", "STS-06"]);
+    expect(area.inside).not.toContain("TX-3");
+    await askQ(page, "Show degraded assets.");
+    await answeredN(page, 1);
+    expect(ids(claude.last("find_assets").result)).toEqual(["STS-05"]);
+    await expect(page.locator(`${ANSWER} .tw-scope`)).toHaveClass(/is-area/);
+    await askQ(page, "What about the entire terminal?");
+    await answeredN(page, 2);
+    expect(ids(claude.last("find_assets").result).sort()).toEqual(["STS-05", "TX-3"]);
+    await expect(page.locator(`${ANSWER} .tw-scope`)).toHaveText("Entire terminal");
+    expect((await spatial(page)).network.area).not.toBeNull();
+  });
+
+  test("S-K interruption: a pending clarification is dropped when the user asks something else; no report is started", async ({ page }) => {
+    test.setTimeout(300_000);
+    const posts: string[] = [];
+    const claude = await converseTwin(page, [
+      { match: /transformer report/, steps: [() => [["ask_clarification", { question: "Which transformers should the report cover?", options: [{ label: "All transformers" }, { label: "Only those requiring inspection" }] }]]] },
+      { match: /cranes without power/, steps: [
+        () => [["find_assets", { types: ["CRANE"], statuses: ["NO_POWER"] }]],
+        ({ res }) => [answer(`${res[0].total} cranes have no power.`, { assetIds: ids(res[0]), collectionLabel: "cranes without power" })]] },
+    ], { status: { "STS-02": NO_POWER, "STS-11": NO_POWER } });
+    await page.route("**/api/ifc-spatial/reports?**", route => { posts.push(route.request().url()); return route.abort(); });
+    await askQ(page, "Prepare a transformer report.");
+    await answeredN(page, 1);
+    await expect(page.locator(`${ANSWER} .tw-choice`)).toHaveCount(2);
+    await askQ(page, "Actually, show me all cranes without power.");
+    await answeredN(page, 2);
+    expect(claude.contextOf(/cranes without power/).pendingClarification.question).toBe("Which transformers should the report cover?");
+    expect(ids(claude.last("find_assets").result).sort()).toEqual(["STS-02", "STS-11"]);
+    expect((await spatial(page)).network.converse.context.pendingClarification).toBeNull();
+    expect(claude.calls("create_report")).toHaveLength(0);
+    expect(posts).toHaveLength(0);
+  });
+
+  test("S-M unseen phrasing: typed questions go to Claude as typed, whatever their wording; no rule answers them first", async ({ page }) => {
+    test.setTimeout(300_000);
+    const claude = await converseTwin(page, [{ match: /./, steps: [() => [answer("Noted.")]] }]);
+    const phrasings = ["anything dodgy going on with the big cranes by berth 3?", "gimme the juice path for the reefer rack west", "if TX-4 conks out who's left in the dark"];
+    for (const [i, q] of phrasings.entries()) { await askQ(page, q); await answeredN(page, i + 1); }
+    const asked = claude.rounds.map(b => b.messages.at(-1).content[0].text.split("\n\nUSER: ")[1]);
+    expect(asked).toEqual(phrasings);
+    expect((await spatial(page)).network.converse.last.kind).toBe("answer");
+  });
+
+  test("S-A report to email: clarify, inspection report, draft with its files, only the PDF, shorter, the Excel added back; nothing sent", async ({ page }) => {
+    test.setTimeout(420_000);
+    const current = (ctx: any) => ctx.reports.find((r: any) => r.current).reportId;
+    const { posts, gmailSent, claude } = await reportConverse(page, [
+      { match: /report for transformers/, steps: [() => [["ask_clarification", { question: "Which transformers should the report cover?", options: [{ label: "All transformers (a register)" }, { label: "Only those requiring inspection" }] }]]] },
+      { match: /requiring inspection/, steps: [
+        () => [["find_assets", { types: ["TRANSFORMER"], limit: 60 }]],
+        ({ res }) => [["create_report", { kind: "INSPECTION", request: "Transformers requiring inspection", assetIds: ids(res[0]), outputs: ["PDF", "XLSX"] }]],
+        ({ res }) => [answer(`${res[0].summary.inspectionRequired} transformers require inspection; the PDF and the Excel register are ready.`, { reportId: res[0].reportId, responseType: "REPORT_GENERATED" })]] },
+      { match: /^Send this report/, steps: [
+        ({ ctx }) => [["draft_email", { reportId: current(ctx) }]],
+        ({ res }) => [answer("The email draft is ready with the report and the register attached. Review it and send it from the draft.", { reportId: res[0].reportId, responseType: "EMAIL_DRAFT" })]] },
+      { match: /only the PDF/, steps: [({ ctx }) => [["draft_email", { reportId: current(ctx), attach: ["PDF"] }]], () => [answer("Only the PDF is attached now.", { responseType: "EMAIL_DRAFT" })]] },
+      { match: /shorter/, steps: [({ ctx }) => [["draft_email", { reportId: current(ctx), style: "short" }]], () => [answer("The draft is shorter; the attachment is unchanged.", { responseType: "EMAIL_DRAFT" })]] },
+      { match: /Excel also/, steps: [
+        ({ ctx }) => [["get_report", { reportId: current(ctx) }]],
+        ({ ctx, res }) => [["draft_email", { reportId: current(ctx), attach: [...new Set([...res[0].emailDraft.attachments.map((a: any) => a.type), "XLSX"])] }]],
+        () => [answer("The Excel register is attached again, with the PDF.", { responseType: "EMAIL_DRAFT" })]] },
+    ]);
+    await askQ(page, "Give me a report for transformers.");
+    await answeredN(page, 1);
+    await expect(page.locator(`${ANSWER} .tw-choice`)).toHaveCount(2);
+    expect(posts).toHaveLength(0);
+    await askQ(page, "Only the ones requiring inspection.");
+    await answeredN(page, 2);
+    const made = claude.last("create_report").result;
+    expect(made).toMatchObject({ kind: "INSPECTION", status: "COMPLETED", summary: { inspectionRequired: 2 } });
+    expect(made.files.map((f: any) => f.type).sort()).toEqual(["PDF", "XLSX"]);
+    await expect(page.locator(`${ANSWER} .tw-report[data-report="${made.reportId}"]`)).toBeVisible();
+    const types = (q: RegExp) => claude.last("draft_email", q).result.draft.attachments.map((a: any) => a.type).sort();
+    await askQ(page, "Send this report.");
+    await answeredN(page, 3);
+    expect(types(/^Send this report/)).toEqual(["PDF", "XLSX"]);
+    await expect(page.locator(`${ANSWER} .tw-mail`)).toBeVisible();
+    await askQ(page, "Send only the PDF.");
+    await answeredN(page, 4);
+    expect(types(/only the PDF/)).toEqual(["PDF"]);
+    await askQ(page, "Make the email shorter.");
+    await answeredN(page, 5);
+    expect(claude.last("draft_email", /shorter/).result.draft.style).toBe("short");
+    expect(types(/shorter/)).toEqual(["PDF"]);
+    await askQ(page, "Add the Excel also.");
+    await answeredN(page, 6);
+    expect(types(/Excel also/)).toEqual(["PDF", "XLSX"]);
+    expect(claude.last("draft_email", /Excel also/).result.draft.style).toBe("short");
+    // One report job; no email sent at any point.
+    expect(posts).toHaveLength(1);
+    expect(gmailSent).toHaveLength(0);
+  });
+
+  test("S-L multiple reports: 'send the earlier report' drafts the first one, not the current one", async ({ page }) => {
+    test.setTimeout(420_000);
+    const { posts, gmailSent, claude } = await reportConverse(page, [
+      { match: /inspection report of all transformers/, steps: [
+        () => [["create_report", { kind: "INSPECTION", request: "Transformers requiring inspection", types: ["TRANSFORMER"] }]],
+        ({ res }) => [answer("The inspection report is ready.", { reportId: res[0].reportId })]] },
+      { match: /register of the transformers/, steps: [
+        () => [["create_report", { kind: "ASSET_LIST", request: "Transformer register", types: ["TRANSFORMER"], outputs: ["XLSX"] }]],
+        ({ res }) => [answer("The register is ready.", { reportId: res[0].reportId })]] },
+      { match: /earlier report/, steps: [
+        ({ ctx }) => { const older = ctx.reports.filter((r: any) => !r.current); return older.length === 1 ? [["draft_email", { reportId: older[0].reportId }]] : [["ask_clarification", { question: "Which report?" }]]; },
+        ({ res }) => [answer("The draft for the earlier report is ready for review.", { reportId: res[0].reportId, responseType: "EMAIL_DRAFT" })]] },
+    ]);
+    await askQ(page, "Prepare an inspection report of all transformers.");
+    await answeredN(page, 1);
+    const first = claude.last("create_report").result.reportId;
+    await askQ(page, "Now a register of the transformers with their status.");
+    await answeredN(page, 2);
+    const second = claude.last("create_report").result.reportId;
+    expect(second).not.toBe(first);
+    await askQ(page, "Send the earlier report.");
+    await answeredN(page, 3);
+    expect(claude.contextOf(/earlier report/).reports.map((r: any) => [r.reportId, r.current])).toEqual([[first, false], [second, true]]);
+    expect(claude.last("draft_email").input.reportId).toBe(first);
+    const after = (await spatial(page)).network.converse.context.reports;
+    expect(after.find((r: any) => r.reportId === first).emailDraft).toMatchObject({ exists: true, sent: false });
+    expect(after.find((r: any) => r.reportId === second).emailDraft).toBeNull();
+    await expect(page.locator(`${ANSWER} .tw-report[data-report="${first}"] .tw-mail`)).toBeVisible();
+    expect(posts).toHaveLength(2);
+    expect(gmailSent).toHaveLength(0);
+  });
+
+  test("S-B selected area maintenance: problems in the area, what needs fixing from ACC, history, a maintenance report of these issues, the team informed", async ({ page }) => {
+    test.setTimeout(420_000);
+    const coll = (ctx: any) => ctx.collections.at(-1);
+    const { posts, gmailSent, claude } = await reportConverse(page, [
+      { match: /having problems/, steps: [
+        () => [["find_assets", { statuses: ["NO_POWER", "DEGRADED", "OFFLINE"], scope: "selected_area" }]],
+        ({ res }) => [answer(`${res[0].total} assets in the area have problems.`, { assetIds: ids(res[0]), collectionLabel: "equipment with problems", responseType: "AREA_SUMMARY" })]] },
+      { match: /needs to be fixed/, steps: [
+        ({ ctx }) => coll(ctx).assets.map((id: string) => ["analyse_asset_documents", { assetId: id, focus: "INSPECTION_HISTORY" }]),
+        ({ ctx, res }) => [answer(`${res.filter((r: any) => !r.isError && r.documents?.linked).length} of ${res.length} have ACC records; the others have no linked documents, so their defects are not documented.`,
+          { assetIds: coll(ctx).assets, responseType: "MAINTENANCE_ASSESSMENT", limitations: ["Missing documents are missing evidence, not a clean record."] })]] },
+      { match: /happened before/, steps: [
+        ({ ctx }) => coll(ctx).assets.map((id: string) => ["analyse_asset_documents", { assetId: id, focus: "CONDITION_TRENDS" }]),
+        () => [answer("No recurring findings are documented for these assets.", { responseType: "INSPECTION_HISTORY" })]] },
+      { match: /report of these issues/, steps: [
+        ({ ctx }) => [["create_report", { kind: "MAINTENANCE", request: "Corrective actions for the equipment with problems in the selected area", collectionId: coll(ctx).id, scope: "selected_area" }]],
+        ({ res }) => [answer("The maintenance report is ready.", { reportId: res[0].reportId, responseType: "REPORT_GENERATED" })]] },
+      { match: /Inform the maintenance team/, steps: [
+        ({ ctx }) => [["draft_email", { reportId: ctx.reports.find((r: any) => r.current).reportId, recipientGroup: "Maintenance Team" }]],
+        ({ res }) => [answer("The draft to the Maintenance Team is ready for review; it has not been sent.", { reportId: res[0].reportId, responseType: "EMAIL_DRAFT" })]] },
+    ]);
+    const problems = (await spatial(page)).ops.alerts.filter((a: any) => ["NO_POWER", "DEGRADED", "OFFLINE"].includes(a.status)).map((a: any) => a.id);
+    expect(problems.length).toBeGreaterThan(0);
+    const area = await selectAreaAround(page, problems);
+    await askQ(page, "Which equipment is having problems?");
+    await answeredN(page, 1);
+    const found = ids(claude.last("find_assets").result);
+    expect(found.length).toBeGreaterThan(0);
+    for (const id of found) expect(area.inside).toContain(id);
+    await askQ(page, "What needs to be fixed?");
+    await answeredN(page, 2);
+    expect(claude.calls("analyse_asset_documents", /needs to be fixed/).map(x => x.input.assetId).sort()).toEqual([...found].sort());
+    await askQ(page, "Has this happened before?");
+    await answeredN(page, 3);
+    expect(claude.calls("analyse_asset_documents", /happened before/).map(x => x.input.assetId).sort()).toEqual([...found].sort());
+    await askQ(page, "Prepare a report of these issues.");
+    await answeredN(page, 4);
+    const rep = claude.last("create_report").result;
+    expect(rep.kind).toBe("MAINTENANCE");
+    expect(rep.assets.map((a: any) => a.id).sort()).toEqual([...found].sort());
+    await expect(page.locator(`${ANSWER} .tw-report[data-report="${rep.reportId}"]`)).toBeVisible();
+    await askQ(page, "Inform the maintenance team.");
+    await answeredN(page, 5);
+    expect(claude.last("draft_email").result.draft).toMatchObject({ recipientGroup: "Maintenance Team", sent: false });
+    expect((await spatial(page)).network.area).not.toBeNull();
+    expect(posts).toHaveLength(1);
+    expect(gmailSent).toHaveLength(0);
+  });
+
+  // ---- electrical intelligence (seagirt_electrical_intelligence.md) with a scripted Claude ----
+  test("E-1 the client's four questions: load transfer (not an outage), capacity, an interactive overload, backup; cards, controls and map", async ({ page }) => {
+    test.setTimeout(300_000);
+    const card = (kind: string) => page.locator(`${ANSWER} .tw-el[data-el-kind="${kind}"]`);
+    const shot = async (name: string, loc = page.locator(".isp-askp")) => { await loc.screenshot({ path: test.info().outputPath(`${name}.png`) }); };
+    const claude = await converseTwin(page, [
+      { match: /switch load between/, steps: [
+        () => [["analyse_load_transfer", { fromId: "TX-M1", toId: "TX-M2" }]],
+        ({ res }) => [answer(res[0].headline, { analysisId: res[0].analysisId, responseType: "LOAD_TRANSFER_ANALYSIS" })]] },
+      { match: /How much load can/, steps: [
+        () => [["get_transformer_capacity", { assetId: "TX-M1" }]],
+        ({ res }) => [answer(`TX-M1 is rated ${res[0].rated.text}; the model puts its demand at ${res[0].demand.text}.`, { analysisId: res[0].analysisId, responseType: "TRANSFORMER_CAPACITY" })]] },
+      { match: /goes above 12 MVA/, steps: [
+        ({ ctx }) => [["assess_overload", { assetId: ctx.electrical.at(-1).params.assetId, load: { value: 13.5, unit: "MVA" } }]],
+        ({ res }) => [answer("At an illustrative 13.5 MVA it would exceed its rating; move the slider to try other values.", { analysisId: res[0].analysisId, responseType: "OVERLOAD_SIMULATION" })]] },
+      { match: /backup if TX-M1 overloads/, steps: [
+        () => [["analyse_backup_supply", { assetId: "TX-M1" }]],
+        ({ res }) => [answer("Load can be moved while TX-M1 stays in service only with engineering validation; if it fails, most consumers have a route within modeled limits.", { analysisId: res[0].analysisId, responseType: "BACKUP_SUPPLY_ANALYSIS" })]] },
+    ]);
+    const net = async () => (await spatial(page)).network;
+
+    // 1. Load transfer: both directions, nothing failed; BT-1 overloads; AT-2 within limits; switching blockers visible.
+    await askQ(page, "Can we switch load between TX-M1 and TX-M2?");
+    await answeredN(page, 1);
+    expect(claude.last("analyse_load_transfer").result.scenario).toBe("BOTH_OPERATIONAL");
+    expect((await net()).scenario).toBeNull();
+    const t = card("LOAD_TRANSFER_ANALYSIS");
+    await expect(t).toBeVisible();
+    await expect(t.locator(".tw-el-head b")).toHaveText("TX-M1 ⇄ TX-M2");
+    await expect(t.locator('.tw-el-rt[data-route="BT-1"] .tw-el-pill')).toHaveText("Overload");
+    await expect(t.locator('.tw-el-rt[data-route="AT-2"] .tw-el-pill')).toHaveText("Engineering validation required");
+    await expect(t.locator(".tw-el-flags")).toContainText("would parallel TX-M1 and TX-M2");
+    await shot("e1-transfer-normal");
+    // The other direction, then a failure: no paralleling, AT-2 within limits.
+    await t.locator('[data-el-act="dir"][data-i="1"]').click();
+    await expect(card("LOAD_TRANSFER_ANALYSIS").locator('[data-el-act="dir"][data-i="1"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(card("LOAD_TRANSFER_ANALYSIS").locator('.tw-el-rt[data-dir="TX-M2"]').first()).toBeVisible();
+    await card("LOAD_TRANSFER_ANALYSIS").locator('[data-el-act="scenario"][data-scenario="FAILURE"]').click();
+    await expect(card("LOAD_TRANSFER_ANALYSIS").locator(".tw-el-head small")).toContainText("Transformer failure");
+    await expect(card("LOAD_TRANSFER_ANALYSIS").locator('.tw-el-rt[data-route="AT-2"] .tw-el-pill')).toHaveText("Within modeled limits");
+    await expect(card("LOAD_TRANSFER_ANALYSIS").locator(".tw-el-flags")).toHaveCount(0);
+    // A route on the map: its modeled path and the consumers it moves.
+    await card("LOAD_TRANSFER_ANALYSIS").locator('.tw-el-rt[data-route="AT-2"]').click();
+    const ids = (await net()).askIds as string[];
+    expect(ids).toContain("AT-2");
+    expect(ids).toContain("TX-M1");
+    expect((await net()).scenario).toBeNull();
+
+    // 2. Capacity: rating, recorded capacity, modelled demand and utilisation; measured load unavailable.
+    await askQ(page, "How much load can TX-M1 handle?");
+    await answeredN(page, 2);
+    const c = card("TRANSFORMER_CAPACITY");
+    await expect(c.locator(".tw-el-gauge figcaption b")).toHaveText("63.2%");
+    await expect(c).toContainText("12 MVA");
+    await expect(c).toContainText("11 MW");
+    await expect(c).toContainText("34.5 kV / 13.8 kV");
+    await expect(c.locator(".tw-el-m", { hasText: "Measured load" })).toContainText("Unavailable");
+    await expect(c).toContainText("at an assumed power factor");
+    await shot("e1-capacity-normal");
+
+    // 3. Overload: the transformer from the conversation; 112.5% at 13.5 MVA; the slider recalculates in place.
+    await askQ(page, "What if the load goes above 12 MVA?");
+    await answeredN(page, 3);
+    expect(claude.contextOf(/goes above 12 MVA/).electrical.at(-1)).toMatchObject({ tool: "capacity", params: { assetId: "TX-M1" } });
+    const o = card("OVERLOAD_SIMULATION");
+    await expect(o.locator(".tw-el-gauge figcaption b")).toHaveText("112.5%");
+    await expect(o.locator(".tw-el-status")).toHaveText("Nameplate rating exceeded");
+    await expect(o.locator(".tw-el-m", { hasText: "Excess" })).toContainText("1.5 MVA");
+    await shot("e1-overload-normal");
+    const turns = await page.locator(".isp-turn").count();
+    await o.locator('[data-el-input="load"]').fill("12");
+    await expect(o.locator(".tw-el-gauge figcaption b")).toHaveText("100%");
+    await expect(o.locator(".tw-el-status")).toHaveText("At the nameplate rating");
+    await o.locator('[data-el-input="loadNum"]').fill("9");
+    await o.locator('[data-el-input="loadNum"]').press("Tab");
+    await expect(o.locator(".tw-el-status")).toHaveText("Within the nameplate rating");
+    await expect(o.locator(".tw-el-gauge figcaption b")).toHaveText("75%");
+    await expect(page.locator(".isp-turn")).toHaveCount(turns);
+    expect((await net()).scenario).toBeNull();
+
+    // 4. Backup: two strategies; newly interrupted apart from already dark; restoration split by modeled limits.
+    await askQ(page, "Do we have backup if TX-M1 overloads?");
+    await answeredN(page, 4);
+    const b = card("BACKUP_SUPPLY_ANALYSIS");
+    const r = claude.last("analyse_backup_supply").result;
+    await expect(b.locator(".tw-el-strat")).toHaveCount(2);
+    await expect(b.locator(".tw-el-m", { hasText: "Newly interrupted" }).locator("b")).toHaveText(String(r.emergency.newlyInterrupted.length));
+    await expect(b.locator(".tw-el-m", { hasText: "Restorable within limits" }).locator("b")).toHaveText(String(r.emergency.segments.restorableWithinLimits.length));
+    await expect(b).toContainText("BT-1: ");
+    await expect(b).toContainText("not a restoration plan");
+    await shot("e1-backup-normal");
+    await b.locator('[data-el-act="affected"]').click();
+    expect([...(await net()).askIds].sort()).toEqual([...r.emergency.newlyInterrupted, ...r.emergency.alreadyWithoutPower].sort());
+    // A card action: a simulation in a new turn, from the engine (no model call), noted for the conversation.
+    const rounds = claude.rounds.length;
+    await b.locator('[data-el-act="restore"]').click();
+    await answeredN(page, 5);
+    const s = card("LOAD_TRANSFER_SIMULATION");
+    await expect(s).toBeVisible();
+    await expect(s.locator(".tw-el-head small")).toContainText("Transformer failure");
+    expect(claude.rounds.length).toBe(rounds);
+    expect((await net()).converse.history.at(-1).text).toMatch(/^\(The twin showed analysis E\d+: Simulated TX-M1/);
+    await s.locator('[data-el-act="view"][data-view="before"]').click();
+    await expect(card("LOAD_TRANSFER_SIMULATION").locator('[data-el-act="view"][data-view="before"]')).toHaveAttribute("aria-pressed", "true");
+    await shot("e1-simulation-normal");
+    await card("LOAD_TRANSFER_SIMULATION").locator('[data-el-act="compare"]').click();
+    await answeredN(page, 6);
+    await expect(card("ELECTRICAL_SCENARIO_COMPARISON").locator(".tw-el-ct:not(.is-h)").first()).toBeVisible();
+    await shot("e1-comparison-normal");
+
+    // Expanded panel: wider layouts; nothing scrolls sideways; the conversation and the analyses kept.
+    await page.locator(".isp-askp-width").click();
+    await expect.poll(() => page.locator(".isp-ask").boundingBox().then(x => x!.width), { timeout: 30_000 }).toBeGreaterThan(560);
+    for (const kind of ["LOAD_TRANSFER_ANALYSIS", "TRANSFORMER_CAPACITY", "OVERLOAD_SIMULATION", "BACKUP_SUPPLY_ANALYSIS", "LOAD_TRANSFER_SIMULATION", "ELECTRICAL_SCENARIO_COMPARISON"]) {
+      const el = page.locator(`.tw-el[data-el-kind="${kind}"]`).first();
+      await el.scrollIntoViewIfNeeded();
+      const wide = await el.evaluate(n => { const r = n.getBoundingClientRect().right; return [...n.querySelectorAll('*')].filter(x => x.getBoundingClientRect().right > r + 1).slice(0, 4).map(x => `${x.tagName}.${x.className?.baseVal ?? x.className} ${Math.round(x.getBoundingClientRect().right - r)}px`); });
+      expect(wide, kind).toEqual([]);
+      await el.screenshot({ path: test.info().outputPath(`e1-${kind.toLowerCase()}-expanded.png`) });
+    }
+    const strats = await page.locator('.tw-el[data-el-kind="BACKUP_SUPPLY_ANALYSIS"] .tw-el-strat').evaluateAll(ns => ns.map(n => n.getBoundingClientRect().top));
+    expect(Math.abs(strats[0] - strats[1])).toBeLessThan(2); // side by side
+    await expect(page.locator(".isp-turn")).toHaveCount(6);
+
+    // A new IFC version in ACC: the twin is rebuilt and the analyses of the old version are gone (nothing stale is reused).
+    expect((await net()).converse.context.electrical.length).toBeGreaterThan(0);
+    claude.mock.version = 2;
+    await page.evaluate(() => (window as any).__ifcSpatial.checkForUpdate());
+    await page.waitForFunction(() => (window as any).__ifcSpatial.state().sync.version === 2 && (window as any).__ifcSpatial.state().phase === "ready", null, { timeout: 120_000 });
+    await page.waitForFunction(() => (window as any).__ifcSpatial.state().network?.converse?.on === true, null, { timeout: 30_000 });
+    expect((await net()).converse.context.electrical).toEqual([]);
+  });
+
+  test("E-2 the example conversation: capacity, 13.5 MVA, the other transformer, 15 MVA, which assets move, a report of the analysis, the email; nothing sent", async ({ page }) => {
+    test.setTimeout(420_000);
+    const latest = (ctx: any, tool: string) => [...ctx.electrical].reverse().find((x: any) => x.tool === tool);
+    const { posts, gmailSent, claude } = await reportConverse(page, [
+      { match: /How much load can TX-M1/, steps: [() => [["get_transformer_capacity", { assetId: "TX-M1" }]], ({ res }) => [answer(`TX-M1 is rated ${res[0].rated.text}.`, { analysisId: res[0].analysisId })]] },
+      { match: /goes to 13\.5 MVA|increases to 15 MVA/, steps: [
+        ({ ctx, q }) => [["assess_overload", { assetId: (latest(ctx, "overload") ?? latest(ctx, "capacity")).params.assetId, load: { value: /15/.test(q) ? 15 : 13.5, unit: "MVA" } }]],
+        ({ res }) => [answer(`${res[0].vsRating.pct}% of the rating.`, { analysisId: res[0].analysisId })]] },
+      { match: /other transformer take the excess/, steps: [
+        () => [["find_assets", { text: "main transformer", types: ["TRANSFORMER"] }]],
+        ({ ctx, res }) => { const from = latest(ctx, "overload").params.assetId; const other = res[0].items.map((x: any) => x.id).filter((x: string) => x !== from);
+          return other.length === 1 ? [["analyse_load_transfer", { fromId: from, toId: other[0] }]] : [["ask_clarification", { question: "Which transformer?" }]]; },
+        ({ res }) => [answer(res[0].headline, { analysisId: res[0].analysisId })]] },
+      { match: /which assets can be transferred/, steps: [
+        ({ ctx }) => { const t = latest(ctx, "transfer"); return [["analyse_load_transfer", { fromId: t.params.fromId, toId: t.params.toId, oneDirection: true }]]; },
+        ({ res }) => { const ok = res[0].routes.filter((r: any) => r.capacityStatus === "WITHIN_MODELED_LIMITS"); const ids = [...new Set(ok.flatMap((r: any) => r.consumers))];
+          return [["show_on_map", { action: "highlight", assetIds: ids, label: "transferable within modeled limits" }]]; },
+        ({ ctx }) => [answer("These consumer groups could move within modeled capacity; each move needs engineering validation.", { analysisId: latest(ctx, "transfer").analysisId })]] },
+      { match: /^Prepare a report\.$/, steps: [
+        ({ ctx }) => [["create_report", { kind: "ELECTRICAL", request: "Load transfer analysis between the main transformers", analysisId: [...ctx.electrical].reverse().find((x: any) => x.tool === "transfer" && !x.params.oneDirection).analysisId }]],
+        ({ res }) => [answer("The report of this analysis is ready.", { reportId: res[0].reportId, responseType: "REPORT_GENERATED" })]] },
+      { match: /maintenance team/, steps: [
+        ({ ctx }) => [["draft_email", { reportId: ctx.reports.find((r: any) => r.current).reportId, recipientGroup: "Maintenance Team" }]],
+        ({ res }) => [answer("The draft is ready for your review; it has not been sent.", { reportId: res[0].reportId, responseType: "EMAIL_DRAFT" })]] },
+    ]);
+    const card = (kind: string) => page.locator(`${ANSWER} .tw-el[data-el-kind="${kind}"]`);
+    await askQ(page, "How much load can TX-M1 handle?");
+    await answeredN(page, 1);
+    await expect(card("TRANSFORMER_CAPACITY")).toContainText("12 MVA");
+    await askQ(page, "What if it goes to 13.5 MVA?");
+    await answeredN(page, 2);
+    expect(claude.last("assess_overload").input.assetId).toBe("TX-M1");
+    await expect(card("OVERLOAD_SIMULATION").locator(".tw-el-gauge figcaption b")).toHaveText("112.5%");
+    await askQ(page, "Can the other transformer take the excess?");
+    await answeredN(page, 3);
+    expect(claude.last("analyse_load_transfer").input).toEqual({ fromId: "TX-M1", toId: "TX-M2" });
+    const transfer = claude.last("analyse_load_transfer").result;
+    await expect(card("LOAD_TRANSFER_ANALYSIS")).toBeVisible();
+    await askQ(page, "What if it increases to 15 MVA?");
+    await answeredN(page, 4);
+    expect(claude.last("assess_overload").input).toEqual({ assetId: "TX-M1", load: { value: 15, unit: "MVA" } });
+    await expect(card("OVERLOAD_SIMULATION").locator(".tw-el-gauge figcaption b")).toHaveText("125%");
+    await askQ(page, "Show me which assets can be transferred.");
+    await answeredN(page, 5);
+    const shown = claude.last("show_on_map").input.assetIds;
+    expect(shown.length).toBeGreaterThan(0);
+    expect([...(await spatial(page)).network.askIds].sort()).toEqual([...shown].sort());
+    // The report: the analysis as calculated (its headline), PDF and Excel, one job.
+    await askQ(page, "Prepare a report.");
+    await answeredN(page, 6);
+    const rep = claude.last("create_report").result;
+    expect(rep).toMatchObject({ kind: "ELECTRICAL", status: "COMPLETED" });
+    expect(rep.files.map((f: any) => f.type).sort()).toEqual(["PDF", "XLSX"]);
+    await expect(page.locator(`${ANSWER} .tw-report[data-report="${rep.reportId}"]`)).toBeVisible();
+    await expect(page.locator(`${ANSWER} .tw-report`)).toContainText("Load transfer analysis");
+    expect((await page.evaluate(id => fetch(`/api/ifc-spatial/reports/${id}/snapshot?file=seagirt_power_network.ifc`).then(r => r.json()), rep.reportId)).electrical.headline).toBe(transfer.headline);
+    await askQ(page, "Send it to the maintenance team.");
+    await answeredN(page, 7);
+    expect(claude.last("draft_email").result.draft).toMatchObject({ recipientGroup: "Maintenance Team", sent: false, to: 0 });
+    expect(claude.last("draft_email").result.draft.attachments.map((a: any) => a.type).sort()).toEqual(["PDF", "XLSX"]);
+    await expect(page.locator(`${ANSWER} .tw-mail`)).toBeVisible();
+    // "Prepare report" on a card: a report of that analysis, without the model.
+    const rounds = claude.rounds.length;
+    await page.locator('.tw-el[data-el-kind="TRANSFORMER_CAPACITY"] [data-el-act="report"]').click();
+    await answeredN(page, 8);
+    await expect(page.locator(`${ANSWER} .tw-report .tw-art`).first()).toBeVisible({ timeout: 60_000 });
+    expect(claude.rounds.length).toBe(rounds);
+    expect(posts).toHaveLength(2);
+    expect(gmailSent).toHaveLength(0);
+  });
+
+  test("E-3 documents through the real pipeline: 'why is TX-M2 degraded' reads its ACC inspection reports (docIntel) and the tool returns the digest, not an error", async ({ page }) => {
+    test.setTimeout(300_000);
+    const { claude } = await reportConverse(page, [
+      { match: /Why is TX-M2/, steps: [
+        () => [["get_asset", { assetId: "TX-M2" }], ["analyse_asset_documents", { assetId: "TX-M2", focus: "INSPECTION_HISTORY" }], ["analyse_asset_documents", { assetId: "TX-M1", focus: "TECHNICAL_SPECIFICATIONS" }]],
+        ({ res }) => [answer(res[1].isError ? "The documents could not be read." : `Latest inspection ${res[1].latestInspection?.date}.`, { assetIds: ["TX-M2"] })]] },
+    ]);
+    await askQ(page, "Why is TX-M2 degraded?");
+    await answeredN(page, 1);
+    const docs = claude.calls("analyse_asset_documents");
+    for (const d of docs) expect(d.isError, JSON.stringify(d.result)).toBe(false);
+    const m2 = docs[0].result, m1 = docs[1].result;
+    expect(m2.incomplete).toBeUndefined();
+    expect(m2.documents.analysed).toBeGreaterThan(0);
+    expect(m2.latestInspection).toMatchObject({ date: "2025-06-01" });
+    expect(m2.latestInspection.source).toMatch(/TX-M2_Transformer_Inspection-2025-001_2025-06-01\.pdf p\.\d/);
+    expect(m1.specifications.documented).toEqual(expect.arrayContaining([expect.objectContaining({ field: expect.stringMatching(/rat/i) })]));
+    expect(m1.actions.map((a: any) => a.action)).toContain("Thermographic inspection of LV connections");
+    await expect(page.locator(`${ANSWER} .tw-say`)).toContainText("Latest inspection 2025-06-01");
+  });
+
+  // Live evaluation with the real model (SEAGIRT_LIVE_EVAL=1; spends API tokens). Writes the graded turns and the
+  // measurements to SEAGIRT_LIVE_EVAL_OUT (default test-results/seagirt-live-eval.json). Asserts nothing about
+  // accuracy: it measures. It does assert that no email was sent.
+  test("zz live eval", async ({ page, browser }) => {
+    test.skip(!process.env.SEAGIRT_LIVE_EVAL, "live evaluation: set SEAGIRT_LIVE_EVAL=1 (uses the Anthropic API)");
+    test.setTimeout(3_600_000);
+    const runs: any[] = [];
+    const fixtures = (process.env.SEAGIRT_LIVE_EVAL_FIXTURES ?? "network,reports").split(",") as ("network" | "reports")[];
+    for (const f of fixtures) {
+      const p = f === fixtures[0] ? page : await (await browser.newContext()).newPage();
+      runs.push(await runLiveEval(p, f));
+    }
+    const summary = evalSummary(runs);
+    const out = process.env.SEAGIRT_LIVE_EVAL_OUT ?? "test-results/seagirt-live-eval.json";
+    const { mkdirSync } = await import("node:fs");
+    const { dirname } = await import("node:path");
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, JSON.stringify({ at: new Date().toISOString(), model: runs[0]?.model, summary, runs }, null, 2));
+    console.log(JSON.stringify(summary, null, 2));
+    for (const c of runs.flatMap(r => r.results)) for (const t of c.turns) if (!t.passed) console.log(`FAIL ${c.id} · ${t.q} → ${t.problems.join("; ")}`);
+    expect(summary.emailsSent).toBe(0);
   });
 
   // Audit baseline (ASK_BASELINE=<file>): the five conversations from the conversational-Ask spec, answered by

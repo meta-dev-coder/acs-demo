@@ -28,6 +28,7 @@ export function draftEmail(snap, { recipientGroup = snap.request.recipientGroup,
   const project = site ? `${site} — ` : '';
   const inspection = snap.kind === 'INSPECTION';
   const maintenance = snap.kind === 'MAINTENANCE';
+  const electrical = snap.kind === 'ELECTRICAL';
   const subject = maintenance ? `${project}Maintenance findings${snap.area ? ` — selected area (${snap.area.label})` : ''}` : inspection ? `${project}${cap(snap.request.phrase)} requiring inspection` : `${project}${snap.names.reportTitle}`;
   const ids = list => (list.length > 8 ? `${list.slice(0, 8).join(', ')} and ${list.length - 8} more` : list.join(', '));
   const kinds = [...new Set(attachments.map(a => (/\.pdf$/i.test(a.filename) ? 'report' : /\.xlsx$/i.test(a.filename) ? 'register' : 'file')))];
@@ -36,7 +37,12 @@ export function draftEmail(snap, { recipientGroup = snap.request.recipientGroup,
   const where = snap.area ? ` in the selected area of ${site ?? 'the terminal'} (${snap.area.label}${snap.model?.versionNumber ? `, IFC V${snap.model.versionNumber}` : ''})` : site ? ` across ${site}` : '';
   // Short and actionable (about 100–150 words): what was found, what is missing, what to do. The report has the rest.
   const lines = [greeting(recipientGroup), ''];
-  if (maintenance) {
+  if (electrical) {
+    // The analysis in two or three sentences: what it found, that it is modeled, what to do with it.
+    lines.push(`Please find ${kinds.length ? 'attached ' : ''}the ${snap.names.reportTitle}${site ? ` for ${site}` : ''}.`, '', snap.electrical.headline);
+    if (style !== 'short') lines.push('', 'The figures are modeled from the IFC model and its recorded ratings and demand (no measured loading). Switching, protection and feeder ratings need engineering validation before any transfer or change in operation.',
+      '', `Please review ${what}.`);
+  } else if (maintenance) {
     // Scope, the assets with findings (their main ones), what has no evidence, the request; the report has the rest.
     const withF = snap.assets.filter(a => a.evidenceAvailability === 'AVAILABLE');
     const without = snap.assets.filter(a => a.evidenceAvailability !== 'AVAILABLE');
@@ -54,11 +60,11 @@ export function draftEmail(snap, { recipientGroup = snap.request.recipientGroup,
     if (s.reviewRecommended) lines.push('', `${cap(typed(snap, s.reviewRecommended))} ${s.reviewRecommended === 1 ? 'is' : 'are'} recommended for engineering review: ${ids(snap.reviewIds)}.`);
   } else lines.push(`Please find ${kinds.length ? 'attached ' : ''}the ${title} ${kinds.length === 2 ? 'report and register' : kinds[0] === 'register' ? 'register' : 'report'} covering ${typed(snap, s.included)}${where}.`);
   const missing = snap.inventoryCoverage.insufficientEvidence;
-  if (missing && !maintenance) lines.push('', `Inspection history could not be established for ${plural(missing, 'asset', 'assets')} from the available records${inspection ? '; this does not by itself mean they require inspection' : ''}.`);
-  if (style !== 'short' && !maintenance) {
+  if (missing && !maintenance && !electrical) lines.push('', `Inspection history could not be established for ${plural(missing, 'asset', 'assets')} from the available records${inspection ? '; this does not by itself mean they require inspection' : ''}.`);
+  if (style !== 'short' && !maintenance && !electrical) {
     lines.push('', `Please review ${what} and coordinate the necessary follow-up${inspection && s.inspectionRequired ? ', including the proposed inspection schedule' : ''}${missing ? `${inspection && s.inspectionRequired ? ' and' : ', including'} verification of the missing inspection records` : ''}.`);
   }
-  if (snap.illustrative) lines.push('', 'Note: this report is based on illustrative demonstration data and does not represent actual inspection records.');
+  if (snap.illustrative) lines.push('', electrical ? 'Note: this analysis was calculated on an illustrative demonstration model, not as-built data.' : 'Note: this report is based on illustrative demonstration data and does not represent actual inspection records.');
   lines.push('', 'Regards,');
   const body = lines.join('\n');
   // A named group becomes addresses only from the configured directory; otherwise the user types them.

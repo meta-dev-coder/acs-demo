@@ -56,13 +56,15 @@ function draw(doc, snap) {
     const h = 30;
     doc.rect(M, doc.y, W, h).fillAndStroke('#fff4e5', '#f0b45a');
     doc.font('Helvetica-Bold').fontSize(9).fillColor('#8a4b00').text('ILLUSTRATIVE REPORT', M + 10, doc.y + 6, { continued: true })
-      .font('Helvetica').text(t('  —  generated from illustrative demonstration records, not actual inspection records. Not an engineering inspection or maintenance instruction.'), { width: W - 20 });
+      .font('Helvetica').text(t(snap.kind === 'ELECTRICAL' ? '  —  calculated on an illustrative demonstration model, not as-built data. Not an engineering or switching instruction.'
+        : '  —  generated from illustrative demonstration records, not actual inspection records. Not an engineering inspection or maintenance instruction.'), { width: W - 20 });
     doc.y += 8;
   }
   para(`Request: "${snap.request.question}"`, { size: 8.5, color: MUTED });
   if (snap.area) para(`Scope: selected area — ${snap.area.label} (${Math.round(snap.area.areaM2 ?? 0).toLocaleString('en-US')} m², WGS84), resolved ${String(snap.area.resolvedAt ?? '').replace('T', ' ').slice(0, 16)} UTC on IFC ${snap.model.versionNumber ? `v${snap.model.versionNumber}` : 'model'}. The boundary is drawn on the asset location plot.`, { size: 8.5, color: MUTED });
 
-  if (snap.kind === 'MAINTENANCE') drawMaintenance(doc, snap, { W, t, heading, para, bullet, ensure });
+  if (snap.kind === 'ELECTRICAL') drawElectrical(doc, snap, { W, heading, para, bullet });
+  else if (snap.kind === 'MAINTENANCE') drawMaintenance(doc, snap, { W, t, heading, para, bullet, ensure });
   else {
   // ---- executive summary ----
   heading('Executive summary');
@@ -159,7 +161,8 @@ function draw(doc, snap) {
 
   // ---- sources ----
   heading('Source references');
-  if (!snap.sources.length) para('No ACC documents were cited.', { color: MUTED });
+  if (snap.kind === 'ELECTRICAL') para('IFC model properties: SuperDNA_PowerNetwork (Rating, CapacitykW, DemandkW, NormalState), the port connectivity, and SuperDNA_AssetStatus. Calculated by the twin\'s electrical engine. No live (SCADA) measurements.', { size: 8.5 });
+  else if (!snap.sources.length) para('No ACC documents were cited.', { color: MUTED });
   else table(doc, [{ h: '#', w: 0.05 }, { h: 'Document', w: 0.43 }, { h: 'Version', w: 0.08 }, { h: 'Pages', w: 0.1 }, { h: 'Asset', w: 0.1 }, { h: 'ACC link', w: 0.24 }],
     snap.sources.map(x => [String(x.n), `${x.title ?? x.fileName}\n${x.fileName ?? ''}`, x.version ? `V${x.version}` : '—', x.pages.length ? x.pages.join(', ') : '—', x.assetId, x.webViewUrl ? 'Open in ACC' : 'Not available']),
     { W, size: 7.5, links: (row, i) => (i === 5 ? snap.sources[Number(row[0]) - 1]?.webViewUrl ?? null : null) });
@@ -178,6 +181,27 @@ function draw(doc, snap) {
     doc.font('Helvetica').fontSize(7.5).fillColor(MUTED)
       .text(t(`${snap.names.reportTitle} · ${snap.reportId}${snap.illustrative ? ' · ILLUSTRATIVE' : ''}`), M, y, { width: W / 2, lineBreak: false })
       .text(`Page ${i + 1} of ${range.count}`, M + W / 2, y, { width: W / 2, align: 'right', lineBreak: false });
+  }
+}
+
+/** An electrical analysis: headline, scenario, then its sections (key figures with their source, tables, lists). */
+function drawElectrical(doc, snap, { W, heading, para, bullet }) {
+  const e = snap.electrical;
+  heading('Summary');
+  para(e.headline, { size: 10 });
+  if (e.scenario) para(`Scenario: ${e.scenario}.`, { size: 8.5, color: MUTED });
+  para(`Analysis ${e.analysisId ?? ''} as calculated in the twin${e.calculatedAt ? ` at ${String(e.calculatedAt).replace('T', ' ').slice(0, 16)} UTC` : ''}; assets: ${e.assetIds.join(', ')}.`, { size: 8, color: MUTED });
+  for (const sec of e.sections) {
+    heading(sec.title, { size: 11.5 });
+    if (sec.kind === 'kv') table(doc, [{ h: 'Item', w: 0.42 }, { h: 'Value', w: 0.38 }, { h: 'Source', w: 0.2 }], sec.rows.map(r => r.map(x => String(x ?? '—'))), { W, size: 8,
+      color: (row, i) => (i === 1 && /exceeded|overload|not established|required/i.test(row[1]) ? '#b42318' : null) });
+    else if (sec.kind === 'table') {
+      const n = sec.columns.length;
+      const wide = sec.columns.indexOf('Blockers');
+      const widths = sec.columns.map((c, i) => (i === wide ? 0.3 : wide >= 0 ? 0.7 / (n - 1) : 1 / n));
+      table(doc, sec.columns.map((h, i) => ({ h, w: widths[i] })), sec.rows.map(r => r.map(x => String(x ?? '—'))), { W, size: 7.5,
+        color: (row, i) => (/^(Overload|[1-9]\d*)$/.test(row[i]) && /Assessment|Violations/.test(sec.columns[i]) ? '#b42318' : null) });
+    } else for (const item of sec.items) bullet(item, { size: 8.5 });
   }
 }
 

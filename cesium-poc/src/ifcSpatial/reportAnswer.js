@@ -28,6 +28,13 @@ export function reportSay(r) {
   const phrase = req.typeLabels.map(l => l.plural).join(' and ') || 'assets';
   const one = req.typeLabels.length === 1 ? req.typeLabels[0].singular : 'asset';
   const s = r.summary;
+  if (req.kind === 'ELECTRICAL') {
+    if (RUNNING.has(r.status)) return { say: 'Preparing the analysis report…', say2: null };
+    if (r.status === 'FAILED' && !s) return { say: 'The report could not be generated.', say2: r.error ?? null };
+    const done = r.artifacts.filter(a => a.status === 'COMPLETED');
+    const made = [done.some(a => a.type === 'PDF') && 'a PDF report', done.some(a => a.type === 'XLSX') && 'an Excel workbook', r.emailDraft && 'a draft email'].filter(Boolean);
+    return { say: r.electrical?.headline ?? 'The analysis report is ready.', say2: made.length ? `I've prepared ${made.length > 1 ? `${made.slice(0, -1).join(', ')} and ${made.at(-1)}` : made[0]} from this analysis, as calculated; nothing was recalculated.` : null };
+  }
   if (RUNNING.has(r.status)) return { say: req.outputs.pdf || req.outputs.xlsx || req.outputs.email ? `Preparing the ${req.kind === 'INSPECTION' ? 'inspection ' : req.kind === 'MAINTENANCE' ? 'maintenance ' : ''}report for ${phrase}…` : `Evaluating ${phrase}…`, say2: null };
   if (r.status === 'FAILED' && !s) return { say: 'The report could not be generated.', say2: r.error ?? null };
   if (r.status === 'CANCELLED') return { say: 'Report generation was cancelled.', say2: null };
@@ -57,6 +64,11 @@ function progressHtml(r) {
 
 function matchingHtml(r, u) {
   const req = r.request;
+  if (req.kind === 'ELECTRICAL') {
+    const e = r.electrical ?? {};
+    return `<section class="tw-card tw-rmatch"><div class="tw-rmatch-h"><div><b>${esc(e.analysisKind ? e.analysisKind.toLowerCase().replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()) : 'Electrical analysis')}</b><small>${esc(e.scenario ?? 'Modeled from the IFC model')} · ${esc(e.analysisId ?? '')}</small></div></div>
+      <div class="tw-rmatch-acts">${(e.assetIds ?? []).length ? `<button type="button" class="tw-rlink is-plain" data-report-act="map" data-report-id="${esc(r.reportId)}">${ASK_ICONS.target}<span>Show ${esc((e.assetIds ?? []).join(', '))} on the map</span></button>` : '<span></span>'}</div></section>`;
+  }
   const s = r.summary;
   const inspection = req.kind === 'INSPECTION';
   const n = inspection ? s.inspectionRequired : s.included;
@@ -72,7 +84,8 @@ function matchingHtml(r, u) {
 
 function artifactHtml(r, a) {
   const pdf = a.type === 'PDF';
-  const desc = r.request.kind === 'MAINTENANCE' ? (pdf ? 'PDF · Findings, corrective actions, closure and locations' : `XLSX · Findings and corrective actions for ${plural(r.summary.included, 'asset', 'assets')}`)
+  const desc = r.request.kind === 'ELECTRICAL' ? (pdf ? 'PDF · Findings, figures with their sources, routes and limitations' : 'XLSX · Summary, key figures, tables and notes')
+    : r.request.kind === 'MAINTENANCE' ? (pdf ? 'PDF · Findings, corrective actions, closure and locations' : `XLSX · Findings and corrective actions for ${plural(r.summary.included, 'asset', 'assets')}`)
     : pdf ? `PDF · ${r.request.kind === 'INSPECTION' ? 'Asset details, location plot and inspection history' : 'Asset details and location plot'}` : `XLSX · ${plural(r.summary.included, 'asset', 'assets')} and recommended follow-ups`;
   if (a.status === 'FAILED') {
     return `<div class="tw-card tw-art is-failed">${icon(pdf ? 'pdf' : 'xlsx', pdf ? PDF_ICON : XLSX_ICON)}<div class="tw-art-m"><b>${pdf ? 'PDF report' : 'Excel register'}</b><small class="tw-rwarn">Generation failed: ${esc(a.error)}</small></div>
@@ -281,6 +294,7 @@ function emailHtml(r, u, g) {
 }
 
 function criteriaHtml(r, u) {
+  if (r.request.kind === 'ELECTRICAL') return '';
   const c = r.coverage;
   const missing = r.evaluated.filter(e => e.classification === 'INSUFFICIENT_EVIDENCE');
   return `<section class="tw-rcrit"><button type="button" class="tw-rlink is-plain" data-report-act="criteria" data-report-id="${esc(r.reportId)}" aria-expanded="${Boolean(u.criteriaOpen)}">${ASK_ICONS.info}<span>Sources &amp; ${r.request.kind === 'INSPECTION' ? 'inspection ' : ''}criteria</span></button>
@@ -308,6 +322,12 @@ export function reportHtml(r, u = {}, { gmail = null } = {}) {
 
 /** The register's first rows as a table, for the Excel preview (the file itself is the download). */
 export function registerPreviewHtml(snapshot) {
+  if (snapshot.kind === 'ELECTRICAL') {
+    const rows = snapshot.electrical.sections.filter(x => x.kind === 'kv').flatMap(x => x.rows.map(r => [x.title, ...r]));
+    return `<div class="isp-xlsx-prev"><p class="isp-muted">Sheet "Key Figures" · ${rows.length} rows · also Summary, the analysis tables and Notes in the file.</p>
+      <div class="isp-xlsx-scroll"><table><thead><tr>${['Section', 'Item', 'Value', 'Source'].map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+  }
   const cols = [['Asset ID', a => a.id], ['Status', a => a.operationalStatus?.label], ['Latest inspection', a => a.latestInspection?.date], ['Condition', a => a.condition ? `${a.condition.label ?? ''}${Number.isFinite(a.condition.score) ? ` (${a.condition.score}/${a.condition.scale})` : ''}` : null],
     ['Classification', a => a.inspection.label], ['Priority', a => a.inspection.priority.level], ['Reason', a => a.inspection.reasons.find(x => x.classification === a.inspection.classification)?.text], ['Recommended follow-up', a => a.inspection.followUps[0]?.text],
     ['Next due', a => a.inspection.nextInspection.date], ['Assigned To', () => ''], ['Planned Inspection Date', () => '']];

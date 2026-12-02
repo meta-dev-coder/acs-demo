@@ -56,3 +56,21 @@ export function isWeakAreaInventory(question, { hasCategory = false } = {}) {
 
 /** The note above an answer to a rewritten question: what the twin understood. */
 export const understoodNote = rewritten => `Understood as: “${rewritten}”`;
+
+/**
+ * Whether a rewrite is worth showing above the answer ("Understood as …"): only when the reading changed something
+ * the user should check: an asset the question did not name (a reference resolved), a scope (area, terminal), or a
+ * number. A plain rephrasing of the same request is not shown.
+ */
+export function materialRewrite(question, rewritten) {
+  const q = String(question ?? ''), r = String(rewritten ?? '');
+  if (!r) return false;
+  const ids = s => new Set((s.match(ID_LIKE) ?? []).map(x => x.toUpperCase()));
+  const qi = ids(q);
+  if ([...ids(r)].some(id => !qi.has(id))) return true;
+  const scope = /\b(selected area|this area|entire terminal|whole terminal|across (the )?terminal|outside)\b/i;
+  if (scope.test(r) && !scope.test(q)) return true;
+  const nums = s => new Set((s.match(/\b\d+(\.\d+)?\b/g) ?? []));
+  const qn = nums(q);
+  return [...nums(r)].some(n => !qn.has(n));
+}

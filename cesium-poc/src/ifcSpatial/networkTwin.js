@@ -40,13 +40,16 @@ import { IFC_QUESTION_BANK } from './ifcQuestionBank.js';
 import { AREA_MODE, createAreaDraw } from './areaDraw.js';
 import { INTENT, isMaintenancePlan, normalizeQuestion, planQuestion } from './askIntent.js';
 import { createConversation } from './converse/orchestrator.js';
-import { createTwinTools } from './converse/twinTools.js';
+import { createTwinTools, runElectrical, ToolError } from './converse/twinTools.js';
+import { analysisSummary, electricalCardHtml, overloadLiveHtml } from './electrical/cards.js';
+import { createLoadAnalysis } from './electrical/loadAnalysis.js';
+import { comparisonDigest, documentDigest, draftDigest, fleetDigest, reportDigest } from './converse/digests.js';
 import { resolveTargets, runInvestigation } from './askOrchestrator.js';
 import { buildMaintenanceAssessment } from './maintenance.js';
 import { maintenanceHtml, maintenanceSayFor, maintenanceSuggestions } from './maintenanceAnswer.js';
 import { areaIntentOf, areaScopeOf, distanceIn, isInArea, mentionsArea, polygonOf, validateAreaGeometry } from './areaQuery.js';
 import { alternateCoverage, changesInArea, constructionScreen, dependentsOutside, inventoryOf, outageByArea, statusOfArea, supplyOfArea } from './areaIntel.js';
-import { acceptedRewrite, interpretRequest, isWeakAreaInventory, understoodNote } from './askInterpret.js';
+import { acceptedRewrite, interpretRequest, isWeakAreaInventory, understoodNote, materialRewrite } from './askInterpret.js';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 const typeLabel = type => (TYPE_LABEL[type]?.[0] ?? String(type ?? '').toLowerCase().replaceAll('_', ' '));
@@ -895,7 +898,9 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
     const a = network.assets.get(item.id);
     if (!a) return null;
     const zone = zoneOf(a);
-    return { title: a.id, sub: zone ? `${typeName(a)} · ${zone}` : typeName(a), status: statusPill(a.id), icon: ICON_OF[a.assetType] ?? 'bolt' };
+    // Every row of a model asset selects it and flies the map to it (unless the answer made it not clickable: attrs null).
+    const label = shortName(a) ?? typeName(a);
+    return { title: a.id, sub: zone ? `${label} · ${zone}` : label, status: statusPill(a.id), icon: ICON_OF[a.assetType] ?? 'bolt', attrs: { 'data-asset': a.id } };
   }
   /** Follow-up questions that fit the asset: what it supplies for equipment, what supplies it for loads. */
   function suggestionsFor(a) {
@@ -1603,12 +1608,14 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
   const reportContext = () => [...network.assets.values()].filter(a => Number.isFinite(a.location?.longitude) && !(a.route?.length >= 2)).slice(0, 2000)
     .map(a => ({ id: a.id, lon: a.location.longitude, lat: a.location.latitude }));
 
-  /** The answer for a report, in the turn that shows it. */
+  /** The selected area as a report request carries it (the server checks it again and keeps a snapshot of it). */
+  const areaBody = area => ({ key: area.versionKey, geometry: area.geometry, placement: areaTools.placement(), label: areaLabel(area), selectionId: area.selectionId, zones: areaZones() });
+  /** The answer for a report, in the turn that shows it (with Claude's follow-ups and sources when Claude made it). */
   function reportView(rec) {
     const r = rec.data;
     const { say, say2 } = rec.say ? { say: rec.say, say2: rec.say2 ?? null } : reportSay(r);
     return { question: rec.question, kind: r.request.outputs.pdf || r.request.outputs.xlsx || r.request.outputs.email ? 'Generated report' : 'Inspection evaluation', status: 'answered', say, say2,
-      extraHtml: reportHtml(r, rec.ui, { gmail: ui.gmail }) };
+      extraHtml: reportHtml(r, rec.ui, { gmail: ui.gmail }), ...(rec.extra?.turn === rec.turn ? rec.extra.view : {}) };
   }
   function renderReport(id) {
     const rec = ui.reports.get(id);
@@ -1651,7 +1658,7 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
     const turn = ui.turn;
     try {
       const data = await docTools.report.create({ request: { question, ...request }, assets: population, context: reportContext(), revisionOf, regenerate,
-        ...(area ? { area: { key: area.versionKey, geometry: area.geometry, placement: areaTools.placement(), label: areaLabel(area), selectionId: area.selectionId, zones: areaZones() } } : {}) });
+        ...(area ? { area: areaBody(area) } : {}) });
       // Stopped while the job was being created: it is cancelled on the server too.
       if (mine !== askToken) { if (REPORT_RUNNING.has(data.status) && !data.reused) docTools.report.cancel(data.reportId).catch(() => {}); return; }
       const rec = { data, question, turn, investigationAt, ui: { assetsOpen: !(request.outputs.pdf || request.outputs.xlsx || request.outputs.email) } };
@@ -1854,6 +1861,7 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
   }
   askHost.addEventListener('input', event => {
     const el = event.target;
+    if (el.dataset?.elInput === 'load') { electricalInput(el, { final: false }); return; }
     if ('mailEditor' in (el.dataset ?? {})) { onEditorInput(el); return; }
     if (el.dataset?.mail && el.dataset.reportId) {
       const d = draftOf(el.dataset.reportId);
@@ -1868,6 +1876,7 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
   });
   askHost.addEventListener('change', event => {
     const el = event.target;
+    if (el.dataset?.elInput) { electricalInput(el, { final: true }); return; }
     if (el.dataset?.mail && el.dataset.reportId) void saveDraft(el.dataset.reportId);
     if ('fmtBlock' in (el.dataset ?? {})) {
       const editor = el.closest('.tw-mail')?.querySelector('[data-mail-editor]');
@@ -1961,7 +1970,7 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
     if (act === 'emailEdit') { u.editing = true; u.emailOpen = true; renderReport(id); return; }
     if (act === 'emailCancel') { u.editing = false; renderReport(id); return; }
     if (act === 'map') {
-      const ids = rec.data.assets.map(a => a.id).filter(x => network.assets.has(x));
+      const ids = (rec.data.electrical?.assetIds ?? rec.data.assets.map(a => a.id)).filter(x => network.assets.has(x));
       if (ids.length) { setAskResults(ids, rec.question, { noun: 'assets' }); draw(); renderAskChip(); frame(ids, { pitch: -55, minRange: 350 }); }
       return;
     }
@@ -2056,7 +2065,8 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
   const HL_KIND = { TRANSFORMER: 'transformer', SWITCHGEAR: 'switchgear', SUBSTATION: 'switchgear', CIRCUIT_BREAKER: 'switchgear', SWITCH: 'switchgear', JUNCTION_BOX: 'switchgear',
     FEEDER: 'cable', LIGHTING_CIRCUIT: 'light', UTILITY_SUPPLY: 'source', GENERATOR: 'source' };
   /** Show a result set on the map: halos and labels for equipment, glowing routes for cables. */
-  function setAskResults(ids, question, { keep = null, noun = 'results' } = {}) {
+  function setAskResults(ids, question, { keep = null, noun = 'results', alertIds = [] } = {}) {
+    const alertSet = new Set(alertIds);
     const known = [...new Set(ids)].filter(id => network.assets.has(id));
     // A focused asset stays focused while the conversation is still about it.
     if (ui.focus && !known.includes(ui.focus.id) && ui.focus.id !== keep) { clearFocus(); ui.inspector = null; }
@@ -2064,7 +2074,7 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
     ui.ask = { ids: known, question, snapshot: null, selectedId: null };
     const located = known.map(id => network.assets.get(id));
     askHl.set(located.filter(a => !(a.route?.length >= 2)).map(a => ({
-      id: a.id, label: a.id, kind: HL_KIND[a.assetType] ?? 'load', lon: a.location?.longitude, lat: a.location?.latitude, alert: markerIds.has(a.id) })), { size: known.length, noun });
+      id: a.id, label: a.id, kind: HL_KIND[a.assetType] ?? 'load', lon: a.location?.longitude, lat: a.location?.latitude, alert: markerIds.has(a.id) || alertSet.has(a.id) })), { size: known.length, noun });
     ui.lastCollection = { ids: known, question, noun };
     rememberCollection(known, question, noun);
     delete ui.ask.count; delete ui.ask.noun;
@@ -2165,7 +2175,7 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
     beginTurn(asked);
     // The question as typed stays in the conversation; routing reads it with "sub station(s)" as one word.
     const question = String(asked).replace(/\bsub[\s-]+(stations?)\b/gi, 'sub$1');
-    if (converseOn && !fromLlm && !rulesOnly) { tracked(converseTurn(String(asked)), { cancel: () => { conversation?.stop(); return false; } }); return; }
+    if (converseOn && !fromLlm && !rulesOnly) { tracked(converseTurn(String(asked)), { cancel: () => { conversation?.stop(); stopTurnReports(turnReports); return false; } }); return; }
     if (converseOn && rulesOnly) {
       // The rules answer this one; the conversation still learns of it (after it rendered), and any pending
       // clarification is over.
@@ -2290,13 +2300,17 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
     if (working?.token === mine) { working = null; renderAskBusy(); }
     ui.view = null;
     if (!rewritten) { fallback(); return; }
-    nextInterpretedAs = rewritten;
+    // Shown only when the reading changed something to check (an asset resolved, a scope, a number).
+    nextInterpretedAs = materialRewrite(question, rewritten) ? rewritten : null;
     askQuestionAs(rewritten, question, { fromLlm: true });
   }
   // ---- conversations with Claude (src/ifcSpatial/converse/) ----
 
-  const STEP_LABEL = { find_assets: 'Finding matching assets', get_overview: 'Reading the terminal’s status', get_asset: 'Reading the asset',
-    trace_supply: 'Tracing the electrical supply', check_supply_relationship: 'Checking the supply relationship', get_downstream: 'Finding what it supplies', show_on_map: 'Updating the map' };
+  const STEP_LABEL = { simulate_outage: 'Analysing the outage impact', find_alternate_supply: 'Looking for alternate supply', analyse_asset_documents: 'Retrieving inspection records from ACC',
+    find_recurring_inspection_issues: 'Reading inspection reports across assets', compare_model_versions: 'Comparing model versions', find_assets: 'Finding matching assets', get_overview: 'Reading the terminal’s status', get_asset: 'Reading the asset',
+    trace_supply: 'Tracing the electrical supply', find_nearby: 'Measuring what is nearby', get_transformer_capacity: 'Reading the transformer’s capacity', assess_overload: 'Calculating the overload scenario',
+    analyse_load_transfer: 'Analysing transfer routes', analyse_backup_supply: 'Analysing backup supply', simulate_load_transfer: 'Simulating the load transfer', compare_transfer_options: 'Comparing transfer options', check_supply_relationship: 'Checking the supply relationship', get_downstream: 'Finding what it supplies', show_on_map: 'Updating the map',
+    create_report: 'Generating the report', get_report: 'Reading the report', draft_email: 'Preparing the email draft' };
   const NO_SESSION = Object.freeze({ state: () => ({ active: false }), reset() {} });
   let twinTools = null, converseStep = () => {};
   const toolsFor = () => (twinTools ??= createTwinTools({
@@ -2312,7 +2326,46 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
     downstream: id => investigate('DOWNSTREAM', id, { network, session: NO_SESSION }).targetAssetIds ?? [],
     facilities: () => facilityRegistry,
     collection: id => collectionIds(id),
+    // What-ifs on the model: the running simulation (if any) is the base; nothing on the map changes.
+    whatIf: ids => {
+      const st = session.state();
+      const base = st.active ? st.scenario : null;
+      const scenario = { ...(base ?? baselineScenario()), offline: [...new Set([...(base?.offline ?? []), ...ids])], switches: { ...(base?.switches ?? {}) } };
+      const cmp = compareScenario(network, scenario);
+      return { lost: cmp.lost, consumersLost: cmp.consumersLost, rerouted: cmp.rerouted, uncertain: cmp.uncertain, options: restoreOptions(network, scenario) };
+    },
+    alternate: (failed, target, candidate) => { const st = session.state(); return alternateSupplyOf(network, failed, { base: st.active ? st.scenario : null, targetId: target, candidateId: candidate }); },
+    // ACC documents through the server's document intelligence, sharing the conversation's cache with the doc answers.
+    docs: docTools?.analyze ? {
+      digest: async (id, focus) => {
+        const hit = docCache.get(id);
+        const analysis = hit && Date.now() - hit.at < DOC_CACHE_MS ? hit.analysis : await docTools.analyze(id, focus);
+        if (!hit || hit.analysis !== analysis) docCache.set(id, { analysis, at: Date.now() });
+        return documentDigest(analysis, focus);
+      },
+      fleetDigest: async () => fleetDigest(await docTools.fleet()),
+    } : null,
+    versions: compareTools ? {
+      compareDigest: async ({ base, target, statuses }) => {
+        const nums = (await compareTools.versions()).map(v => Number(v.versionNumber ?? v.version)).filter(Number.isFinite).sort((a, b) => a - b);
+        const t = target ?? nums.at(-1);
+        const b = base ?? nums.filter(n => n < t).at(-1);
+        if (!Number.isFinite(t) || !Number.isFinite(b)) throw new ToolError('VERSIONS', `ACC has ${nums.length} version(s) of this model; two are needed.`);
+        if (!nums.includes(t) || !nums.includes(b)) throw new ToolError('VERSIONS', `ACC has versions ${nums.join(', ')} of this model.`);
+        return comparisonDigest(await compareTools.compare(b, t), { base: b, target: t, statuses });
+      },
+    } : null,
     documentsOf: id => (ui.docs ? documentsForAsset(ui.docs, id) : null),
+    // Reports and drafts through the report engine (the same jobs, cards and composer as the built-in requests).
+    // Made during a turn, they are shown under its answer; nothing here sends email.
+    reports: docTools?.report ? converseReports() : null,
+    // Electrical intelligence over this network and its reported status; a running simulation is the base.
+    electrical: electrical(),
+    analyses: { save: saveAnalysis, has: id => analyses.has(id) },
+    typedByUser: text => {
+      const t = String(text).toLowerCase();
+      return [converseAsked, ...(conversation?.history() ?? []).filter(m => m.role === 'user').map(m => m.text)].some(q => String(q ?? '').toLowerCase().includes(t));
+    },
     map: {
       highlight: (ids, label) => { setAskResults(ids, ui.question, { noun: label || 'assets' }); draw(); },
       focus: id => focusAsset(id),
@@ -2321,6 +2374,262 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
       clear: () => { clearAsk(); draw(); },
     },
   }));
+  /** The electrical analyses of this conversation (E1, E2…): what each card is drawn from, and what follow-ups change. */
+  const analyses = new Map();
+  let analysisSeq = 0, loadAnalysis = null;
+  /** The load analysis over this network and its reported status; a running simulation is the base. */
+  const electrical = () => (loadAnalysis ??= Object.assign(createLoadAnalysis({ network, networkState, statusOf: id => statuses.get(id) ?? null }),
+    { base: () => { const st = session.state(); return st.active ? st.scenario : null; } }));
+  function saveAnalysis({ tool, params, result }) {
+    const id = `E${++analysisSeq}`;
+    analyses.set(id, { id, tool, params: structuredClone(params), result, ui: {}, turn: ui.turn, at: new Date().toISOString(), model: sourceLabel || null });
+    if (analyses.size > 12) analyses.delete(analyses.keys().next().value);
+    return id;
+  }
+  /** Route ids a simulation can switch between (the routes of its source in its scenario). */
+  const routesOf = rec => (rec.tool === 'simulation' ? (() => { try { return electrical().transfer(rec.params.fromId, rec.params.toId ?? null, { scenario: rec.params.scenario ?? 'BOTH_OPERATIONAL', base: electrical().base() }).routes.map(r => r.routeId); } catch { return []; } })() : []);
+  const cardOf = rec => electricalCardHtml(rec, { routes: routesOf(rec) });
+  /** Show a saved analysis as the answer of the current turn, with its card, and put it on the map. */
+  function showAnalysis(question, id, { say, lead = null, followUps = [], sources = null, limitations = [], map = true } = {}) {
+    const rec = analyses.get(id);
+    if (!rec) return false;
+    rec.turn = ui.turn;
+    rec.question = question;
+    // The answer's sentence already says the card's headline: not twice.
+    rec.ui.hideHeadline = Boolean(say && rec.result.headline && say.trim().replace(/\.$/, '') === rec.result.headline.trim().replace(/\.$/, ''));
+    ui.result = null;
+    rec.view = { question, kind: 'Ask the Twin', status: 'answered', say: say ?? analysisSummary(rec), ...(lead ? { lead } : {}), extraHtml: cardOf(rec),
+      details: limitations.length ? [{ title: 'Limitations', items: limitations }] : [],
+      sources: sources ?? ['Calculated by the twin’s electrical engine from the IFC model (ratings, recorded capacity, model-recorded demand, switch states, connectivity)', 'Statuses as recorded in the model; no live SCADA feed'],
+      followUps };
+    ui.view = rec.view;
+    render();
+    if (map) mapAnalysis(rec);
+    return true;
+  }
+  /** Redraw a card where it is (the current or an earlier turn); `live` redraws only the part a slider changes. */
+  function refreshAnalysis(rec, { live = false } = {}) {
+    rec.view = { ...rec.view, extraHtml: cardOf(rec) };
+    const html = renderChatAnswer(rec.view, { describe: describeRow });
+    if (ui.turns[rec.turn]) ui.turns[rec.turn].html = html;
+    if (rec.turn === ui.turn) ui.view = rec.view;
+    const card = chat.querySelector(`[data-turn="${rec.turn}"] [data-el-card="${rec.id}"]`) ?? askHost.querySelector(`[data-el-card="${rec.id}"]`);
+    if (!card) return;
+    if (live && rec.result.kind === 'OVERLOAD_SIMULATION') { const el = card.querySelector('[data-el-live]'); if (el) el.innerHTML = overloadLiveHtml(rec.result); return; }
+    const open = [...card.querySelectorAll('details')].map(d => d.open);
+    card.outerHTML = cardOf(rec);
+    const next = chat.querySelector(`[data-el-card="${rec.id}"]`) ?? askHost.querySelector(`[data-el-card="${rec.id}"]`);
+    next?.querySelectorAll('details').forEach((d, i) => { if (open[i]) d.open = true; });
+  }
+  function recompute(rec, opts) {
+    try { rec.result = runElectrical(electrical(), rec.tool, rec.params); rec.error = null; } catch (error) { rec.error = String(error?.message ?? error); return; }
+    refreshAnalysis(rec, opts);
+  }
+  /** What an analysis shows on the map: the assets it is about (an alert ring for overloaded or already-dark ones). */
+  function mapAnalysis(rec, focus = null) {
+    const r = rec.result;
+    let ids = [], alert = [], noun = 'assets';
+    if (r.kind === 'TRANSFORMER_CAPACITY') { ids = [r.assetId]; noun = 'transformer'; }
+    else if (r.kind === 'OVERLOAD_SIMULATION') { ids = [r.assetId]; noun = `simulated ${r.scenarioLoad.text}`; if (r.vsRating?.status === 'EXCEEDED') alert = [r.assetId]; }
+    else if (r.kind === 'LOAD_TRANSFER_ANALYSIS' || r.kind === 'LOAD_TRANSFER_DIRECTION') {
+      const d = r.kind === 'LOAD_TRANSFER_ANALYSIS' ? r.directions[Math.min(rec.ui.dir ?? 0, 1)] : r;
+      const route = focus ? d.routes.find(x => x.routeId === focus) : null;
+      ids = route ? [...route.path, ...route.consumers] : [...(r.between ?? [d.from]), ...d.routes.map(x => x.routeId)];
+      alert = route ? route.overloads.map(o => o.id) : [];
+      noun = route ? `transfer route ${route.routeId}` : 'transfer routes';
+    } else if (r.kind === 'BACKUP_SUPPLY_ANALYSIS') {
+      if (focus === 'affected') { ids = [...r.emergency.newlyInterrupted, ...r.emergency.alreadyWithoutPower]; alert = r.emergency.alreadyWithoutPower; noun = 'consumers affected if it fails'; }
+      else { const route = focus ? r.emergency.routes.find(x => x.routeId === focus) : null; ids = route ? [...route.path, ...route.consumers] : [r.assetId]; noun = route ? `restoration route ${route.routeId}` : 'transformer'; }
+    } else if (r.kind === 'LOAD_TRANSFER_SIMULATION' && r.valid) { ids = [...r.path, ...r.transferred.consumers]; alert = r.violations.map(v => v.id); noun = `simulated transfer via ${r.routeId}`; }
+    if (!ids.length) return;
+    setAskResults(ids, rec.question ?? ui.question, { noun, alertIds: alert });
+    draw();
+    frame(ids, { pitch: -55, minRange: 300 });
+  }
+  /** A card's action: a recalculation in place, a map view, or a new turn with another analysis (no model call). */
+  function localAnalysis(question, tool, params, { say = null } = {}) {
+    if (working || ui.view?.status === 'loading') stopAsk();
+    beginTurn(question);
+    ui.question = question;
+    let result;
+    try { result = runElectrical(electrical(), tool, params); } catch (error) {
+      ui.view = { question, kind: 'Ask the Twin', status: 'error', title: 'The analysis could not be made', lead: String(error?.message ?? error) };
+      render();
+      return;
+    }
+    const id = saveAnalysis({ tool, params, result });
+    showAnalysis(question, id, { say });
+    if (converseOn) ensureConversation().note(question, `(The twin showed analysis ${id}: ${analysisSummary(analyses.get(id))})`);
+  }
+  function electricalAction(t) {
+    const rec = analyses.get(t.dataset.el);
+    if (!rec) return;
+    const r = rec.result, p = rec.params, a = t.dataset.elAct;
+    const dirOf = () => (r.kind === 'LOAD_TRANSFER_ANALYSIS' ? r.directions[Math.min(rec.ui.dir ?? 0, 1)] : r);
+    const receiverOf = route => (route?.receiver && !route.receiver.includes('+') ? route.receiver : null);
+    switch (a) {
+      case 'report': analysisReport(rec.id); return;
+      case 'locate': focusAsset(r.assetId); return;
+      case 'consumers': setAskResults(r.demand.ids, rec.question, { noun: `consumers supplied by ${r.assetId}` }); draw(); frame(r.demand.ids, { pitch: -55, minRange: 300 }); return;
+      case 'specs': askQuestion(`What are the technical specifications of ${r.assetId}?`); return;
+      case 'overload': {
+        const start = Math.round((r.rated.value * 1.1) / 1e5) / 10;
+        localAnalysis(`What if ${r.assetId} reaches ${start} MVA?`, 'overload', { assetId: r.assetId, load: { value: start, unit: 'MVA' } }, { say: `An illustrative starting value, 110% of ${r.assetId}'s rating: move the slider or type a value.` });
+        return;
+      }
+      case 'backup': localAnalysis(`Do we have backup if ${r.assetId} overloads?`, 'backup', { assetId: r.assetId }); return;
+      case 'reduce': case 'transfer': {
+        const receivers = (() => { try { return electrical().backup(r.assetId, { base: electrical().base() }).preventive.receivers; } catch { return []; } })();
+        if (a === 'reduce' || !receivers.length) {
+          const sourceLoad = /W$/.test(p.load.unit) || p.powerFactor ? p.load : null;
+          localAnalysis(`Which loads could move off ${r.assetId}?`, 'comparison', { fromId: r.assetId, scenario: 'BOTH_OPERATIONAL', ...(sourceLoad ? { sourceLoad, powerFactor: p.powerFactor ?? null } : {}) });
+        } else localAnalysis(`Can we move load from ${r.assetId} to ${receivers[0]}?`, 'transfer', { fromId: r.assetId, toId: receivers[0], scenario: 'BOTH_OPERATIONAL' });
+        return;
+      }
+      case 'dir': rec.ui.dir = Number(t.dataset.i) || 0; rec.ui.route = null; refreshAnalysis(rec); mapAnalysis(rec); return;
+      case 'scenario': rec.params = { ...p, scenario: t.dataset.scenario }; rec.ui.route = null; recompute(rec); mapAnalysis(rec); return;
+      case 'route':
+        if (r.kind === 'BACKUP_SUPPLY_ANALYSIS') { mapAnalysis(rec, t.dataset.route); return; }
+        rec.ui.route = t.dataset.route; refreshAnalysis(rec); mapAnalysis(rec, t.dataset.route); return;
+      case 'routes': mapAnalysis(rec); return;
+      case 'simulate': {
+        const d = dirOf();
+        const route = d.routes.find(x => x.routeId === rec.ui.route) ?? d.routes[0];
+        localAnalysis(`Simulate moving load from ${d.from} through ${route.routeId}`, 'simulation', { fromId: d.from, toId: receiverOf(route), routeId: route.routeId, scenario: r.scenario });
+        return;
+      }
+      case 'compare': {
+        const from = r.kind === 'LOAD_TRANSFER_SIMULATION' ? r.from : dirOf().from;
+        const to = r.kind === 'LOAD_TRANSFER_SIMULATION' ? p.toId ?? null : dirOf().to ?? null;
+        localAnalysis(`Compare the transfer options from ${from}`, 'comparison', { fromId: from, toId: to, scenario: r.scenario ?? p.scenario ?? 'BOTH_OPERATIONAL',
+          ...(p.sourceLoad ? { sourceLoad: p.sourceLoad, powerFactor: p.powerFactor ?? null } : {}) });
+        return;
+      }
+      case 'preventive': {
+        const to = r.preventive.receivers[0];
+        if (to) localAnalysis(`Can we move load from ${r.assetId} to ${to} while it stays in service?`, 'transfer', { fromId: r.assetId, toId: to, scenario: 'BOTH_OPERATIONAL' });
+        return;
+      }
+      case 'compareBackup': localAnalysis(`Compare the restoration routes if ${r.assetId} fails`, 'comparison', { fromId: r.assetId, scenario: 'FAILURE' }); return;
+      case 'affected': mapAnalysis(rec, 'affected'); return;
+      case 'restore': {
+        const route = r.emergency.routes.find(x => x.status === 'WITHIN_MODELED_LIMITS') ?? r.emergency.routes[0];
+        localAnalysis(`Simulate restoring ${r.assetId}'s consumers through ${route.routeId}`, 'simulation', { fromId: r.assetId, toId: receiverOf(route), routeId: route.routeId, scenario: 'FAILURE' });
+        return;
+      }
+      case 'view': rec.ui.view = t.dataset.view; refreshAnalysis(rec); return;
+      case 'reset': rec.ui.view = 'compare'; rec.params = { ...p, sourceLoad: null, powerFactor: null }; recompute(rec); clearAsk(); draw(); return;
+      case 'showSim': mapAnalysis(rec); return;
+      case 'simRoute': localAnalysis(`Simulate moving load from ${r.from} through ${t.dataset.route}`, 'simulation', { fromId: r.from, toId: t.dataset.to && !t.dataset.to.includes('+') ? t.dataset.to : null, routeId: t.dataset.route, scenario: r.scenario,
+        ...(p.sourceLoad ? { sourceLoad: p.sourceLoad, powerFactor: p.powerFactor ?? null } : {}) }); return;
+      default:
+    }
+  }
+  /** A card's inputs: the overload slider (live while dragging), its value, unit and power factor; a simulation's route; a comparison's order. */
+  function electricalInput(el, { final }) {
+    const rec = analyses.get(el.dataset.el);
+    if (!rec) return;
+    const p = rec.params, k = el.dataset.elInput;
+    const num = Number(el.value);
+    if ((k === 'load' || k === 'loadNum') && Number.isFinite(num) && num >= 0) {
+      rec.params = { ...p, load: { ...p.load, value: num } };
+      const card = el.closest('[data-el-card]');
+      const other = card?.querySelector(k === 'load' ? '[data-el-input="loadNum"]' : '[data-el-input="load"]');
+      if (other) other.value = String(num);
+      recompute(rec, { live: !final });
+      if (final) mapAnalysis(rec);
+    } else if (k === 'unit') { rec.params = { ...p, load: { ...p.load, unit: el.value } }; recompute(rec); }
+    else if (k === 'pf') { rec.params = { ...p, powerFactor: el.value === '' ? null : Number(el.value) }; recompute(rec); }
+    else if (k === 'route') { rec.params = { ...p, routeId: el.value }; recompute(rec); mapAnalysis(rec); }
+    else if (k === 'sortBy') { rec.params = { ...p, sortBy: el.value }; recompute(rec); }
+  }
+  /** The question of the Claude turn in progress, and the reports its tools made or changed. */
+  let converseAsked = '', turnReports = null;
+  /** An analysis as a report request: the analysis as calculated (its card's numbers), the assets it is about, whether the model is illustrative. */
+  function electricalReportOf(analysisId) {
+    const rec = analyses.get(analysisId);
+    if (!rec) throw new ToolError('UNKNOWN_ANALYSIS', `There is no analysis ${analysisId} in this conversation.`);
+    const r = rec.result;
+    const ids = [...new Set([r.assetId, ...(r.between ?? []), r.from, r.to, r.receiving?.id].filter(x => typeof x === 'string' && network.assets.has(x)))];
+    return { ids, request: { analysis: { analysisId: rec.id, tool: rec.tool, params: rec.params, result: r, calculatedAt: rec.at }, illustrative: [...network.assets.values()].some(a => a.illustrative) } };
+  }
+  /** "Prepare report" on a card: the analysis as a report (PDF and Excel) in a new turn, noted in the conversation. */
+  function analysisReport(analysisId) {
+    const rec = analyses.get(analysisId);
+    if (!rec || !docTools?.report) return;
+    const question = `Prepare a report of analysis ${analysisId}`;
+    if (working || ui.view?.status === 'loading') stopAsk();
+    beginTurn(question);
+    ui.question = question;
+    const { ids, request } = electricalReportOf(analysisId);
+    const types = [...new Set(ids.map(id => network.assets.get(id)?.assetType).filter(Boolean))];
+    tracked(startReport(question, { kind: 'ELECTRICAL', types, typeLabels: typeLabels(types), outputs: { pdf: true, xlsx: true, email: false }, recipientGroup: null, filters: {}, options: {}, ...request }, { ids }));
+    if (converseOn) ensureConversation().note(question, `(The twin started a report of analysis ${analysisId}; it appears under this turn.)`);
+  }
+  /** Stopped: the reports a turn started and that are still running are stopped too (on the server as well). */
+  function stopTurnReports(made) {
+    for (const id of made?.ids ?? []) {
+      const rec = ui.reports.get(id);
+      if (!rec || !REPORT_RUNNING.has(rec.data.status)) continue;
+      rec.stopped = true;
+      rec.data = { ...rec.data, status: 'CANCELLED' };
+      docTools.report.cancel(id).catch(() => {});
+    }
+  }
+  function converseReports() {
+    const refresh = async rec => { try { rec.data = await docTools.report.get(rec.data.reportId); } catch { /* the last known state */ } return rec; };
+    const touch = (id, { email = false } = {}) => { if (!turnReports) return; turnReports.ids = [...turnReports.ids.filter(x => x !== id), id]; if (email) turnReports.email.add(id); };
+    return {
+      has: id => ui.reports.has(id),
+      async create({ kind, request, ids, statuses, scope, outputs, recipientGroup, filters, options, revisionOf, analysisId = null }) {
+        if (kind === 'ELECTRICAL') ({ ids } = electricalReportOf(analysisId));
+        const types = [...new Set(ids.map(id => network.assets.get(id)?.assetType).filter(Boolean))];
+        const area = scope === 'selected_area' && ui.area ? ui.area : null;
+        const set = new Set(ids);
+        const assets = reportPopulation(types).filter(x => set.has(x.id));
+        const req = { question: request, kind, types, typeLabels: typeLabels(types), outputs, recipientGroup, filters, options,
+          ...(kind === 'ELECTRICAL' ? electricalReportOf(analysisId).request : {}),
+          ...(kind === 'MAINTENANCE' ? { investigation: { question: converseAsked, primaryIntent: 'CORRECTIVE_ACTIONS', statusFilters: statuses, scopeLabel: area ? areaScopeLabel(area) : null } } : {}) };
+        const data = await docTools.report.create({ request: req, assets, context: reportContext(), revisionOf, regenerate: false, ...(area ? { area: areaBody(area) } : {}) });
+        const rec = { data, question: converseAsked, turn: ui.turn, investigationAt: null, ui: { assetsOpen: !(outputs.pdf || outputs.xlsx), ...(outputs.email ? { emailOpen: true } : {}) } };
+        ui.reports.set(data.reportId, rec);
+        ui.lastReport = data.reportId;
+        touch(data.reportId, { email: outputs.email });
+        // A while for the job to finish; a longer one goes on under the answer (followReport).
+        const until = Date.now() + 55_000;
+        while (REPORT_RUNNING.has(rec.data.status) && !rec.stopped && Date.now() < until) {
+          await new Promise(resolve => setTimeout(resolve, 700));
+          await refresh(rec);
+        }
+        return { ...reportDigest(rec.data), ...(REPORT_RUNNING.has(rec.data.status) ? { note: 'Still being generated; its progress is shown under the answer.' } : {}) };
+      },
+      async get(id) { return reportDigest((await refresh(ui.reports.get(id))).data); },
+      async email(id, { recipientGroup, style, attach, addresses = [], rewrite = false }) {
+        const rec = await refresh(ui.reports.get(id));
+        const r = rec.data;
+        if (REPORT_RUNNING.has(r.status)) throw new ToolError('REPORT_NOT_READY', 'The report is still being generated; its draft can be made when it is ready.');
+        if (!r.summary) throw new ToolError('REPORT_NOT_READY', `The report has no result (${r.status}), so there is nothing to draft.`);
+        const files = (r.artifacts ?? []).filter(a => a.status === 'COMPLETED');
+        const d = r.emailDraft;
+        const body = {};
+        if (recipientGroup !== undefined) body.recipientGroup = recipientGroup;
+        if (style) body.style = style;
+        // A new draft, a new style or a rewrite writes the text again; a new recipient too, unless the user edited it.
+        if (!d || style || rewrite || (recipientGroup !== undefined && recipientGroup !== d.recipientGroup && !d.edited)) body.regenerate = true;
+        if (attach) body.attachmentIds = files.filter(a => attach.includes(a.type)).map(a => a.artifactId);
+        if (addresses.length) body.to = [...new Set([...(d?.to ?? []), ...addresses])];
+        const data = await docTools.report.email(id, body);
+        rec.data = data;
+        rec.ui = { ...rec.ui, emailOpen: true };
+        ui.lastReport = id;
+        touch(id, { email: true });
+        const missing = (attach ?? []).filter(t => !files.some(a => a.type === t));
+        return { reportId: id, draft: draftDigest(data.emailDraft, data.artifacts), sent: false,
+          note: 'Draft only: nothing was sent. The user reviews it in the composer and sends it with their own click.',
+          ...(missing.length ? { notAttached: missing.map(t => `The report has no ${t === 'PDF' ? 'PDF' : 'Excel'} file to attach.`) } : {}) };
+      },
+    };
+  }
   /**
    * The conversation's memory, kept by the page (Phase 2): numbered asset collections from every answer (Claude's
    * or the rules'), the last single asset, the clarification waiting for a reply. Reports come from ui.reports.
@@ -2352,12 +2661,20 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
       pendingClarification: memory.clarification,
       simulation: st.active ? st.label : null,
       reports,
+      // The electrical analyses so far, newest last: "what if it reaches 15 MVA" changes the newest one's inputs.
+      electrical: [...analyses.values()].slice(-4).map((x, i, all) => ({ analysisId: x.id, tool: x.tool, params: x.params, kind: x.result?.kind ?? null, newest: i === all.length - 1 })),
     };
   }
   function ensureConversation() {
     return (conversation ??= createConversation({ post: body => converseTools.post(body), tools: toolsFor(), context: appContext, onStep: step => converseStep(step) }));
   }
   const dotOf = id => ({ NO_POWER: 'bad', DEGRADED: 'warn', OFFLINE: 'warn', POWERED: 'ok' }[statuses.get(id)?.status] ?? 'neutral');
+  /** "STS-06 STS-06 crane e-house (13.8 kV intake)" → "crane e-house": the name without the id and the bracketed detail. */
+  const shortName = a => {
+    const n = String(a?.name ?? '').replace(new RegExp(`\\b${a.id.replace(/[-]/g, '\\-')}\\b`, 'g'), '').replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+    return n.length > 32 ? `${n.slice(0, 31)}…` : n || null;
+  };
+  const assetChip = id => { const a = network.assets.get(id); const st = statuses.get(id)?.status; return { id, name: shortName(a), zone: zoneOf(a) ?? null, tone: dotOf(id), status: st ? STATUS_LABEL[st] ?? st : null }; };
   async function converseTurn(question) {
     const mine = ++askToken;
     const turnIndex = ui.turn;
@@ -2369,13 +2686,19 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
       ui.view = { question, kind: 'Ask the Twin', status: 'loading', title: `${STEP_LABEL[step.tool] ?? 'Working'}…` };
       render();
     };
+    converseAsked = question;
+    const made = turnReports = { ids: [], email: new Set() };
     const out = await ensureConversation().ask(question);
+    if (turnReports === made) turnReports = null;
+    if (out.kind === 'stopped') stopTurnReports(made);
     // The context of this turn carried the pending clarification; the reply has used it.
     if (out.kind !== 'stopped') memory.clarification = null;
     // A newer question, or Stop: this answer is dropped.
     if (mine !== askToken || ui.turn !== turnIndex) return;
     if (working?.token === mine) { working = null; renderAskBusy(); }
-    ui.lastConverse = { kind: out.kind, tools: out.steps.map(x => x.tool), usage: out.usage, feature: out.value?.feature ?? null };
+    // Diagnostics for development (the state hook only; never shown in the panel): each step with its time and outcome.
+    ui.lastConverse = { kind: out.kind, tools: out.steps.map(x => x.tool), usage: out.usage, feature: out.value?.feature ?? null, ms: out.ms ?? null,
+      steps: out.steps.map(x => ({ tool: x.tool, ok: x.ok, ms: x.ms ?? null, error: x.error?.code ?? null })) };
     if (out.kind === 'stopped') return;
     if (out.kind === 'error') {
       // Claude unavailable or out of steps: the rules answer, as before.
@@ -2386,7 +2709,7 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
     if (out.kind === 'feature') {
       // A built-in feature answers with its own view; the explicit request is shown above it.
       ui.view = null;
-      nextInterpretedAs = out.value.question;
+      nextInterpretedAs = out.value.note || materialRewrite(question, out.value.question) ? out.value.question : null;
       askQuestionAs(out.value.question, question, { fromLlm: true });
       return;
     }
@@ -2403,15 +2726,48 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
       return;
     }
     const [first, ...rest] = String(v.message).trim().split(/\n\s*\n/);
-    const ids = v.assetIds ?? [];
+    const sources = [`Answered by ${converseModel ?? 'Claude'} from the twin’s tools${out.steps.length ? ` (${[...new Set(out.steps.map(x => x.tool.replace(/_/g, ' ')))].join(', ')})` : ''}`, `IFC model ${sourceLabel}`, 'Statuses as recorded in the model; no live SCADA feed'];
+    const followUps = (v.followUps ?? []).map(q => ({ label: q, question: q, icon: 'chat', via: 'claude' }));
+    // A report made or changed in this turn (or the one the answer names): its card under Claude's answer, with
+    // its progress, files and the email draft in the composer.
+    // An electrical analysis: its card (the engine's numbers, controls, map) under Claude's short answer.
+    if (v.analysisId && analyses.has(v.analysisId)) {
+      // A map action Claude took in this turn ("show me which assets…") stays; the card's own map view is not applied over it.
+      showAnalysis(question, v.analysisId, { say: first, lead: rest.join('\n\n') || null, followUps, sources, limitations: v.limitations ?? [], map: !out.steps.some(x => x.tool === 'show_on_map' && x.ok) });
+      return;
+    }
+    const reportId = v.reportId ?? made.ids.at(-1) ?? null;
+    const rec = reportId ? ui.reports.get(reportId) : null;
+    if (rec) {
+      ui.reports.set(reportId, Object.assign(rec, { turn: turnIndex, question, say: first, say2: rest.join('\n\n') || null,
+        ui: { ...rec.ui, ...(made.email.has(reportId) ? { emailOpen: true } : {}) },
+        extra: { turn: turnIndex, view: { followUps, sources, details: v.limitations?.length ? [{ title: 'Limitations', items: v.limitations }] : [] } } }));
+      ui.lastReport = reportId;
+      ui.result = null;
+      renderReport(reportId);
+      if (REPORT_RUNNING.has(rec.data.status)) tracked(followReport(reportId), { cancel: () => stopReport(reportId) });
+      else {
+        const ids = (rec.data.assets ?? []).map(a => a.id).filter(x => network.assets.has(x));
+        if (ids.length) { setAskResults(ids, question, { noun: 'assets' }); render(); draw(); }
+      }
+      return;
+    }
+    // The assets the answer is about: those Claude listed, or (when it named them only in its text) the model's
+    // asset ids that appear in the message. Never an id the model does not have.
+    const named = [...new Set(String(v.message).match(/\b[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\b/g) ?? [])].filter(id => network.assets.has(id));
+    const ids = v.assetIds?.length ? v.assetIds : named;
+    // The scope the tools used, when an area is selected: the area, or the whole terminal when Claude widened it.
+    const scopes = new Set(out.steps.map(x => x.input?.scope).filter(Boolean));
+    const scope = ui.area && scopes.size ? (scopes.has('selected_area') ? areaScopeLabel(ui.area) : 'Entire terminal') : null;
+    if (scope) ui.turns[turnIndex].scope = scope;
     if (ids.length) setAskResults(ids, question, { noun: v.collectionLabel || 'assets' });
     ui.lastAssets = ids.slice(0, 40);
     const status = ['PARTIAL_ANSWER', 'DATA_UNAVAILABLE'].includes(v.responseType) ? 'limited' : 'answered';
-    ui.view = { question, kind: 'Ask the Twin', status, say: first, lead: rest.join('\n\n') || undefined,
-      groups: ids.length ? [{ label: ids.length === 1 ? 'Asset' : `${ids.length} assets`, tone: 'info', items: ids.slice(0, 60).map(id => ({ id, label: id, dot: dotOf(id), attrs: { 'data-asset': id } })) }] : [],
+    ui.view = { question, kind: 'Ask the Twin', status, say: first, lead: rest.join('\n\n') || undefined, ...(scope ? { scope } : {}),
+      assetChips: ids.slice(0, 60).map(id => assetChip(id)),
       details: v.limitations?.length ? [{ title: 'Limitations', items: v.limitations }] : [],
-      sources: [`Answered by ${converseModel ?? 'Claude'} from the twin’s tools${out.steps.length ? ` (${[...new Set(out.steps.map(x => x.tool.replace(/_/g, ' ')))].join(', ')})` : ''}`, `IFC model ${sourceLabel}`, 'Statuses as recorded in the model; no live SCADA feed'],
-      followUps: (v.followUps ?? []).map(q => ({ label: q, question: q, icon: 'chat', via: 'claude' })),
+      sources,
+      followUps,
       actions: ids.length ? [{ label: 'Show on map', primary: true, attrs: { 'data-act': 'answerFrame' } }] : [] };
     render();
     if (ids.length) draw();
@@ -3543,6 +3899,7 @@ export function createNetworkTwin({ viewer, elements, connections, modelToLonLat
     // The document review: tabs, citation numbers and its actions change only that answer's own DOM —
     // no request, no re-render, the map and the selection as they are.
     if (t.dataset.reportAct) { void reportAction(t); return true; }
+    if (t.dataset.elAct) { electricalAction(t); return true; }
     if (t.dataset.fmt) { format(t); return true; }
     if (t.dataset.chipRemove) {
       const d = draftOf(t.dataset.reportId);

@@ -10,6 +10,7 @@ import { PROMPT_VERSION, SYSTEM_PROMPT } from '../server/ifcSpatial/converseProm
 import { createConversation } from '../src/ifcSpatial/converse/orchestrator.js';
 import { createTwinTools } from '../src/ifcSpatial/converse/twinTools.js';
 import { createNetwork } from '../src/seagirt/electricalGraph.js';
+import { comparisonDigest, documentDigest, draftDigest, fleetDigest, reportDigest } from '../src/ifcSpatial/converse/digests.js';
 
 // ---- tool specs ----
 
@@ -202,7 +203,7 @@ test('loop: stop drops the turn; the step limit ends it', async () => {
 
 // ---- the twin tools over a small network ----
 
-function smallTwin({ area = null } = {}) {
+function smallTwin({ area = null, reports = undefined, typed = [] } = {}) {
   const assets = [
     { id: 'UTIL-A', name: 'Utility supply', assetType: 'UTILITY_SUPPLY', location: { longitude: -76.54, latitude: 39.25 } },
     { id: 'TX-M1', name: 'Main transformer TX-M1', assetType: 'TRANSFORMER', location: { longitude: -76.541, latitude: 39.251 }, voltageLevel: '13.8 kV' },
@@ -226,8 +227,15 @@ function smallTwin({ area = null } = {}) {
     relationship: (a, b) => ({ classification: 'MODELED_DIRECTIONAL_PATH', physicalConnectivity: { connected: true, path: [a, b] }, directionalSupply: { onNormalRoute: true, directionStated: false, inferredConnections: 1 }, modeledPath: [a, b], missingEvidence: [] }),
     downstream: id => (id === 'TX-M1' ? ['AP-05', 'STS-05'] : []),
     collection: id => ({ C1: ['STS-05', 'STS-06', 'TX-M2'] }[id] ?? null),
+    whatIf: ids => ({ lost: [...ids, 'AP-05', 'STS-05'], consumersLost: ['STS-05'], rerouted: [], uncertain: [], options: [{ switchId: 'TIE-1', restored: ['STS-05'], restoredKw: 800.4, overloads: [{ id: 'TX-M2' }], unmodelled: [] }] }),
+    alternate: (failed, target) => ({ lost: ['STS-05'], rerouted: [], options: [{ switchId: 'TIE-1', restored: ['STS-05'], restoredKw: 800, overloads: [], unmodelled: ['STS-05'] }],
+      target: target ? { id: target, state: 'dead', path: [], restoredBy: ['TIE-1'] } : null, viaCandidate: [] }),
+    docs: { digest: async (id, focus) => ({ assetId: id, analysis: focus, openFindings: [{ item: 'Oil leak', sources: ['TX-M2_2026.pdf p.2'] }] }), fleetDigest: async () => ({ assetsRead: 3, withRecurringFindings: [] }) },
+    versions: { compareDigest: async ({ statuses }) => ({ base: 6, target: 7, counts: { MOVED: 1 }, changes: [{ status: 'MOVED', assetId: 'STS-05' }].filter(c => !statuses.length || statuses.includes(c.status)) }) },
     facilities: () => ({ facilities: [{ id: 'MSS', name: 'Main substation', kind: 'Main substation', substation: true, equipment: [{ networkId: 'TX-M1' }, { networkId: 'TX-M2' }] }], substations: [{ id: 'MSS', name: 'Main substation', kind: 'Main substation', substation: true, equipment: [{ networkId: 'TX-M1' }, { networkId: 'TX-M2' }] }] }),
     documentsOf: () => [{ title: 'TX-M2 inspection 2026-08' }],
+    ...(reports !== undefined ? { reports } : {}),
+    typedByUser: text => typed.some(q => q.toLowerCase().includes(String(text).toLowerCase())),
     map: { highlight: (ids, label) => map.push(['highlight', ids, label]), focus: id => map.push(['focus', id]), frame: ids => map.push(['frame', ids]), supplyPath: id => map.push(['path', id]), clear: () => map.push(['clear']) },
   });
   return { tools, map };
@@ -308,4 +316,215 @@ test('memory: turns answered by the rules are noted in the history between Claud
   const sent = p.sent[1].messages.map(m => m.content[0].text);
   assert.deepEqual(sent.slice(0, 4), ['How many substations are there?', 'Three substations.', 'What supplies STS-05?', '(The twin answered: STS-05 is supplied through TX-M1.)']);
   assert.match(sent[4], /^APP CONTEXT[\s\S]*USER: and the second one\?$/);
+});
+
+// ---- Phase 3: investigation tools ----
+
+test('investigation tools: outage what-if, alternate supply, documents and versions go through the engines; ids are checked', async () => {
+  const { tools } = smallTwin();
+  const o = (await tools.run('simulate_outage', { assetIds: ['TX-M1'] })).result;
+  assert.equal(o.simulated, true);
+  assert.deepEqual(o.losesSupply, ['AP-05', 'STS-05']);
+  assert.deepEqual(o.restoreBySwitching[0], { close: 'TIE-1', restores: ['STS-05'], restoresKw: 800, overloads: ['TX-M2'], capacityNotModelled: [] });
+  assert.match(o.notes.join(' '), /engineering approval/);
+  assert.equal((await tools.run('simulate_outage', { assetIds: ['TX-M1', 'NOPE-1'] })).error.code, 'UNKNOWN_ASSET');
+  const alt = (await tools.run('find_alternate_supply', { failedId: 'TX-M1', targetId: 'STS-05' })).result;
+  assert.deepEqual(alt.target, { id: 'STS-05', keepsPower: false, routeThen: [], restoredByClosing: ['TIE-1'] });
+  assert.deepEqual(alt.restoreBySwitching[0].capacityNotModelled, ['STS-05']);
+  const d = (await tools.run('analyse_asset_documents', { assetId: 'TX-M2', focus: 'CONDITION_TRENDS' })).result;
+  assert.equal(d.analysis, 'CONDITION_TRENDS');
+  assert.equal((await tools.run('analyse_asset_documents', { assetId: 'TX-M2', focus: 'GOSSIP' })).error.code, 'INVALID_ARGUMENTS');
+  assert.deepEqual((await tools.run('compare_model_versions', { statuses: ['ADDED'] })).result.changes, []);
+  assert.equal((await tools.run('find_recurring_inspection_issues', {})).result.assetsRead, 3);
+});
+
+test('digests: an older or simpler analysis shape is still condensed (findings, actions, restrictions, specs with citations)', () => {
+  const c = (file, page) => ({ fileName: file, page, evidenceText: 'x'.repeat(900) });
+  const a = {
+    analysisType: 'INSPECTION_HISTORY', modelVersion: 'V7', asset: { id: 'TX-M2' },
+    documents: { linked: 3, analysed: 3, unreadable: 0, byType: { INSPECTION: 3 } },
+    sources: [{ fileName: 'TX-M2_2026-08.pdf', documentType: 'INSPECTION', inspectionDate: '2026-08-01', version: 2, status: 'EXTRACTED' }],
+    inspections: { count: 3, timeline: [{ date: '2025-02-01' }, { date: '2026-08-01', restrictions: [{ text: 'Limit load to 80%', citation: c('TX-M2_2026-08.pdf', 4) }] }], undated: [] },
+    review: { counts: { openFindings: 1 }, conditionTrend: { text: 'Worsening since 2025' }, concerns: [{ text: 'Oil leak at the radiator gasket', citations: [c('TX-M2_2026-08.pdf', 2), c('TX-M2_2025-02.pdf', 3)] }],
+      components: [{ item: 'Radiator gasket', open: true, severity: 'DEFECT', trend: 'WORSENING_WITH_EVIDENCE', recurring: true, latestNote: 'Leak, larger', observations: [{ citation: c('TX-M2_2026-08.pdf', 2) }] },
+        { item: 'Bushings', open: false, observations: [] }],
+      nextSteps: [{ text: 'Replace gasket' }], conclusion: { text: 'Not ready for replacement: specs missing.' } },
+    outstanding: [{ action: 'Replace radiator gasket', priority: 'High', due: '2026-12-15', closure: { status: 'NOT_DOCUMENTED' }, citation: c('TX-M2_2026-08.pdf', 5) }],
+    specifications: { keyFields: [{ label: 'Rated power', value: '2.5 MVA', source: c('TX-M2_datasheet.pdf', 1) }], missing: ['Impedance'], conflicts: [] },
+    worsening: [], caveats: [],
+  };
+  const d = documentDigest(a);
+  assert.equal(d.assetId, 'TX-M2');
+  assert.deepEqual(d.inspections.dates, ['2025-02-01', '2026-08-01']);
+  assert.equal(d.conditionTrend, 'Worsening since 2025');
+  assert.deepEqual(d.concerns[0].sources, ['TX-M2_2026-08.pdf p.2', 'TX-M2_2025-02.pdf p.3']);
+  assert.deepEqual(d.openFindings.map(f => [f.item, f.recurring, f.sources[0]]), [['Radiator gasket', true, 'TX-M2_2026-08.pdf p.2']]);
+  assert.deepEqual(d.actions[0], { action: 'Replace radiator gasket', priority: 'High', due: '2026-12-15', raisedOn: null, closure: 'NOT_DOCUMENTED', sources: ['TX-M2_2026-08.pdf p.5'] });
+  assert.deepEqual(d.restrictions[0].sources, ['TX-M2_2026-08.pdf p.4']);
+  assert.deepEqual(d.specifications.missing, ['Impedance']);
+  assert.equal(d.specifications.documented[0].source, 'TX-M2_datasheet.pdf p.1');
+  assert.ok(JSON.stringify(d).length < 6000, 'compact');
+  assert.equal(documentDigest(null), null);
+  assert.deepEqual(fleetDigest({ assets: [{ assetId: 'TX-1', recurring: [] }, { assetId: 'TX-M2', recurring: [{ item: 'Oil leak', count: 2, citations: [c('a.pdf', 1)] }] }] }).withRecurringFindings,
+    [{ assetId: 'TX-M2', inspections: null, recurring: [{ item: 'Oil leak', trend: null, history: null, times: 2, sources: ['a.pdf p.1'] }] }]);
+});
+
+test('digests: a version comparison counts every change and lists the kinds asked for', () => {
+  const result = { changes: [
+    { status: 'ADDED', networkId: 'STS-12', name: 'Crane 12', kind: 'crane' },
+    { status: 'MOVED', networkId: 'TX-3', name: 'TX-3', kind: 'transformer', displacement: { distance: 12.34 } },
+    { status: 'MODIFIED', networkId: 'CB-1', name: 'CB-1', kind: 'breaker', modifications: [{ label: '2 properties changed' }] },
+  ], statusUpdates: [{}, {}], unchanged: 120 };
+  const all = comparisonDigest(result, { base: 6, target: 7 });
+  assert.deepEqual(all.counts, { ADDED: 1, REMOVED: 0, MOVED: 1, MODIFIED: 1 });
+  assert.equal(all.statusUpdates, 2);
+  const moved = comparisonDigest(result, { base: 6, target: 7, statuses: ['MOVED'] });
+  assert.deepEqual(moved.changes, [{ status: 'MOVED', assetId: 'TX-3', name: 'TX-3', kind: 'transformer', movedM: 12.3 }]);
+});
+
+// ---- Phase 4: reports and email drafts ----
+
+function fakeReports() {
+  const calls = [];
+  const known = new Set(['RPT-20261130-aaaaaaaa']);
+  return {
+    calls,
+    has: id => known.has(id),
+    create: async req => { calls.push(['create', req]); known.add('RPT-20261130-bbbbbbbb'); return { reportId: 'RPT-20261130-bbbbbbbb', status: 'COMPLETED' }; },
+    get: async id => { calls.push(['get', id]); return { reportId: id, status: 'COMPLETED' }; },
+    email: async (id, change) => { calls.push(['email', id, change]); return { reportId: id, sent: false }; },
+  };
+}
+
+test('report tools: assets from types and statuses, a collection or ids; outputs, filters and revisions are passed; unknowns refused', async () => {
+  const reports = fakeReports();
+  const { tools } = smallTwin({ reports });
+  const r = await tools.run('create_report', { kind: 'MAINTENANCE', request: 'Corrective actions for the degraded transformers', types: ['TRANSFORMER'], statuses: ['DEGRADED'], emailDraft: true, recipientGroup: 'Electrical Maintenance Team' });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  const [, req] = reports.calls[0];
+  assert.deepEqual(req.ids, ['TX-M2']);
+  assert.deepEqual(req.outputs, { pdf: true, xlsx: true, email: true });
+  assert.equal(req.filters.status, 'DEGRADED');
+  assert.equal(req.recipientGroup, 'Electrical Maintenance Team');
+  await tools.run('create_report', { kind: 'ASSET_LIST', request: 'Register of these assets', collectionId: 'C1', outputs: ['XLSX'], revisionOf: 'RPT-20261130-aaaaaaaa' });
+  assert.deepEqual(reports.calls[1][1].ids, ['STS-05', 'STS-06', 'TX-M2']);
+  assert.deepEqual(reports.calls[1][1].outputs, { pdf: false, xlsx: true, email: false });
+  assert.equal(reports.calls[1][1].revisionOf, 'RPT-20261130-aaaaaaaa');
+  assert.equal((await tools.run('create_report', { kind: 'INSPECTION', request: 'x', assetIds: ['TX-M2', 'TX-99'] })).error.code, 'UNKNOWN_ASSET');
+  assert.equal((await tools.run('create_report', { kind: 'INSPECTION', request: 'x', types: ['CRANE'], statuses: ['DEGRADED'] })).error.code, 'NO_ASSETS');
+  assert.equal((await tools.run('create_report', { kind: 'INSPECTION', request: 'x' })).error.code, 'NO_ASSETS');
+  assert.equal((await tools.run('create_report', { kind: 'INSPECTION', request: 'x', collectionId: 'C9' })).error.code, 'UNKNOWN_COLLECTION');
+  assert.equal((await tools.run('create_report', { kind: 'INSPECTION', request: 'x', assetIds: ['TX-M2'], revisionOf: 'RPT-20261130-zzzzzzzz' })).error.code, 'UNKNOWN_REPORT');
+  assert.equal((await tools.run('create_report', { kind: 'OUTAGE', request: 'x', assetIds: ['TX-M2'] })).error.code, 'INVALID_ARGUMENTS');
+  assert.equal((await tools.run('get_report', { reportId: 'RPT-20261130-zzzzzzzz' })).error.code, 'UNKNOWN_REPORT');
+  // Without the report engine the tools say so.
+  assert.equal((await smallTwin({ reports: null }).tools.run('create_report', { kind: 'INSPECTION', request: 'x', assetIds: ['TX-M2'] })).error.code, 'UNSUPPORTED');
+});
+
+test('email tool: drafts only; addresses must be typed by the user; attachments and style are passed; no tool can send', async () => {
+  const reports = fakeReports();
+  const { tools } = smallTwin({ reports, typed: ['Draft it to ops.lead@seagirt.example please'] });
+  const ok = await tools.run('draft_email', { reportId: 'RPT-20261130-aaaaaaaa', style: 'short', attach: ['PDF'], addresses: ['ops.lead@seagirt.example'] });
+  assert.equal(ok.ok, true, JSON.stringify(ok.error));
+  assert.deepEqual(reports.calls[0], ['email', 'RPT-20261130-aaaaaaaa', { recipientGroup: undefined, style: 'short', attach: ['PDF'], addresses: ['ops.lead@seagirt.example'], rewrite: false }]);
+  const invented = await tools.run('draft_email', { reportId: 'RPT-20261130-aaaaaaaa', addresses: ['maintenance@seagirt.example'] });
+  assert.equal(invented.error.code, 'ADDRESS_NOT_GIVEN');
+  assert.equal((await tools.run('draft_email', { reportId: 'RPT-20261130-aaaaaaaa', addresses: ['not an address'] })).error.code, 'INVALID_ADDRESS');
+  assert.equal((await tools.run('draft_email', { reportId: 'RPT-20261130-zzzzzzzz' })).error.code, 'UNKNOWN_REPORT');
+  assert.equal((await tools.run('draft_email', { reportId: 'RPT-20261130-aaaaaaaa', send: true })).error.code, 'INVALID_ARGUMENTS');
+  assert.equal(reports.calls.length, 1);
+  // Nothing in the tool list sends; the report and email features left use_twin_feature.
+  assert.ok(!specOf('use_twin_feature').input_schema.properties.feature.enum.includes('email'));
+  assert.ok(!specOf('use_twin_feature').input_schema.properties.feature.enum.includes('report'));
+  for (const t of apiTools()) assert.doesNotMatch(JSON.stringify(t.input_schema), /"send"/);
+  assert.match(SYSTEM_PROMPT, /Send email, or say an email was sent/);
+  assert.match(SYSTEM_PROMPT, /Invent or guess an email address/);
+  // The final answer keeps a known report and drops an unknown one.
+  assert.equal(tools.checkFinal('give_answer', { message: 'Done.', reportId: 'RPT-20261130-aaaaaaaa' }).value.reportId, 'RPT-20261130-aaaaaaaa');
+  assert.equal(tools.checkFinal('give_answer', { message: 'Done.', reportId: 'RPT-20261130-zzzzzzzz' }).value.reportId, null);
+});
+
+test('digests: a report and its draft by reference: outcome per asset, files with ids, draft preview, never its addresses', () => {
+  const r = reportDigest({
+    reportId: 'RPT-20261130-aaaaaaaa', revision: 2, revisionOf: 'RPT-20261130-bbbbbbbb', status: 'COMPLETED',
+    request: { kind: 'INSPECTION', question: 'Transformers requiring inspection', typeLabels: [{ plural: 'transformers' }], filters: { status: null, recurring: false }, options: { includeSpecs: true } },
+    steps: [{ label: 'Reading inspection reports', state: 'done' }],
+    summary: { included: 2, selected: 1, inspectionRequired: 1, reviewRecommended: 0, insufficientEvidence: 1, mainReasons: ['Overdue by schedule'] },
+    assets: [{ id: 'TX-M2', label: 'Inspection required', priority: 'HIGH', condition: 'Fair 3/5', latestInspection: '2025-08-01', nextDue: '2026-08-01', reason: 'Overdue by 4 months' }, { id: 'TX-M1', label: 'Insufficient evidence' }],
+    artifacts: [{ artifactId: 'a1b2c3d4e5f6', type: 'PDF', filename: 'report.pdf', status: 'COMPLETED', url: '/secret/url' }, { artifactId: 'f6e5d4c3b2a1', type: 'XLSX', filename: 'register.xlsx', status: 'FAILED', error: 'boom' }],
+    emailDraft: { subject: 'Transformers requiring inspection', recipientGroup: 'Electrical Maintenance Team', to: ['a@b.example'], cc: [], body: 'Hello team,\n\n'.repeat(200), style: 'standard', attachmentIds: ['a1b2c3d4e5f6'], attachments: [{ artifactId: 'a1b2c3d4e5f6', filename: 'report.pdf' }], sendState: 'DRAFT' },
+  });
+  assert.equal(r.revisionOf, 'RPT-20261130-bbbbbbbb');
+  assert.deepEqual(r.filters, {});
+  assert.deepEqual(r.options, { includeSpecs: true });
+  assert.equal(r.summary.inspectionRequired, 1);
+  assert.equal(r.assets[0].outcome, 'Inspection required');
+  assert.deepEqual(r.files.map(f => [f.type, f.status]), [['PDF', 'COMPLETED'], ['XLSX', 'FAILED']]);
+  assert.ok(!JSON.stringify(r).includes('/secret/url'));
+  assert.equal(r.emailDraft.to, 1);
+  assert.ok(!JSON.stringify(r).includes('a@b.example'));
+  assert.deepEqual(r.emailDraft.attachments, [{ type: 'PDF', filename: 'report.pdf' }]);
+  assert.ok(r.emailDraft.bodyPreview.length <= 701);
+  assert.equal(r.emailDraft.sent, false);
+  assert.equal(draftDigest(null), null);
+});
+
+test('find_nearby: straight-line distance from an asset or the area, nearest first, types; unpositioned assets left out', async () => {
+  const { tools } = smallTwin({ area: { label: 'Selected area · Berth Zone W', inside: new Set(['STS-05', 'STS-06']), unknown: [] } });
+  const near = (await tools.run('find_nearby', { assetId: 'TX-M1', radiusM: 200 })).result;
+  assert.deepEqual(near.items.map(x => x.id), ['TX-M2', 'UTIL-A']);
+  assert.ok(near.items[0].distanceM > 70 && near.items[0].distanceM < 100, String(near.items[0].distanceM));
+  assert.match(near.notes[0], /says nothing about electrical connection/);
+  const cranes = (await tools.run('find_nearby', { assetId: 'TX-M1', radiusM: 300, types: ['CRANE'] })).result;
+  assert.deepEqual(cranes.items.map(x => x.id), ['STS-05']);
+  const fromArea = (await tools.run('find_nearby', { radiusM: 100 })).result;
+  assert.match(fromArea.from, /Berth Zone W/);
+  assert.deepEqual(fromArea.items.map(x => x.id).sort(), ['STS-05', 'STS-06']);
+  assert.equal((await tools.run('find_nearby', { assetId: 'AP-05' })).error.code, 'NO_POSITION');
+  assert.equal((await smallTwin().tools.run('find_nearby', {})).error.code, 'NO_AREA');
+  assert.equal((await tools.run('find_nearby', { assetId: 'TX-M1', radiusM: 9000 })).error.code, 'INVALID_ARGUMENTS');
+});
+
+test('digests: the real document analysis (docIntel over inspection PDFs) is condensed, not failed: findings, trend, actions, specs, next steps', async () => {
+  const { extractPdfText } = await import('../server/ifcSpatial/docExtract.mjs');
+  const { analyzeAssetDocuments, normalizeDocument } = await import('../server/ifcSpatial/docIntel.mjs');
+  const { inspectionReport, specSheet } = await import('./pdfFixtures.mjs');
+  const record = f => ({ documentId: `d-${f}`, fileName: f, title: f, version: { versionNumber: 1 }, webViewUrl: null });
+  const files = {
+    'TX-M2_Transformer.pdf': specSheet({ assetId: 'TX-M2', fields: [['Rating', '34.5/13.8 kV, 12 MVA']] }),
+    'TX-M2_Transformer_Inspection-2025-001_2025-06-01.pdf': inspectionReport({ assetId: 'TX-M2', date: '2025-06-01', number: 'M2-25', condition: 'FAIR (3/5)', findings: [['Radiators and cooling fans', 'Attention', 'Seepage.']] }),
+    'TX-M2_Transformer_Inspection-2026-001_2026-10-28.pdf': inspectionReport({ assetId: 'TX-M2', date: '2026-10-28', number: 'INS-TXM2-2026-001', condition: 'POOR (2/5)', findings: [['Radiators and cooling fans', 'Defect', 'Leaking, worse.']], actions: [['Replace radiator gasket', 'High', '2026-12-15']] }),
+  };
+  const docs = [];
+  for (const [f, bytes] of Object.entries(files)) docs.push(normalizeDocument(record(f), await extractPdfText(bytes), { assetId: 'TX-M2' }));
+  for (const type of ['INSPECTION_HISTORY', 'CONDITION_TRENDS', 'TECHNICAL_SPECIFICATIONS', 'REPLACEMENT_READINESS', 'MAINTENANCE_HISTORY', 'DOCUMENT_SUMMARY']) {
+    const d = documentDigest(analyzeAssetDocuments({ asset: { id: 'TX-M2', name: 'Main transformer TX-M2', ifcClass: 'IfcTransformer' }, docs, analysisType: type }), type);
+    assert.equal(d.incomplete, undefined, `${type}: ${d.incomplete}`);
+    assert.equal(d.latestInspection.date, '2026-10-28', type);
+    assert.equal(d.latestInspection.condition, 'Poor (2/5)');
+    assert.deepEqual(d.conditionTrend.map(p => [p.date, p.condition]), [['2025-06-01', 'Fair (3/5)'], ['2026-10-28', 'Poor (2/5)']]);
+    assert.ok(d.conditionTrend.every(p => /\.pdf p\.\d/.test(p.source)));
+    assert.deepEqual(d.openFindings.map(f => [f.item, f.trend, f.recurring]), [['Radiators and cooling fans', 'WORSENING_WITH_EVIDENCE', true]]);
+    assert.deepEqual(d.actions.map(x => [x.action, x.priority, x.due, x.closure]), [['Replace radiator gasket', 'High', '2026-12-15', 'NOT_VERIFIED']]);
+    assert.match(d.actions[0].sources[0], /INS|Inspection-2026-001.*p\.\d/);
+    assert.ok(d.specifications.missing.length > 0);
+    assert.ok(d.specifications.documented.every(f => f.value !== 'Not documented'));
+    assert.ok(d.nextSteps.length > 0 && d.nextSteps.every(x => typeof x === 'string' && x.length));
+    assert.ok(JSON.stringify(d).length < 24_000);
+  }
+  // A section in an unexpected shape is dropped and said, never the whole digest.
+  const odd = documentDigest({ asset: { id: 'X' }, review: { components: 'not a list', nextSteps: 7 }, outstanding: {} });
+  assert.equal(odd.assetId, 'X');
+  assert.deepEqual(odd.openFindings, []);
+});
+
+test('digests: the real comparison shape: moved-and-modified counts as both; distance from displacement.distanceM; unchanged from the summary', () => {
+  const d = comparisonDigest({ summary: { unchanged: 170 }, statusUpdates: [{}], changes: [
+    { status: 'MOVED', moved: true, modified: true, networkId: 'STS-05', name: 'STS-05', kind: 'crane', displacement: { distanceM: 12.43 }, modifications: [{ label: '2 properties changed' }] },
+    { status: 'MOVED', moved: true, modified: false, networkId: 'HM-3', name: 'HM-3', displacement: { distanceM: 3.1 } },
+    { status: 'MODIFIED', networkId: 'TX-2', name: 'TX-2', modifications: [{ label: 'Rating changed' }] },
+  ] }, { base: 1, target: 2, statuses: ['MODIFIED'] });
+  assert.deepEqual(d.counts, { ADDED: 0, REMOVED: 0, MOVED: 2, MODIFIED: 2 });
+  assert.equal(d.unchanged, 170);
+  assert.deepEqual(d.changes.map(c => [c.assetId, c.movedM ?? null, c.alsoModified ?? false]), [['STS-05', 12.4, true], ['TX-2', null, false]]);
 });

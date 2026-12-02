@@ -102,17 +102,72 @@ Phase 2 tests: unit 15 (tests/seagirtConverse.test.mjs), browser test 26 (clarif
 "which of these" within a collection, changed subject).
 
 ### Phase 3: multi-tool investigations
-- [ ] Outage simulation and alternate supply tools
-- [ ] Document, inspection history, defects, corrective actions, specifications tools
-- [ ] Maintenance assessment tool
-- [ ] IFC version comparison tool
+- [x] `simulate_outage`: a what-if over the outage engine (`compareScenario`, `restoreOptions`) for 1–5 assets: what loses supply, consumers lost, rerouted, restore-by-switching options with capacity overloads and unmodelled capacity. The map and reported status are unchanged; the on-map simulation stays the outage feature
+- [x] `find_alternate_supply`: the existing `alternateSupplyOf` (target, candidate source)
+- [x] `analyse_asset_documents`: the server's ACC document intelligence (INSPECTION_HISTORY, CONDITION_TRENDS, MAINTENANCE_HISTORY, TECHNICAL_SPECIFICATIONS, REPLACEMENT_READINESS, DOCUMENT_SUMMARY), shared cache with the document answers, condensed by `converse/digests.js` to findings (trend, recurring), corrective actions with documented closure, restrictions, specifications and what is missing, each with file and page
+- [x] `find_recurring_inspection_issues`: recurring findings across assets
+- [x] `compare_model_versions`: previous vs latest (or any two), counts by kind, changes filtered by kind, status updates apart
+- [x] Prompt `seagirt-converse-3`: investigation patterns (maintenance, outage and repair impact, near vs connected, replacement, versions); tools for answers, features for the full views
+- [x] Maintenance assessment: done by Claude over the tools (assets → documents → findings and actions); the full assessment view stays the maintenance feature
+- [x] Progress lines per tool ("Retrieving inspection records from ACC…", "Analysing the outage impact…")
+
+Phase 3 tests: unit 18 (outage, alternate supply, documents, versions, digests with citations), browser test 28 (two tools in one
+step, the what-if leaves the map unchanged, ACC evidence reaches Claude with its citation, an ACC failure reaches it as an error and
+the answer is partial).
+
+Phase 3 regression (2026-11-30): unit 3188/3190 (the existing road-structure failure; the I-595 heartbeat timing test failed under
+load and passes alone, 11/11); Seagirt and IFC Spatial browser suites 38/38 (7 timed out during a machine load spike, load
+average 47–64, and passed on rerun).
 
 ### Phase 4: reports and communication
-- [ ] Report tool from the conversation's investigation, artifact references
-- [ ] Email draft tool: create, attachments, shorter/longer, recipient; never send
+- [x] `create_report`: the report engine (INSPECTION, ASSET_LIST, MAINTENANCE) for the assets Claude names (ids, a collection, or types, statuses and scope, the selected area included), PDF and/or Excel, optional draft and recipient group, the request's filters and options, and revisions (`revisionOf`). Waits up to 55 s, then the job goes on under the answer; Stop cancels a job the turn started
+- [x] `get_report`: a report's status, steps, outcome per asset, files (artifactId, type, filename) and draft (group, attachments, a preview, sent or not), by reference: no file URLs and no addresses reach Claude
+- [x] `draft_email`: create or change a draft: recipient group, short or standard, which files to attach ("only the PDF"), a rewrite, and addresses only when the user typed them in the conversation (otherwise refused, `ADDRESS_NOT_GIVEN`). An edited draft keeps its text when only the group changes. No tool sends; there is no send argument
+- [x] The report's card (progress, files, the draft in its composer) under Claude's answer, with Claude's text, follow-ups and sources; the rules' report follow-ups work on Claude's reports too
+- [x] `use_twin_feature` no longer takes reports or email; prompt `seagirt-converse-4` (reports of the investigation, revisions, drafts, never send, never an untyped address)
+
+Phase 4 tests: unit 21 (asset selection, outputs, filters, revisions, unknown ids, collections and reports refused; addresses typed or
+refused; no send anywhere in the tools; report and draft digests by reference), browser test 29 on the real report service with a
+scripted Claude (report with draft under the answer, "only the PDF and shorter" without a new job, a guessed address refused, a typed
+one on the To line, "send it" sends nothing, a revision). Test 15's setup is shared as `reportTwin()`.
+
+Phase 4 regression (2026-11-30): unit 3192/3193 (the existing road-structure failure); Seagirt, IFC Spatial and IFC Explorer
+browser suites 44/44 (8 timed out under machine load, load average 17–26, and passed on rerun, 8/8 in 4.2 min).
 
 ### Phase 5: UI and validation
-- [ ] Progress lines, clarification cards, follow-ups from context
-- [ ] Acceptance scenarios A–M as browser tests with a scripted model
-- [ ] Live evaluation suite (real Claude, opt-in) with measured accuracy, latency, tokens and cost
-- [ ] Regression runs (Seagirt, IFC Spatial, I-595 shared components)
+- [x] Progress lines per tool (Phase 3), clarification cards (Phase 2), Claude's own follow-ups; the report card and composer under Claude's answers (Phase 4)
+- [x] Scope chip on Claude's answers when an area is selected: the area, or "Entire terminal" when the tools widened it (the area stays selected)
+- [x] `find_nearby`: straight-line distance from an asset or the selected area (types, radius), nearest first, never read as connection; prompt `seagirt-converse-5` (near vs connected, "why" investigated without inventing a cause)
+- [x] Development diagnostics (state hook only, never in the panel): per turn the outcome, tools with their time and error code, rounds, tokens and duration (`state().network.converse.last`)
+- [x] Acceptance scenarios A–M as browser tests with a scripted Claude (tests `S-A` … `S-M`): the model is scripted, everything else real. A, B and L on the real report service; the rest on the network fixture
+- [x] Live evaluation suite (`zz live eval`, opt-in, real Claude through the server's own handler): 10 conversations, 30 turns (direct, ambiguous, informal, contextual, spatial, electrical, document, report, email, paraphrases), graded on tool calls, arguments, endings, ids, map, reports and drafts; measures turn pass rate, tool selection, reference resolution, conversation completion, clarification appropriateness, unsupported ids, "cannot determine" answers, citations, report-to-email, latency, tool calls, rounds, tokens and estimated cost. Harness verified with a canned model (`SEAGIRT_LIVE_EVAL_DRYRUN=1`)
+- [ ] Live evaluation run with real Claude (needs a key: `ANTHROPIC_API_KEY` in the shell or `.env.local`; spends tokens)
+- [x] Regression runs (below)
+
+Scenario tests (2026-12-01): 13/13 (S-A report to email, S-B selected-area maintenance, S-C electrical investigation, S-D clarification,
+S-E layman terms, S-F spatial follow-up, S-G document intelligence, S-H version comparison, S-I missing evidence, S-J scope override,
+S-K interruption, S-L multiple reports, S-M unseen phrasing). S-H's report step checks the request (the moved assets only); the report
+itself is refused by the test, as an IFC-change report is not a report kind (the register of those assets is what can be made).
+
+Live evaluation: `SEAGIRT_LIVE_EVAL=1 npx playwright test e2e/ifcSpatial.spec.ts -g "zz live eval"`; options
+`SEAGIRT_LIVE_EVAL_ONLY=<regex of conversation ids>`, `SEAGIRT_LIVE_EVAL_FIXTURES=network|reports`, `SEAGIRT_LIVE_EVAL_TOKENS` (cap, default
+3,000,000), `SEAGIRT_EVAL_PRICE="in,cachedRead,out"` per MTok (default 2,0.2,10), `SEAGIRT_LIVE_EVAL_OUT`. Results: graded turns and the
+summary in JSON. The dataset is e2e/seagirtLiveEval.data.ts.
+
+Phase 5 regression (2026-12-01): unit 3193/3194 (the existing road-structure failure); Seagirt, IFC Spatial and IFC Explorer browser
+suites 57/57 with the 13 scenarios, first run, 22 min (2 skipped: the opt-in baseline and live evaluation).
+
+### Fix (2026-12-02): document analysis failed in conversations
+Reported on the client's model: "Why is TX-M2 degraded?" — Claude said the document analysis tool "failed to return results".
+Root cause: `documentDigest` (converse/digests.js) was written against an assumed analysis shape and tested only with hand-made
+data. The server's real analysis (docIntel `analyzeAssetDocuments`) has `review.nextSteps` as an object of lists, so
+`.slice` threw for every asset with readable documents, and the tool returned an error. Other mismatches: the timeline is
+newest first (the digest took the oldest inspection as the latest), the condition trend is a list of dated points, outstanding
+items are `{kind, text, status, closure}`, missing specifications come back as "Not documented" key fields.
+Fixed: the digest follows the real shape (latest inspection by date, the trend as cited points, actions with closure,
+restrictions, documented specifications only, next steps for the question's focus first, the documented operating load), and
+each section is guarded (an unexpected shape drops that section and says so, never the whole result). The fleet and version
+comparison digests were checked against their real shapes too (recurring trend and history; moved-and-modified counted as both;
+distance from `displacement.distanceM`; unchanged from the summary).
+Tests: a unit test runs the real docIntel over inspection PDFs for every focus; browser test E-3 reads TX-M2's and TX-M1's ACC
+documents through the real document pipeline (report service fixture) and checks the tool returns the digest.

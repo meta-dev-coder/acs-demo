@@ -56,7 +56,7 @@ export function createConversation({ post, tools, context, onStep = () => {}, no
       if (['answer', 'clarification', 'feature'].includes(result.kind)) {
         history.push({ role: 'user', content: [{ type: 'text', text: question }] }, { role: 'assistant', content: [{ type: 'text', text: answerText }] });
       }
-      return { ...result, steps, usage };
+      return { ...result, steps, usage, ms: now() - started };
     };
     for (let round = 1; round <= limits.rounds; round += 1) {
       if (turn.stopped || signal?.aborted) return finish({ kind: 'stopped' });
@@ -77,8 +77,9 @@ export function createConversation({ post, tools, context, onStep = () => {}, no
       // The tools of this step, independent of each other, a few at a time.
       const results = await pool(work.map(c => async () => {
         onStep({ tool: c.name, input: c.input, state: 'running' });
+        const t0 = now();
         const r = await tools.run(c.name, c.input);
-        const step = { tool: c.name, input: c.input, ok: r.ok, error: r.error ?? null };
+        const step = { tool: c.name, input: c.input, ok: r.ok, error: r.error ?? null, ms: now() - t0 };
         steps.push(step);
         onStep({ ...step, state: 'done' });
         return { c, r };

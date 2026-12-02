@@ -31,6 +31,7 @@ export const REGISTER_COLUMNS = Object.freeze([
 const EDITABLE = new Set(['Assigned To', 'Planned Inspection Date', 'Inspection Tracking Status', 'Maintenance Team Notes']);
 
 export async function renderRegisterXlsx(snap) {
+  if (snap.kind === 'ELECTRICAL') return renderElectricalXlsx(snap);
   if (snap.kind === 'MAINTENANCE') return renderMaintenanceXlsx(snap);
   const wb = new ExcelJS.Workbook();
   wb.creator = 'Seagirt IFC Spatial Twin';
@@ -210,5 +211,48 @@ async function renderMaintenanceXlsx(snap) {
   ];
   for (const r of rows) ss.addRow(r.map(v => (v && typeof v === 'object' && !(v instanceof Date) ? v : safeCell(v))));
   styleSheet(ss, { filter: false });
+  return Buffer.from(await wb.xlsx.writeBuffer());
+}
+
+/**
+ * An electrical analysis workbook: Summary, Key Figures (every figure with its source), one sheet per table of the
+ * analysis (routes, before and after, options), Notes. The same sections as the PDF and the card.
+ */
+async function renderElectricalXlsx(snap) {
+  const e = snap.electrical;
+  const wb = new ExcelJS.Workbook();
+  wb.creator = 'Seagirt IFC Spatial Twin';
+  wb.created = new Date(snap.generatedAt);
+  wb.title = snap.names.registerTitle;
+  wb.subject = snap.request.question;
+  const sum = wb.addWorksheet('Summary');
+  sum.columns = [{ header: 'Item', width: 30 }, { header: 'Value', width: 100 }];
+  for (const row of [['Report', snap.names.reportTitle], ['Reference', `${snap.reportId}${snap.revision > 1 ? ` rev ${snap.revision}` : ''}`], ['Request', snap.request.question], ['Summary', e.headline],
+    ['Scenario', e.scenario ?? '—'], ['Analysis', `${e.analysisId ?? ''} calculated ${String(e.calculatedAt ?? '').replace('T', ' ').slice(0, 16)} UTC`], ['Assets', e.assetIds.join(', ')],
+    ['IFC model', `${snap.model.fileName ?? '—'}${snap.model.versionNumber ? ` v${snap.model.versionNumber}` : ''}`], ['Generated', `${snap.generatedAt.replace('T', ' ').slice(0, 16)} UTC`],
+    ...(snap.illustrative ? [['Note', 'Calculated on an illustrative demonstration model, not as-built data.']] : [])]) sum.addRow(row.map(safeCell));
+  styleSheet(sum, { filter: false });
+  const figs = e.sections.filter(x => x.kind === 'kv');
+  if (figs.length) {
+    const ws = wb.addWorksheet('Key Figures', { views: [{ state: 'frozen', ySplit: 1 }] });
+    ws.columns = [{ header: 'Section', width: 34 }, { header: 'Item', width: 40 }, { header: 'Value', width: 46 }, { header: 'Source', width: 24 }];
+    for (const sec of figs) for (const r of sec.rows) ws.addRow([sec.title, ...r].map(safeCell));
+    styleSheet(ws);
+  }
+  const used = new Set(['Summary', 'Key Figures', 'Notes']);
+  for (const sec of e.sections.filter(x => x.kind === 'table')) {
+    let name = sec.title.replace(/[\\/?*[\]:]/g, ' ').replace(/→/g, 'to').slice(0, 31).trim();
+    for (let i = 2; used.has(name); i += 1) name = `${name.slice(0, 28)} ${i}`;
+    used.add(name);
+    const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 1 }] });
+    ws.columns = sec.columns.map(h => ({ header: h, width: h === 'Blockers' ? 70 : Math.max(14, h.length + 4) }));
+    for (const r of sec.rows) ws.addRow(r.map(safeCell));
+    styleSheet(ws);
+  }
+  const notes = wb.addWorksheet('Notes');
+  notes.columns = [{ header: 'Section', width: 34 }, { header: 'Note', width: 120 }];
+  for (const sec of e.sections.filter(x => x.kind === 'list')) for (const item of sec.items) notes.addRow([sec.title, item].map(safeCell));
+  for (const l of snap.limitations) notes.addRow(['Limitations', l].map(safeCell));
+  styleSheet(notes, { filter: false });
   return Buffer.from(await wb.xlsx.writeBuffer());
 }

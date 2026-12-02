@@ -45,6 +45,18 @@ function groupHtml(g, describe) {
     ${g.note ? `<p class="tw-note">${ASK_ICONS.info}${esc(g.note)}</p>` : ''}</section>`;
 }
 
+/**
+ * Assets as chips: status dot, id, a short name and the zone; a click selects the asset and flies the map to it
+ * (data-asset). The first 12 shown, the rest behind "+N more".
+ */
+function assetChipsHtml(chips) {
+  const chip = c => `<button type="button" class="tw-achip" data-asset="${esc(c.id)}" title="${esc(`Show ${c.id} on the map${c.status ? ` · ${c.status}` : ''}`)}">
+      <i class="tw-achip-dot is-${tone(c.tone)}" aria-hidden="true"></i><b>${esc(c.id)}</b>${c.name ? `<span>${esc(c.name)}</span>` : ''}${c.zone ? `<small>${esc(c.zone)}</small>` : ''}</button>`;
+  const first = chips.slice(0, 12), rest = chips.slice(12);
+  return `<div class="tw-achips" role="list" aria-label="Assets in this answer">${first.map(chip).join('')}
+    ${rest.length ? `<details class="tw-achips-more"><summary>+ ${rest.length} more</summary><div class="tw-achips">${rest.map(chip).join('')}</div></details>` : ''}</div>`;
+}
+
 /** The single-asset summary card. */
 function assetCardHtml(c) {
   const focus = c.focus ?? {};
@@ -130,7 +142,7 @@ export function renderChatAnswer(v, { describe = () => null } = {}) {
   const bubble = v.plain && !say ? '' : `<div class="tw-msg is-${esc(status)}"><span class="tw-avatar">${sparkleSvg(20)}</span><div class="tw-msg-b">
       ${v.scope ? `<span class="tw-scope${/^Selected area/.test(v.scope) ? ' is-area' : ''}">${ASK_ICONS.scan}<span>${esc(v.scope)}</span></span>` : ''}<p class="tw-say">${esc(say)}</p>${v.say2 ? `<p class="tw-say2">${esc(v.say2)}</p>` : ''}${sub}${lead}${meta && !v.plain ? `<span class="tw-meta">${esc(meta)}</span>` : ''}</div></div>`;
   return `${bubble}
-    ${v.asset ? assetCardHtml(v.asset) : ''}${v.relation ? relationHtml(v.relation) : ''}${v.collection ? collectionHtml(v.collection) : ''}${metrics}${groups}${v.html ? `<div class="tw-card tw-legacy">${v.html}</div>` : ''}${bullets}${v.extraHtml ? `<div class="tw-extra">${v.extraHtml}</div>` : ''}
+    ${v.asset ? assetCardHtml(v.asset) : ''}${v.relation ? relationHtml(v.relation) : ''}${v.collection ? collectionHtml(v.collection) : ''}${metrics}${v.assetChips?.length ? assetChipsHtml(v.assetChips) : ''}${groups}${v.html ? `<div class="tw-card tw-legacy">${v.html}</div>` : ''}${bullets}${v.extraHtml ? `<div class="tw-extra">${v.extraHtml}</div>` : ''}
     ${actions ? `<div class="tw-btns">${actions}</div>` : ''}
     ${v.choices?.length ? `<div class="tw-choices" role="group" aria-label="Choose one"><h5>Choose one, or type your answer</h5>${v.choices.map((c, i) => `<button type="button" class="tw-choice" data-ask="${esc(c.question)}" data-ask-via="claude"><b>${i + 1}</b><span>${esc(c.label)}</span></button>`).join('')}</div>` : ''}
     ${suggestions.length ? `<div class="tw-suggest"><h5>Suggested questions</h5>${suggestions.map(f => `<button type="button" class="tw-chip" data-ask="${esc(f.question)}"${f.via ? ` data-ask-via="${esc(f.via)}"` : ''}>${ASK_ICONS[f.icon] ?? ASK_ICONS.bolt}<span>${esc(f.label)}</span></button>`).join('')}</div>` : ''}
