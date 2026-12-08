@@ -1,0 +1,1321 @@
+{
+  "generatedAt": "2026-12-08T04:34:24.906Z",
+  "readOnly": true,
+  "federatedElements": 68423,
+  "classification": {
+    "specialised": 10,
+    "manual": 4,
+    "after_configuration": 2,
+    "supported": 4,
+    "additional_data": 2
+  },
+  "rows": [
+    {
+      "id": "VTT-ARK-01",
+      "title": "IFC schema version",
+      "model": "ARK",
+      "vttCheckable": "automatic",
+      "classification": "specialised",
+      "why": "Model-level check (IFC header, storeys with elevation tolerance, georeferencing): the generic rule engine checks elements; these stay in the VTT adapter until a model-level rule type exists.",
+      "vtt": {
+        "result": "Pass",
+        "applicable": 1,
+        "passing": 1,
+        "failing": 0,
+        "actual": "IFC4",
+        "method": "IFC header FILE_SCHEMA"
+      },
+      "generic": null
+    },
+    {
+      "id": "VTT-ELE-01",
+      "title": "IFC schema version",
+      "model": "ELE",
+      "vttCheckable": "automatic",
+      "classification": "specialised",
+      "why": "Model-level check (IFC header, storeys with elevation tolerance, georeferencing): the generic rule engine checks elements; these stay in the VTT adapter until a model-level rule type exists.",
+      "vtt": {
+        "result": "Pass",
+        "applicable": 1,
+        "passing": 1,
+        "failing": 0,
+        "actual": "IFC4",
+        "method": "IFC header FILE_SCHEMA"
+      },
+      "generic": null
+    },
+    {
+      "id": "VTT-HVAC-01",
+      "title": "IFC schema version",
+      "model": "HVAC",
+      "vttCheckable": "automatic",
+      "classification": "specialised",
+      "why": "Model-level check (IFC header, storeys with elevation tolerance, georeferencing): the generic rule engine checks elements; these stay in the VTT adapter until a model-level rule type exists.",
+      "vtt": {
+        "result": "Pass",
+        "applicable": 1,
+        "passing": 1,
+        "failing": 0,
+        "actual": "IFC4",
+        "method": "IFC header FILE_SCHEMA"
+      },
+      "generic": null
+    },
+    {
+      "id": "VTT-STRUC-01",
+      "title": "IFC schema version",
+      "model": "STRUC",
+      "vttCheckable": "automatic",
+      "classification": "specialised",
+      "why": "Model-level check (IFC header, storeys with elevation tolerance, georeferencing): the generic rule engine checks elements; these stay in the VTT adapter until a model-level rule type exists.",
+      "vtt": {
+        "result": "Pass",
+        "applicable": 1,
+        "passing": 1,
+        "failing": 0,
+        "actual": "IFC4",
+        "method": "IFC header FILE_SCHEMA"
+      },
+      "generic": null
+    },
+    {
+      "id": "VTT-ARK-02",
+      "title": "Storey names and elevations (N2000)",
+      "model": "ARK",
+      "vttCheckable": "automatic",
+      "classification": "specialised",
+      "why": "Model-level check (IFC header, storeys with elevation tolerance, georeferencing): the generic rule engine checks elements; these stay in the VTT adapter until a model-level rule type exists. Storey NAMES alone could be a generic \"in\" rule on IfcBuildingStorey; the ±5 mm elevation comparison per name cannot.",
+      "vtt": {
+        "result": "Pass",
+        "applicable": 7,
+        "passing": 7,
+        "failing": 0,
+        "actual": "Sea Level +0; Foundation +51; Basement +51.7; Level_01 +55.5; Level_02a_Parking +58.9; Level_02 +59.7; Level_03 +63.65; Level_04 +67.6; Level_05 +71.92; Roof +77.89 · Not in the specification: Foundation +51, Level_02a_Parking +58.9",
+        "method": "IfcBuildingStorey names and elevations compared with the specification (±5 mm)"
+      },
+      "generic": null
+    },
+    {
+      "id": "VTT-ELE-02",
+      "title": "Storey names and elevations (N2000)",
+      "model": "ELE",
+      "vttCheckable": "automatic",
+      "classification": "specialised",
+      "why": "Model-level check (IFC header, storeys with elevation tolerance, georeferencing): the generic rule engine checks elements; these stay in the VTT adapter until a model-level rule type exists. Storey NAMES alone could be a generic \"in\" rule on IfcBuildingStorey; the ±5 mm elevation comparison per name cannot.",
+      "vtt": {
+        "result": "Fail",
+        "applicable": 6,
+        "passing": 5,
+        "failing": 1,
+        "actual": "Merenpinta +0; 00_Kellari +51.7; 01_Kerros +55.5; 02_Kerros +59.7; 03_Kerros +63.65; 04_Kerros +67.6; 05_Kerros +71.92 · Deviations: Kellari +51.700: named \"00_Kellari\" in the model",
+        "method": "IfcBuildingStorey names and elevations compared with the specification (±5 mm)"
+      },
+      "generic": null
+    },
+    {
+      "id": "VTT-HVAC-02",
+      "title": "Storey names and elevations (N2000)",
+      "model": "HVAC",
+      "vttCheckable": "automatic",
+      "classification": "specialised",
+      "why": "Model-level check (IFC header, storeys with elevation tolerance, georeferencing): the generic rule engine checks elements; these stay in the VTT adapter until a model-level rule type exists. Storey NAMES alone could be a generic \"in\" rule on IfcBuildingStorey; the ±5 mm elevation comparison per name cannot.",
+      "vtt": {
+        "result": "Fail",
+        "applicable": 7,
+        "passing": 6,
+        "failing": 1,
+        "actual": "Merenpinta +0; 00_Kellari +51.7; 01_Kerros +55.5; 02_Kerros +59.7; 03_Kerros +63.65; 04_Kerros +67.6; 05_Kerros +71.92; Vesikatto +75.92 · Deviations: Kellari +51.700: named \"00_Kellari\" in the model",
+        "method": "IfcBuildingStorey names and elevations compared with the specification (±5 mm)"
+      },
+      "generic": null
+    },
+    {
+      "id": "VTT-STRUC-02",
+      "title": "Storey names and elevations (N2000)",
+      "model": "STRUC",
+      "vttCheckable": "automatic",
+      "classification": "specialised",
+      "why": "Model-level check (IFC header, storeys with elevation tolerance, georeferencing): the generic rule engine checks elements; these stay in the VTT adapter until a model-level rule type exists. Storey NAMES alone could be a generic \"in\" rule on IfcBuildingStorey; the ±5 mm elevation comparison per name cannot.",
+      "vtt": {
+        "result": "Fail",
+        "applicable": 7,
+        "passing": 0,
+        "failing": 7,
+        "actual": "Unknown +0 · Deviations: Basement +51.700: no storey at this elevation; Level_01 +55.500: no storey at this elevation; Level_02 +59.700: no storey at this elevation; Level_03 +63.650: no storey at this elevation; Level_04 +67.600: no storey at this elevation; Level_05 +71.920: no storey at this elevation; Roof +77.890: no storey at this elevation",
+        "method": "IfcBuildingStorey names and elevations compared with the specification (±5 mm)"
+      },
+      "generic": null
+    },
+    {
+      "id": "VTT-ARK-03",
+      "title": "Project origin in ETRS-GK25 / N2000",
+      "model": "ARK",
+      "vttCheckable": "automatic",
+      "classification": "specialised",
+      "why": "Model-level check (IFC header, storeys with elevation tolerance, georeferencing): the generic rule engine checks elements; these stay in the VTT adapter until a model-level rule type exists.",
+      "vtt": {
+        "result": "Fail",
+        "applicable": 1,
+        "passing": 0,
+        "failing": 1,
+        "actual": "IfcMapConversion eastings 0, northings 0; geometry spans x -10.365…80.55 m, y 0…86.484 m (local)",
+        "method": "IfcMapConversion eastings / northings compared with the specified origin; model extents inspected"
+      },
+      "generic": null
+    },
+    {
+      "id": "VTT-STRUC-03",
+      "title": "Project origin in ETRS-GK25 / N2000",
+      "model": "STRUC",
+      "vttCheckable": "automatic",
+      "classification": "specialised",
+      "why": "Model-level check (IFC header, storeys with elevation tolerance, georeferencing): the generic rule engine checks elements; these stay in the VTT adapter until a model-level rule type exists.",
+      "vtt": {
+        "result": "Fail",
+        "applicable": 1,
+        "passing": 0,
+        "failing": 1,
+        "actual": "No IfcMapConversion; IfcSite has no reference latitude/longitude",
+        "method": "IfcMapConversion eastings / northings compared with the specified origin; model extents inspected"
+      },
+      "generic": null
+    },
+    {
+      "id": "VTT-ARK-04",
+      "title": "IsExternal on building elements (Pset_*Common)",
+      "model": "ARK",
+      "vttCheckable": "partial",
+      "classification": "manual",
+      "why": "Which elements form the outer envelope is a design judgement (TRUE outside, FALSE or empty inside): the generic preview reports the value distribution only.",
+      "vtt": {
+        "result": "Manual review",
+        "applicable": 1630,
+        "passing": 1630,
+        "failing": 0,
+        "actual": "TRUE 474 · FALSE 1156 · empty 0 (empty allowed; which elements are external is not decided automatically)",
+        "method": "Pset_<Class>Common.IsExternal values counted; empty is allowed inside the envelope"
+      },
+      "generic": {
+        "status": "pass",
+        "applicable": 1630,
+        "passed": 1630,
+        "failed": 0,
+        "insufficient": 0,
+        "notApplicable": 0,
+        "errors": 0,
+        "ms": 10,
+        "warmMs": 9,
+        "metadata": true,
+        "distribution": {
+          "value true": 474,
+          "value false": 1156
+        },
+        "failExamples": [],
+        "rule": {
+          "schema": "pi-rule/1",
+          "title": "IsExternal recorded (information)",
+          "requirementId": null,
+          "severity": "mandatory",
+          "scope": {
+            "models": [
+              "ARK"
+            ],
+            "disciplines": []
+          },
+          "select": {
+            "entities": [
+              "IfcWall",
+              "IfcSlab",
+              "IfcBeam",
+              "IfcColumn",
+              "IfcDoor",
+              "IfcWindow",
+              "IfcRoof",
+              "IfcStair",
+              "IfcCovering"
+            ],
+            "unknownCondition": "insufficient"
+          },
+          "checks": [
+            {
+              "target": {
+                "kind": "property",
+                "level": "any",
+                "pset": "Pset_*Common",
+                "name": "IsExternal"
+              },
+              "operator": "in",
+              "missing": "insufficient",
+              "values": [
+                true,
+                false
+              ]
+            }
+          ],
+          "clarifications": [],
+          "notes": null
+        }
+      }
+    },
+    {
+      "id": "VTT-ARK-05",
+      "title": "Load-bearing identification (Pset_*Common)",
+      "model": "ARK",
+      "vttCheckable": "partial",
+      "classification": "manual",
+      "why": "FALSE or empty is allowed; whether an element is load-bearing is a structural judgement. Preview: value distribution.",
+      "vtt": {
+        "result": "Informational",
+        "applicable": 1005,
+        "passing": 1005,
+        "failing": 0,
+        "actual": "TRUE 419 · FALSE 564 · empty 22",
+        "method": "Pset_<Class>Common.LoadBearing values counted (FALSE or empty allowed)"
+      },
+      "generic": {
+        "status": "insufficient",
+        "applicable": 1005,
+        "passed": 983,
+        "failed": 0,
+        "insufficient": 22,
+        "notApplicable": 0,
+        "errors": 0,
+        "ms": 4,
+        "warmMs": 4,
+        "metadata": true,
+        "distribution": {
+          "value true": 419,
+          "value false": 564,
+          "insufficient": 22
+        },
+        "failExamples": [],
+        "rule": {
+          "schema": "pi-rule/1",
+          "title": "LoadBearing recorded (information)",
+          "requirementId": null,
+          "severity": "mandatory",
+          "scope": {
+            "models": [
+              "ARK"
+            ],
+            "disciplines": []
+          },
+          "select": {
+            "entities": [
+              "IfcBeam",
+              "IfcColumn",
+              "IfcSlab",
+              "IfcWall"
+            ],
+            "unknownCondition": "insufficient"
+          },
+          "checks": [
+            {
+              "target": {
+                "kind": "property",
+                "level": "any",
+                "pset": "Pset_*Common",
+                "name": "LoadBearing"
+              },
+              "operator": "in",
+              "missing": "insufficient",
+              "values": [
+                true,
+                false
+              ]
+            }
+          ],
+          "clarifications": [],
+          "notes": null
+        }
+      }
+    },
+    {
+      "id": "VTT-ARK-06",
+      "title": "Classification system Talo2000",
+      "model": "ARK",
+      "vttCheckable": "manual",
+      "classification": "after_configuration",
+      "why": "A generic has_classification rule (system Talo2000), once the metadata extraction (classifications) is run for the model. The preview shows the model carries no Talo2000 reference (only Uniformat, on 344 elements) and no Talo2000 property: the information is missing from the model.",
+      "vtt": {
+        "result": "Manual review",
+        "applicable": 0,
+        "passing": 0,
+        "failing": 0,
+        "actual": "Classification references are not part of the element extraction; manual review.",
+        "method": "Not checkable from the element extraction"
+      },
+      "generic": {
+        "status": "fail",
+        "applicable": 12779,
+        "passed": 0,
+        "failed": 12779,
+        "insufficient": 0,
+        "notApplicable": 0,
+        "errors": 0,
+        "ms": 36,
+        "warmMs": 35,
+        "metadata": true,
+        "failExamples": [
+          "no classification reference",
+          "no classification reference (a material name \"<Unnamed>\" is not a classification)",
+          "Uniformat D2010",
+          "no classification reference (a material name \"Metal-Crome\" is not a classification)",
+          "Uniformat D2010110",
+          "Uniformat D2010410",
+          "no classification reference (a material name \"Thorlux - Aluminium, Paint Finish, Silver\" is not a classification)",
+          "no classification reference (a material name \"RR43 Kupari, matta, ruisku\" is not a classification)"
+        ],
+        "rule": {
+          "schema": "pi-rule/1",
+          "title": "Elements classified in Talo2000",
+          "requirementId": null,
+          "severity": "mandatory",
+          "scope": {
+            "models": [
+              "ARK"
+            ],
+            "disciplines": []
+          },
+          "select": {
+            "entities": [
+              "*"
+            ],
+            "excludeEntities": [
+              "IfcSpace",
+              "IfcOpeningElement",
+              "IfcBuildingStorey",
+              "IfcSite",
+              "IfcBuilding",
+              "IfcAnnotation",
+              "IfcGrid",
+              "IfcVirtualElement"
+            ],
+            "unknownCondition": "insufficient"
+          },
+          "checks": [
+            {
+              "target": {
+                "kind": "classification"
+              },
+              "operator": "has_classification",
+              "missing": "fail",
+              "system": "Talo2000"
+            }
+          ],
+          "clarifications": [],
+          "notes": null
+        }
+      }
+    },
+    {
+      "id": "VTT-ARK-07",
+      "title": "Surface materials (WallCovering / CeilingCovering / FloorCovering)",
+      "model": "ARK",
+      "vttCheckable": "manual",
+      "classification": "manual",
+      "why": "Presence of the covering properties is a generic not_empty rule (after the property is mapped); whether the text matches the attached materials workbook is a manual comparison.",
+      "vtt": {
+        "result": "Manual review",
+        "applicable": 0,
+        "passing": 0,
+        "failing": 0,
+        "actual": "The workbook named in the specification (SurfaceMaterials_ARK_NordicLCA_Housing_Concrete_BuildingPermit.xlsx) is not in ACC.",
+        "method": "Not checkable from the element extraction"
+      },
+      "generic": {
+        "status": "fail",
+        "applicable": 308,
+        "passed": 234,
+        "failed": 74,
+        "insufficient": 0,
+        "notApplicable": 0,
+        "errors": 0,
+        "ms": 2,
+        "warmMs": 1,
+        "metadata": true,
+        "failExamples": [
+          "property missing"
+        ],
+        "rule": {
+          "schema": "pi-rule/1",
+          "title": "Space wall covering stated",
+          "requirementId": null,
+          "severity": "mandatory",
+          "scope": {
+            "models": [
+              "ARK"
+            ],
+            "disciplines": []
+          },
+          "select": {
+            "entities": [
+              "IfcSpace"
+            ],
+            "unknownCondition": "insufficient"
+          },
+          "checks": [
+            {
+              "target": {
+                "kind": "property",
+                "level": "any",
+                "pset": "Pset_*Common",
+                "name": "WallCovering"
+              },
+              "operator": "not_empty",
+              "missing": "fail"
+            }
+          ],
+          "clarifications": [],
+          "notes": null
+        }
+      }
+    },
+    {
+      "id": "VTT-ELE-04",
+      "title": "Component identification (FI_Komponentti 01–05)",
+      "model": "ELE",
+      "vttCheckable": "automatic",
+      "classification": "supported",
+      "why": "Five not_empty checks on FI_Komponentti over every component (all classes except spatial structure and proxies).",
+      "vtt": {
+        "result": "Pass",
+        "applicable": 3477,
+        "passing": 3477,
+        "failing": 0,
+        "actual": "All components carry all five",
+        "method": "FI_Komponentti 01–05 present and not empty on every component"
+      },
+      "generic": {
+        "status": "pass",
+        "applicable": 3477,
+        "passed": 3477,
+        "failed": 0,
+        "insufficient": 0,
+        "notApplicable": 0,
+        "errors": 0,
+        "ms": 25,
+        "warmMs": 19,
+        "metadata": true,
+        "failExamples": [],
+        "rule": {
+          "schema": "pi-rule/1",
+          "title": "FI_Komponentti 01–05 populated",
+          "requirementId": null,
+          "severity": "mandatory",
+          "scope": {
+            "models": [
+              "ELE"
+            ],
+            "disciplines": []
+          },
+          "select": {
+            "entities": [
+              "*"
+            ],
+            "excludeEntities": [
+              "IfcBuildingStorey",
+              "IfcSite",
+              "IfcBuilding",
+              "IfcBuildingElementProxy"
+            ],
+            "unknownCondition": "insufficient"
+          },
+          "checks": [
+            {
+              "target": {
+                "kind": "property",
+                "level": "any",
+                "pset": "FI_Komponentti",
+                "name": "01 Komponentin pääryhmä"
+              },
+              "operator": "not_empty",
+              "missing": "fail"
+            },
+            {
+              "target": {
+                "kind": "property",
+                "level": "any",
+                "pset": "FI_Komponentti",
+                "name": "02 Komponentin alaryhmä"
+              },
+              "operator": "not_empty",
+              "missing": "fail"
+            },
+            {
+              "target": {
+                "kind": "property",
+                "level": "any",
+                "pset": "FI_Komponentti",
+                "name": "03 Komponentin koodi"
+              },
+              "operator": "not_empty",
+              "missing": "fail"
+            },
+            {
+              "target": {
+                "kind": "property",
+                "level": "any",
+                "pset": "FI_Komponentti",
+                "name": "04 Komponentin yleisnimi"
+              },
+              "operator": "not_empty",
+              "missing": "fail"
+            },
+            {
+              "target": {
+                "kind": "property",
+                "level": "any",
+                "pset": "FI_Komponentti",
+                "name": "05 Komponentin yleistunnus"
+              },
+              "operator": "not_empty",
+              "missing": "fail"
+            }
+          ],
+          "clarifications": [],
+          "notes": null
+        }
+      }
+    },
+    {
+      "id": "VTT-HVAC-04",
+      "title": "Component identification (FI_Komponentti 01–05)",
+      "model": "HVAC",
+      "vttCheckable": "automatic",
+      "classification": "supported",
+      "why": "Same generic rule as ELE-04 on the HVAC model.",
+      "vtt": {
+        "result": "Pass",
+        "applicable": 47524,
+        "passing": 47524,
+        "failing": 0,
+        "actual": "All components carry all five",
+        "method": "FI_Komponentti 01–05 present and not empty on every component"
+      },
+      "generic": {
+        "status": "pass",
+        "applicable": 47524,
+        "passed": 47524,
+        "failed": 0,
+        "insufficient": 0,
+        "notApplicable": 0,
+        "errors": 0,
+        "ms": 285,
+        "warmMs": 261,
+        "metadata": true,
+        "failExamples": [],
+        "rule": {
+          "schema": "pi-rule/1",
+          "title": "FI_Komponentti 01–05 populated",
+          "requirementId": null,
+          "severity": "mandatory",
+          "scope": {
+            "models": [
+              "HVAC"
+            ],
+            "disciplines": []
+          },
+          "select": {
+            "entities": [
+              "*"
+            ],
+            "excludeEntities": [
+              "IfcBuildingStorey",
+              "IfcSite",
+              "IfcBuilding",
+              "IfcBuildingElementProxy"
+            ],
+            "unknownCondition": "insufficient"
+          },
+          "checks": [
+            {
+              "target": {
+                "kind": "property",
+                "level": "any",
+                "pset": "FI_Komponentti",
+                "name": "01 Komponentin pääryhmä"
+              },
+              "operator": "not_empty",
+              "missing": "fail"
+            },
+            {
+              "target": {
+                "kind": "property",
+                "level": "any",
+                "pset": "FI_Komponentti",
+                "name": "02 Komponentin alaryhmä"
+              },
+              "operator": "not_empty",
+              "missing": "fail"
+            },
+            {
+              "target": {
+                "kind": "property",
+                "level": "any",
+                "pset": "FI_Komponentti",
+                "name": "03 Komponentin koodi"
+              },
+              "operator": "not_empty",
+              "missing": "fail"
+            },
+            {
+              "target": {
+                "kind": "property",
+                "level": "any",
+                "pset": "FI_Komponentti",
+                "name": "04 Komponentin yleisnimi"
+              },
+              "operator": "not_empty",
+              "missing": "fail"
+            },
+            {
+              "target": {
+                "kind": "property",
+                "level": "any",
+                "pset": "FI_Komponentti",
+                "name": "05 Komponentin yleistunnus"
+              },
+              "operator": "not_empty",
+              "missing": "fail"
+            }
+          ],
+          "clarifications": [],
+          "notes": null
+        }
+      }
+    },
+    {
+      "id": "VTT-ELE-05",
+      "title": "System identification (FI_Järjestelmä 01–05)",
+      "model": "ELE",
+      "vttCheckable": "manual",
+      "classification": "additional_data",
+      "why": "FI_Järjestelmä is a property of IfcSystem objects, which the element extraction does not include: needs system objects extracted (additional IFC data in the platform) before a generic rule can read them.",
+      "vtt": {
+        "result": "Manual review",
+        "applicable": 0,
+        "passing": 0,
+        "failing": 0,
+        "actual": "System objects (IfcSystem) and their property sets are not part of the element extraction; components carry FI_Sijainti system names and codes only.",
+        "method": "Not checkable from the element extraction"
+      },
+      "generic": null
+    },
+    {
+      "id": "VTT-HVAC-05",
+      "title": "System identification (FI_Järjestelmä 01–05)",
+      "model": "HVAC",
+      "vttCheckable": "manual",
+      "classification": "additional_data",
+      "why": "FI_Järjestelmä is a property of IfcSystem objects, which the element extraction does not include: needs system objects extracted (additional IFC data in the platform) before a generic rule can read them.",
+      "vtt": {
+        "result": "Manual review",
+        "applicable": 0,
+        "passing": 0,
+        "failing": 0,
+        "actual": "System objects (IfcSystem) and their property sets are not part of the element extraction; components carry FI_Sijainti system names and codes only.",
+        "method": "Not checkable from the element extraction"
+      },
+      "generic": null
+    },
+    {
+      "id": "VTT-STRUC-04",
+      "title": "IsExternal on building elements (Pset_*Common)",
+      "model": "STRUC",
+      "vttCheckable": "automatic",
+      "classification": "supported",
+      "why": "Generic \"in [TRUE, FALSE]\" on Pset_*Common.IsExternal; a missing value fails.",
+      "vtt": {
+        "result": "Fail",
+        "applicable": 1633,
+        "passing": 1556,
+        "failing": 77,
+        "actual": "TRUE 171 · FALSE 1385 · empty 77",
+        "method": "Pset_<Class>Common.IsExternal present (TRUE or FALSE)"
+      },
+      "generic": {
+        "status": "fail",
+        "applicable": 1633,
+        "passed": 1556,
+        "failed": 77,
+        "insufficient": 0,
+        "notApplicable": 0,
+        "errors": 0,
+        "ms": 3,
+        "warmMs": 5,
+        "metadata": true,
+        "distribution": {
+          "value false": 1385,
+          "value true": 171,
+          "fail": 77
+        },
+        "failExamples": [
+          "property missing"
+        ],
+        "rule": {
+          "schema": "pi-rule/1",
+          "title": "IsExternal recorded (TRUE or FALSE)",
+          "requirementId": null,
+          "severity": "mandatory",
+          "scope": {
+            "models": [
+              "STRUC"
+            ],
+            "disciplines": []
+          },
+          "select": {
+            "entities": [
+              "IfcBeam",
+              "IfcColumn",
+              "IfcSlab",
+              "IfcWall",
+              "IfcFooting",
+              "IfcMember",
+              "IfcRoof"
+            ],
+            "unknownCondition": "insufficient"
+          },
+          "checks": [
+            {
+              "target": {
+                "kind": "property",
+                "level": "any",
+                "pset": "Pset_*Common",
+                "name": "IsExternal"
+              },
+              "operator": "in",
+              "missing": "fail",
+              "values": [
+                true,
+                false
+              ]
+            }
+          ],
+          "clarifications": [],
+          "notes": null
+        }
+      }
+    },
+    {
+      "id": "VTT-STRUC-05",
+      "title": "Load-bearing identification (Pset_*Common)",
+      "model": "STRUC",
+      "vttCheckable": "partial",
+      "classification": "manual",
+      "why": "As ARK-05.",
+      "vtt": {
+        "result": "Informational",
+        "applicable": 1533,
+        "passing": 1533,
+        "failing": 0,
+        "actual": "TRUE 1363 · FALSE 170 · empty 0",
+        "method": "Pset_<Class>Common.LoadBearing values counted (FALSE or empty allowed)"
+      },
+      "generic": {
+        "status": "pass",
+        "applicable": 1533,
+        "passed": 1533,
+        "failed": 0,
+        "insufficient": 0,
+        "notApplicable": 0,
+        "errors": 0,
+        "ms": 3,
+        "warmMs": 5,
+        "metadata": true,
+        "distribution": {
+          "value true": 1363,
+          "value false": 170
+        },
+        "failExamples": [],
+        "rule": {
+          "schema": "pi-rule/1",
+          "title": "LoadBearing recorded (information)",
+          "requirementId": null,
+          "severity": "mandatory",
+          "scope": {
+            "models": [
+              "STRUC"
+            ],
+            "disciplines": []
+          },
+          "select": {
+            "entities": [
+              "IfcBeam",
+              "IfcColumn",
+              "IfcSlab",
+              "IfcWall"
+            ],
+            "unknownCondition": "insufficient"
+          },
+          "checks": [
+            {
+              "target": {
+                "kind": "property",
+                "level": "any",
+                "pset": "Pset_*Common",
+                "name": "LoadBearing"
+              },
+              "operator": "in",
+              "missing": "insufficient",
+              "values": [
+                true,
+                false
+              ]
+            }
+          ],
+          "clarifications": [],
+          "notes": null
+        }
+      }
+    },
+    {
+      "id": "VTT-STRUC-06",
+      "title": "Element naming per the Tekla class / name table",
+      "model": "STRUC",
+      "vttCheckable": "automatic",
+      "classification": "supported",
+      "why": "Generic \"in\" on the IFC Name attribute with the class / name table from the specification (configured values).",
+      "vtt": {
+        "result": "Fail",
+        "applicable": 1635,
+        "passing": 1625,
+        "failing": 10,
+        "actual": "Names not in the table: Roundbar1, Sideplate1, STAIR_BASE",
+        "method": "IfcElement.Name compared with the class / name table"
+      },
+      "generic": {
+        "status": "fail",
+        "applicable": 1635,
+        "passed": 1625,
+        "failed": 10,
+        "insufficient": 0,
+        "notApplicable": 0,
+        "errors": 0,
+        "ms": 4,
+        "warmMs": 4,
+        "metadata": true,
+        "distribution": {
+          "value GNATHIC_BEAM": 152,
+          "value DELTA_BEAM": 28,
+          "fail": 10,
+          "value PETRA": 2,
+          "value BEAM": 2,
+          "value PRIM_BEAM": 19,
+          "value INTERNAL_WALL": 209,
+          "value RETAINING_WALL": 22,
+          "value SHELTER_WALL": 1,
+          "value BLOCK_WALL": 1,
+          "value INNER_SHELL": 112,
+          "value CASETTE": 26,
+          "value HOLLOW_CORE_SLAB": 744,
+          "value LANDING": 20,
+          "value GROUND_SLAB": 1,
+          "value SHELTER_ROOF": 1,
+          "value SLAB": 1,
+          "value SHELTER_SLAB": 1,
+          "value STAIRWELL_FOOTING": 2,
+          "value SHAFT_FOOTING": 2,
+          "value ROOF": 2,
+          "value VER_BRACE": 10,
+          "value HOR_BRACE": 11,
+          "value FOOTING": 40,
+          "value FOOTING_CONTINUOUS": 37,
+          "value RECTANGLE_COLUMN": 130,
+          "value PILASTER": 25,
+          "value PIPE_COLUMN": 24
+        },
+        "failExamples": [
+          "Roundbar1",
+          "Sideplate1",
+          "STAIR_BASE"
+        ],
+        "rule": {
+          "schema": "pi-rule/1",
+          "title": "Element names in the Tekla class / name table",
+          "requirementId": null,
+          "severity": "mandatory",
+          "scope": {
+            "models": [
+              "STRUC"
+            ],
+            "disciplines": []
+          },
+          "select": {
+            "entities": [
+              "IfcBeam",
+              "IfcColumn",
+              "IfcSlab",
+              "IfcWall",
+              "IfcFooting",
+              "IfcMember",
+              "IfcRoof",
+              "IfcStair"
+            ],
+            "unknownCondition": "insufficient"
+          },
+          "checks": [
+            {
+              "target": {
+                "kind": "attribute",
+                "name": "Name"
+              },
+              "operator": "in",
+              "missing": "fail",
+              "values": [
+                "DELTA_BEAM",
+                "PIPE_COLUMN",
+                "PRIM_BEAM",
+                "HOR_BRACE",
+                "VER_BRACE",
+                "PETRA",
+                "RECTANGLE_COLUMN",
+                "BEAM",
+                "GNATHIC_BEAM",
+                "HOLLOW_CORE_SLAB",
+                "SLAB",
+                "LANDING",
+                "INNER_SHELL",
+                "INTERNAL_WALL",
+                "STAIR_ELEMENT",
+                "FOOTING_CONTINUOUS",
+                "FOOTING",
+                "SHAFT_FOOTING",
+                "STAIRWELL_FOOTING",
+                "GROUND_SLAB",
+                "BLOCK_WALL",
+                "PILASTER",
+                "RETAINING_WALL",
+                "SHELTER_WALL",
+                "SHELTER_ROOF",
+                "SHELTER_SLAB",
+                "ROOF",
+                "CASETTE"
+              ]
+            }
+          ],
+          "clarifications": [],
+          "notes": null
+        }
+      }
+    },
+    {
+      "id": "VTT-STRUC-07",
+      "title": "Element assembly reference \"?\" until production",
+      "model": "STRUC",
+      "vttCheckable": "automatic",
+      "classification": "after_configuration",
+      "why": "The specification places Reference \"?\" on the assembly type. In the model the only IfcElementAssemblyType carries no property sets; every occurrence carries a Tekla placeholder such as \"O-0(?)\". Exact \"?\" (as written) passes none; the placeholder pattern \"(?)\" matches all. Which reading the specification means is a reviewer decision (clarification), and the check is phase-dependent (\"until production\").",
+      "vtt": {
+        "result": "Manual review",
+        "applicable": 1591,
+        "passing": 0,
+        "failing": 0,
+        "actual": "No occurrence carries Reference \"?\"; the specification places it on the assembly TYPE, whose property sets are not in the element extraction.",
+        "method": "Pset_ElementAssemblyCommon.Reference on assembly occurrences"
+      },
+      "generic": {
+        "status": "fail",
+        "applicable": 1591,
+        "passed": 0,
+        "failed": 1591,
+        "insufficient": 0,
+        "notApplicable": 0,
+        "errors": 0,
+        "ms": 6,
+        "warmMs": 3,
+        "metadata": true,
+        "failExamples": [
+          "O-0(?)",
+          "P-0(?)",
+          "JK-0(?)",
+          "V-0(?)",
+          "B-0(?)",
+          "EB_PETRA-0(?)",
+          "PV-MP-0(?)",
+          "L-0(?)"
+        ],
+        "rule": {
+          "schema": "pi-rule/1",
+          "title": "Assembly Reference is \"?\" (as written)",
+          "requirementId": null,
+          "severity": "mandatory",
+          "scope": {
+            "models": [
+              "STRUC"
+            ],
+            "disciplines": []
+          },
+          "select": {
+            "entities": [
+              "IfcElementAssembly"
+            ],
+            "unknownCondition": "insufficient"
+          },
+          "checks": [
+            {
+              "target": {
+                "kind": "property",
+                "level": "any",
+                "pset": "Pset_ElementAssemblyCommon",
+                "name": "Reference"
+              },
+              "operator": "equals",
+              "missing": "fail",
+              "value": "?"
+            }
+          ],
+          "clarifications": [],
+          "notes": null
+        }
+      },
+      "genericAlternative": {
+        "title": "Assembly Reference is a \"(?)\" placeholder",
+        "status": "pass",
+        "applicable": 1591,
+        "passed": 1591,
+        "failed": 0,
+        "insufficient": 0,
+        "notApplicable": 0,
+        "errors": 0,
+        "rule": {
+          "schema": "pi-rule/1",
+          "title": "Assembly Reference is a \"(?)\" placeholder",
+          "requirementId": null,
+          "severity": "mandatory",
+          "scope": {
+            "models": [
+              "STRUC"
+            ],
+            "disciplines": []
+          },
+          "select": {
+            "entities": [
+              "IfcElementAssembly"
+            ],
+            "unknownCondition": "insufficient"
+          },
+          "checks": [
+            {
+              "target": {
+                "kind": "property",
+                "level": "any",
+                "pset": "Pset_ElementAssemblyCommon",
+                "name": "Reference"
+              },
+              "operator": "pattern",
+              "missing": "fail",
+              "pattern": "\\(\\?\\)$"
+            }
+          ],
+          "clarifications": [],
+          "notes": null
+        }
+      }
+    }
+  ],
+  "perf": {
+    "models": {
+      "ARK": {
+        "elements": 13784,
+        "elementsJsonMb": 13.8,
+        "sourceIfcMb": 82.3,
+        "loadMs": 67,
+        "rssDeltaMb": 73.6
+      },
+      "ELE": {
+        "elements": 3487,
+        "elementsJsonMb": 6.3,
+        "sourceIfcMb": 3.7,
+        "loadMs": 33,
+        "rssDeltaMb": 27.8
+      },
+      "HVAC": {
+        "elements": 47535,
+        "elementsJsonMb": 115.1,
+        "sourceIfcMb": 344.5,
+        "loadMs": 874,
+        "rssDeltaMb": 197
+      },
+      "STRUC": {
+        "elements": 3617,
+        "elementsJsonMb": 8.2,
+        "sourceIfcMb": 3.2,
+        "loadMs": 34,
+        "rssDeltaMb": 40.3
+      }
+    },
+    "metadata": {
+      "ARK": {
+        "ms": 2593,
+        "rssDeltaMb": 275.1,
+        "elements": 13784,
+        "withType": 12977,
+        "withMaterial": 12500,
+        "withClassification": 344,
+        "classificationSystems": [
+          "Uniformat"
+        ],
+        "units": {
+          "LENGTHUNIT": "mm",
+          "AREAUNIT": "m2",
+          "VOLUMEUNIT": "m3",
+          "PLANEANGLEUNIT": "degree",
+          "MASSUNIT": "kg",
+          "TIMEUNIT": "s",
+          "FREQUENCYUNIT": "Hz",
+          "THERMODYNAMICTEMPERATUREUNIT": "°C",
+          "ELECTRICCURRENTUNIT": "A",
+          "ELECTRICVOLTAGEUNIT": "V",
+          "POWERUNIT": "W",
+          "FORCEUNIT": "kN",
+          "ILLUMINANCEUNIT": "lx",
+          "LUMINOUSFLUXUNIT": "lm",
+          "LUMINOUSINTENSITYUNIT": "candela",
+          "PRESSUREUNIT": "Pa"
+        }
+      },
+      "STRUC": {
+        "ms": 589,
+        "rssDeltaMb": 20.3,
+        "elements": 3617,
+        "withType": 3226,
+        "withMaterial": 1635,
+        "withClassification": 0,
+        "classificationSystems": [],
+        "units": {
+          "LENGTHUNIT": "mm",
+          "AREAUNIT": "m2",
+          "VOLUMEUNIT": "m3",
+          "MASSUNIT": "kg",
+          "TIMEUNIT": "s",
+          "PLANEANGLEUNIT": "rad",
+          "SOLIDANGLEUNIT": "steradian",
+          "THERMODYNAMICTEMPERATUREUNIT": "°C",
+          "LUMINOUSINTENSITYUNIT": "lm"
+        }
+      },
+      "ELE": {
+        "ms": 120,
+        "rssDeltaMb": 8.3,
+        "elements": 3487,
+        "withType": 3477,
+        "withMaterial": 6,
+        "withClassification": 0,
+        "classificationSystems": [],
+        "units": {
+          "PLANEANGLEUNIT": "degree",
+          "AREAUNIT": "m2",
+          "LENGTHUNIT": "mm",
+          "MASSUNIT": "kg",
+          "POWERUNIT": "W",
+          "PRESSUREUNIT": "Pa",
+          "FORCEUNIT": "kN",
+          "ELECTRICVOLTAGEUNIT": "V",
+          "ELECTRICCURRENTUNIT": "A",
+          "THERMODYNAMICTEMPERATUREUNIT": "°C",
+          "TIMEUNIT": "s",
+          "VOLUMEUNIT": "m3"
+        }
+      },
+      "HVAC": {
+        "ms": 17425,
+        "rssDeltaMb": -25.4,
+        "elements": 47535,
+        "withType": 47524,
+        "withMaterial": 33309,
+        "withClassification": 0,
+        "classificationSystems": [],
+        "units": {
+          "AREAUNIT": "m2",
+          "VOLUMEUNIT": "dm3",
+          "TIMEUNIT": "s",
+          "THERMODYNAMICTEMPERATUREUNIT": "°C",
+          "PRESSUREUNIT": "Pa",
+          "MASSUNIT": "kg",
+          "LENGTHUNIT": "mm",
+          "POWERUNIT": "W",
+          "ELECTRICCURRENTUNIT": "A",
+          "ELECTRICVOLTAGEUNIT": "V",
+          "PLANEANGLEUNIT": "degree"
+        }
+      }
+    },
+    "rules": {
+      "ARK-04": {
+        "elementsScanned": 13784,
+        "selected": 1630,
+        "ms": 10,
+        "warmMs": 9
+      },
+      "ARK-05": {
+        "elementsScanned": 13784,
+        "selected": 1005,
+        "ms": 4,
+        "warmMs": 4
+      },
+      "ARK-06": {
+        "elementsScanned": 13784,
+        "selected": 12779,
+        "ms": 36,
+        "warmMs": 35
+      },
+      "ARK-07": {
+        "elementsScanned": 13784,
+        "selected": 308,
+        "ms": 2,
+        "warmMs": 1
+      },
+      "ELE-04": {
+        "elementsScanned": 3487,
+        "selected": 3477,
+        "ms": 25,
+        "warmMs": 19
+      },
+      "HVAC-04": {
+        "elementsScanned": 47535,
+        "selected": 47524,
+        "ms": 285,
+        "warmMs": 261
+      },
+      "STRUC-04": {
+        "elementsScanned": 3617,
+        "selected": 1633,
+        "ms": 3,
+        "warmMs": 5
+      },
+      "STRUC-05": {
+        "elementsScanned": 3617,
+        "selected": 1533,
+        "ms": 3,
+        "warmMs": 5
+      },
+      "STRUC-06": {
+        "elementsScanned": 3617,
+        "selected": 1635,
+        "ms": 4,
+        "warmMs": 4
+      },
+      "STRUC-07": {
+        "elementsScanned": 3617,
+        "selected": 1591,
+        "ms": 6,
+        "warmMs": 3
+      }
+    },
+    "catalogue": {
+      "ms": 992,
+      "rssDeltaMb": 28.7,
+      "properties": 674
+    },
+    "multi": {
+      "rules": 10,
+      "federatedElements": 68423,
+      "ms": 364,
+      "warmMs": 322
+    },
+    "peakRssMb": 1058.5,
+    "heapUsedMb": 818.2,
+    "node": "v22.22.3"
+  }
+}

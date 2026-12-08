@@ -1,0 +1,1208 @@
+{
+ "project": {
+  "id": "riverside-vtt",
+  "name": "Riverside · VTT-reconciled",
+  "kind": "demo",
+  "disclosure": "Riverside · VTT-reconciled runs on the actual VTT NordicLCA Office Concrete BuildingPermit dataset in ACC. The building, its components, documents, model checks and geometric findings are actual; construction dates, owners, purchase orders, approvals and review decisions are simulated and marked as such, field by field."
+ },
+ "role": {
+  "id": "bim-coordinator",
+  "label": "BIM Coordinator",
+  "question": "Which clashes should be resolved first?",
+  "painPoint": "Difficulty prioritising clashes",
+  "service": "Managed multidisciplinary BIM coordination",
+  "deliverable": "Coordinated model and clash closure report",
+  "decision": "Accept verified closure within scope; prioritise the clashes that block work",
+  "home": "coordination"
+ },
+ "discipline": null,
+ "disciplines": [
+  "Architecture",
+  "Electrical",
+  "Fire",
+  "Mechanical",
+  "Plumbing",
+  "Structural"
+ ],
+ "persona": {
+  "roles": [
+   "BIM coordinator (SuperDNA)"
+  ],
+  "options": [
+   "BIM coordinator (SuperDNA)"
+  ],
+  "people": [
+   {
+    "role": "BIM coordinator (SuperDNA)",
+    "contact": {
+     "role": "BIM coordinator (SuperDNA)",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 03",
+       "personId": "P-003",
+       "email": "contact03@riverside.example",
+       "simulated": true,
+       "relationId": "9cff92d158293fc1",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 4"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   }
+  ],
+  "basis": "role names in the project's documents and registers"
+ },
+ "assessment": {
+  "mode": "scenario",
+  "assessmentDate": "2026-12-12",
+  "windowStart": "2026-12-12",
+  "windowEnd": "2027-01-22",
+  "period": "6w",
+  "periodLabel": "Next 6 weeks",
+  "timezone": "Europe/London",
+  "localToday": "2026-12-08",
+  "filters": {}
+ },
+ "summary": {
+  "activities": 25,
+  "PASSES": 13,
+  "AT_RISK": 6,
+  "BLOCKED": 4,
+  "INSUFFICIENT_EVIDENCE": 2
+ },
+ "kpis": [
+  {
+   "id": "open",
+   "label": "Open coordination issues",
+   "value": 6,
+   "ids": [
+    "WI-issue-CL-042",
+    "WI-issue-CL-043",
+    "WI-issue-CL-044",
+    "WI-issue-CL-046",
+    "WI-issue-CL-047",
+    "WI-issue-CL-045"
+   ]
+  },
+  {
+   "id": "unreviewed",
+   "label": "Computed, unreviewed",
+   "value": 6,
+   "ids": [
+    "WI-issue-CL-042",
+    "WI-issue-CL-043",
+    "WI-issue-CL-044",
+    "WI-issue-CL-046",
+    "WI-issue-CL-047",
+    "WI-issue-CL-045"
+   ]
+  },
+  {
+   "id": "verified",
+   "label": "Verified unresolved clashes",
+   "value": 0,
+   "ids": []
+  },
+  {
+   "id": "upcoming",
+   "label": "Linked to upcoming activities",
+   "value": 6,
+   "ids": [
+    "WI-issue-CL-042",
+    "WI-issue-CL-043",
+    "WI-issue-CL-044",
+    "WI-issue-CL-046",
+    "WI-issue-CL-047",
+    "WI-issue-CL-045"
+   ]
+  },
+  {
+   "id": "awaiting",
+   "label": "Awaiting resolution evidence",
+   "value": 0,
+   "ids": []
+  }
+ ],
+ "items": [
+  {
+   "id": "WI-issue-CL-042",
+   "projectId": "riverside-vtt",
+   "sourceKind": "issue",
+   "sourceId": "CL-042",
+   "type": "coordination",
+   "title": "Tikashylly Nollakulma (ELE) vs Pyöreä kanava FeZn (HVAC) · 309TK01 (WC:t vasen)",
+   "status": "Open",
+   "deliveryState": null,
+   "due": null,
+   "overdue": false,
+   "disciplines": [
+    "Electrical",
+    "Mechanical"
+   ],
+   "responsible": {
+    "role": "BIM coordinator (SuperDNA)",
+    "basis": "documented",
+    "evidence": [
+     {
+      "document": "RIV-Responsibility-Matrix.csv",
+      "location": "CSV, row 7",
+      "excerpt": "Record IDs: CL-042; CL-043; Responsible: BIM coordinator (SuperDNA); Accountable: BIM manager; Consulted: Electrical BIM lead; HVAC BIM lead; Informed: Design manager",
+      "method": "table:responsibility-matrix"
+     },
+     {
+      "document": "Riverside_Project_Governance_P01.docx",
+      "location": "Detailed responsibility matrix › table 1, row 7",
+      "excerpt": "Record(s): CL-042; CL-043; R: BIM coordinator (SuperDNA); A: BIM manager; C: Electrical BIM lead; HVAC BIM lead; I: Design manager",
+      "method": "table:responsibility-matrix"
+     }
+    ],
+    "contact": {
+     "role": "BIM coordinator (SuperDNA)",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 03",
+       "personId": "P-003",
+       "email": "contact03@riverside.example",
+       "simulated": true,
+       "relationId": "9cff92d158293fc1",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 4"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [
+    "BIM manager"
+   ],
+   "procedure": {
+    "trigger": "Coordination issue",
+    "firstContact": "BIM coordinator (SuperDNA)",
+    "escalation": "BIM manager",
+    "when": "Mandatory gate threatened",
+    "source": "Coordination issue"
+   },
+   "activities": [
+    {
+     "id": "ACT-105",
+     "name": "Level_02 electrical installation (distribution boards and lighting)",
+     "start": "2026-12-16",
+     "status": "BLOCKED",
+     "gate": "Mandatory",
+     "classification": "blocker",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-105",
+     "kind": "activity",
+     "title": "Level_02 electrical installation (distribution boards and lighting)",
+     "status": null,
+     "done": false,
+     "owner": "Electrical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Mandatory: Computed intersection reviewed and resolved"
+    },
+    {
+     "id": "ACT-110",
+     "kind": "activity",
+     "title": "Level_02 ceiling closure",
+     "status": null,
+     "done": false,
+     "owner": "Interiors package manager",
+     "depth": 2,
+     "link": "documented",
+     "linkLabel": "Predecessor exposure"
+    }
+   ],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 1,
+    "reasons": [
+     "blocks ACT-105 (Mandatory, starts 2026-12-16)",
+     "high severity"
+    ],
+    "sortKey": "1|2026-12-16|CL-042"
+   },
+   "evidence": {
+    "provenance": "COMPUTED_FINDING",
+    "validation": "Computed – unreviewed",
+    "source": "04_Coordination_Issue_Register.csv",
+    "detail": null,
+    "refs": "IFC ELE V1 3Sg96Yq1H0KeIY_4TWSz1r; IFC HVAC V1 1Cp59M6_b0$xo8BynuR0XS",
+    "updated": "2026-12-08T06:25:07.302Z"
+   },
+   "model": {
+    "kind": "issue",
+    "globalIds": [
+     "3Sg96Yq1H0KeIY_4TWSz1r",
+     "1Cp59M6_b0$xo8BynuR0XS"
+    ],
+    "model": null,
+    "revisions": [
+     "ELE V1",
+     "HVAC V1"
+    ]
+   },
+   "fields": {
+    "severity": "High",
+    "evidenceStatus": "Computed – unreviewed",
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": "Level_02",
+    "checkResult": null
+   },
+   "role": {
+    "id": "bim-coordinator",
+    "relevance": "coordination finding (Computed – unreviewed)",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Inspect finding",
+      "kind": "navigate"
+     },
+     {
+      "label": "Highlight both elements",
+      "kind": "model"
+     },
+     {
+      "label": "Draft coordination request",
+      "kind": "draft",
+      "draftType": "coordination"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-issue-CL-043",
+   "projectId": "riverside-vtt",
+   "sourceKind": "issue",
+   "sourceId": "CL-043",
+   "type": "coordination",
+   "title": "Tikashylly Nollakulma (ELE) vs Kupariputki (HVAC) · LV 1",
+   "status": "Open",
+   "deliveryState": null,
+   "due": null,
+   "overdue": false,
+   "disciplines": [
+    "Electrical",
+    "Mechanical"
+   ],
+   "responsible": {
+    "role": "BIM coordinator (SuperDNA)",
+    "basis": "documented",
+    "evidence": [
+     {
+      "document": "RIV-Responsibility-Matrix.csv",
+      "location": "CSV, row 7",
+      "excerpt": "Record IDs: CL-042; CL-043; Responsible: BIM coordinator (SuperDNA); Accountable: BIM manager; Consulted: Electrical BIM lead; HVAC BIM lead; Informed: Design manager",
+      "method": "table:responsibility-matrix"
+     },
+     {
+      "document": "Riverside_Project_Governance_P01.docx",
+      "location": "Detailed responsibility matrix › table 1, row 7",
+      "excerpt": "Record(s): CL-042; CL-043; R: BIM coordinator (SuperDNA); A: BIM manager; C: Electrical BIM lead; HVAC BIM lead; I: Design manager",
+      "method": "table:responsibility-matrix"
+     }
+    ],
+    "contact": {
+     "role": "BIM coordinator (SuperDNA)",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 03",
+       "personId": "P-003",
+       "email": "contact03@riverside.example",
+       "simulated": true,
+       "relationId": "9cff92d158293fc1",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 4"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [
+    "BIM manager"
+   ],
+   "procedure": {
+    "trigger": "Coordination issue",
+    "firstContact": "BIM coordinator (SuperDNA)",
+    "escalation": "BIM manager",
+    "when": "Mandatory gate threatened",
+    "source": "Coordination issue"
+   },
+   "activities": [
+    {
+     "id": "ACT-105",
+     "name": "Level_02 electrical installation (distribution boards and lighting)",
+     "start": "2026-12-16",
+     "status": "BLOCKED",
+     "gate": "Mandatory",
+     "classification": "blocker",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-105",
+     "kind": "activity",
+     "title": "Level_02 electrical installation (distribution boards and lighting)",
+     "status": null,
+     "done": false,
+     "owner": "Electrical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Mandatory: Computed intersection reviewed and resolved"
+    },
+    {
+     "id": "ACT-110",
+     "kind": "activity",
+     "title": "Level_02 ceiling closure",
+     "status": null,
+     "done": false,
+     "owner": "Interiors package manager",
+     "depth": 2,
+     "link": "documented",
+     "linkLabel": "Predecessor exposure"
+    }
+   ],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 1,
+    "reasons": [
+     "blocks ACT-105 (Mandatory, starts 2026-12-16)",
+     "high severity"
+    ],
+    "sortKey": "1|2026-12-16|CL-043"
+   },
+   "evidence": {
+    "provenance": "COMPUTED_FINDING",
+    "validation": "Computed – unreviewed",
+    "source": "04_Coordination_Issue_Register.csv",
+    "detail": null,
+    "refs": "IFC ELE V1 3Sg96Yq1H0KeIY_4TWSz1U; IFC HVAC V1 1lfzJiSNz67gyKUU7jtKR4",
+    "updated": "2026-12-08T06:25:07.302Z"
+   },
+   "model": {
+    "kind": "issue",
+    "globalIds": [
+     "3Sg96Yq1H0KeIY_4TWSz1U",
+     "1lfzJiSNz67gyKUU7jtKR4"
+    ],
+    "model": null,
+    "revisions": [
+     "ELE V1",
+     "HVAC V1"
+    ]
+   },
+   "fields": {
+    "severity": "High",
+    "evidenceStatus": "Computed – unreviewed",
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": "Level_02",
+    "checkResult": null
+   },
+   "role": {
+    "id": "bim-coordinator",
+    "relevance": "coordination finding (Computed – unreviewed)",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Inspect finding",
+      "kind": "navigate"
+     },
+     {
+      "label": "Highlight both elements",
+      "kind": "model"
+     },
+     {
+      "label": "Draft coordination request",
+      "kind": "draft",
+      "draftType": "coordination"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-issue-CL-044",
+   "projectId": "riverside-vtt",
+   "sourceKind": "issue",
+   "sourceId": "CL-044",
+   "type": "coordination",
+   "title": "Tikashylly Nollakulma (ELE) vs GNATHIC_BEAM (STRUC)",
+   "status": "Open",
+   "deliveryState": null,
+   "due": null,
+   "overdue": false,
+   "disciplines": [
+    "Electrical",
+    "Structural"
+   ],
+   "responsible": {
+    "role": "BIM coordinator (SuperDNA)",
+    "basis": "documented",
+    "evidence": [
+     {
+      "document": "RIV-Responsibility-Matrix.csv",
+      "location": "CSV, row 8",
+      "excerpt": "Record IDs: CL-044; Responsible: BIM coordinator (SuperDNA); Accountable: BIM manager; Consulted: Electrical BIM lead; Structural design lead; Informed: Design manager",
+      "method": "table:responsibility-matrix"
+     },
+     {
+      "document": "Riverside_Project_Governance_P01.docx",
+      "location": "Detailed responsibility matrix › table 1, row 8",
+      "excerpt": "Record(s): CL-044; R: BIM coordinator (SuperDNA); A: BIM manager; C: Electrical BIM lead; Structural design lead; I: Design manager",
+      "method": "table:responsibility-matrix"
+     }
+    ],
+    "contact": {
+     "role": "BIM coordinator (SuperDNA)",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 03",
+       "personId": "P-003",
+       "email": "contact03@riverside.example",
+       "simulated": true,
+       "relationId": "9cff92d158293fc1",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 4"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [
+    "BIM manager"
+   ],
+   "procedure": {
+    "trigger": "Coordination issue",
+    "firstContact": "BIM coordinator (SuperDNA)",
+    "escalation": "BIM manager",
+    "when": "Mandatory gate threatened",
+    "source": "Coordination issue"
+   },
+   "activities": [
+    {
+     "id": "ACT-105",
+     "name": "Level_02 electrical installation (distribution boards and lighting)",
+     "start": "2026-12-16",
+     "status": "BLOCKED",
+     "gate": "Advisory",
+     "classification": "risk",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-105",
+     "kind": "activity",
+     "title": "Level_02 electrical installation (distribution boards and lighting)",
+     "status": null,
+     "done": false,
+     "owner": "Electrical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Advisory: Tray through beam: confirm provision with structural engineer"
+    },
+    {
+     "id": "ACT-110",
+     "kind": "activity",
+     "title": "Level_02 ceiling closure",
+     "status": null,
+     "done": false,
+     "owner": "Interiors package manager",
+     "depth": 2,
+     "link": "documented",
+     "linkLabel": "Predecessor exposure"
+    }
+   ],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 3,
+    "reasons": [
+     "puts ACT-105 at risk"
+    ],
+    "sortKey": "3|2026-12-16|CL-044"
+   },
+   "evidence": {
+    "provenance": "COMPUTED_FINDING",
+    "validation": "Computed – unreviewed",
+    "source": "04_Coordination_Issue_Register.csv",
+    "detail": null,
+    "refs": "IFC ELE V1 3Sg96Yq1H0KeIY_4TWSz6D; IFC STRUC V1 2WG57__cv2pxvztPh7IX0I",
+    "updated": "2026-12-08T06:25:07.302Z"
+   },
+   "model": {
+    "kind": "issue",
+    "globalIds": [
+     "3Sg96Yq1H0KeIY_4TWSz6D",
+     "2WG57__cv2pxvztPh7IX0I"
+    ],
+    "model": null,
+    "revisions": [
+     "ELE V1",
+     "STRUC V1"
+    ]
+   },
+   "fields": {
+    "severity": "Medium",
+    "evidenceStatus": "Computed – unreviewed",
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": "Level_02",
+    "checkResult": null
+   },
+   "role": {
+    "id": "bim-coordinator",
+    "relevance": "coordination finding (Computed – unreviewed)",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Inspect finding",
+      "kind": "navigate"
+     },
+     {
+      "label": "Highlight both elements",
+      "kind": "model"
+     },
+     {
+      "label": "Draft coordination request",
+      "kind": "draft",
+      "draftType": "coordination"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-issue-CL-046",
+   "projectId": "riverside-vtt",
+   "sourceKind": "issue",
+   "sourceId": "CL-046",
+   "type": "coordination",
+   "title": "Ripustuskisko (ELE) vs Pyöreä kanava FeZn (HVAC) · 302PK01 (toimistot, oikea)",
+   "status": "Open",
+   "deliveryState": null,
+   "due": null,
+   "overdue": false,
+   "disciplines": [
+    "Electrical",
+    "Mechanical"
+   ],
+   "responsible": {
+    "role": "BIM coordinator (SuperDNA)",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "04_Coordination_Issue_Register.csv",
+      "location": "CL-046 › Owner",
+      "excerpt": "Owner: BIM coordinator (SuperDNA)",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "BIM coordinator (SuperDNA)",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 03",
+       "personId": "P-003",
+       "email": "contact03@riverside.example",
+       "simulated": true,
+       "relationId": "9cff92d158293fc1",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 4"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Coordination issue",
+    "firstContact": "BIM coordinator (SuperDNA)",
+    "escalation": "BIM manager",
+    "when": "Mandatory gate threatened",
+    "source": "Coordination issue"
+   },
+   "activities": [
+    {
+     "id": "ACT-105",
+     "name": "Level_02 electrical installation (distribution boards and lighting)",
+     "start": "2026-12-16",
+     "status": "BLOCKED",
+     "gate": "Advisory",
+     "classification": "risk",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-105",
+     "kind": "activity",
+     "title": "Level_02 electrical installation (distribution boards and lighting)",
+     "status": null,
+     "done": false,
+     "owner": "Electrical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Advisory: Computed intersection reviewed"
+    },
+    {
+     "id": "ACT-110",
+     "kind": "activity",
+     "title": "Level_02 ceiling closure",
+     "status": null,
+     "done": false,
+     "owner": "Interiors package manager",
+     "depth": 2,
+     "link": "documented",
+     "linkLabel": "Predecessor exposure"
+    }
+   ],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 3,
+    "reasons": [
+     "puts ACT-105 at risk"
+    ],
+    "sortKey": "3|2026-12-16|CL-046"
+   },
+   "evidence": {
+    "provenance": "COMPUTED_FINDING",
+    "validation": "Computed – unreviewed",
+    "source": "04_Coordination_Issue_Register.csv",
+    "detail": null,
+    "refs": "IFC ELE V1 3Sg96Yq1H0KeIY_4TWSz9N; IFC HVAC V1 2zg2k1L9D5aum9Q9tIUv1K",
+    "updated": "2026-12-08T06:25:07.302Z"
+   },
+   "model": {
+    "kind": "issue",
+    "globalIds": [
+     "3Sg96Yq1H0KeIY_4TWSz9N",
+     "2zg2k1L9D5aum9Q9tIUv1K"
+    ],
+    "model": null,
+    "revisions": [
+     "ELE V1",
+     "HVAC V1"
+    ]
+   },
+   "fields": {
+    "severity": "Medium",
+    "evidenceStatus": "Computed – unreviewed",
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": "Level_02",
+    "checkResult": null
+   },
+   "role": {
+    "id": "bim-coordinator",
+    "relevance": "coordination finding (Computed – unreviewed)",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Inspect finding",
+      "kind": "navigate"
+     },
+     {
+      "label": "Highlight both elements",
+      "kind": "model"
+     },
+     {
+      "label": "Draft coordination request",
+      "kind": "draft",
+      "draftType": "coordination"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-issue-CL-047",
+   "projectId": "riverside-vtt",
+   "sourceKind": "issue",
+   "sourceId": "CL-047",
+   "type": "coordination",
+   "title": "Ripustuskisko (ELE) vs Kupariputki (HVAC) · JSP 12",
+   "status": "Open",
+   "deliveryState": null,
+   "due": null,
+   "overdue": false,
+   "disciplines": [
+    "Electrical",
+    "Mechanical"
+   ],
+   "responsible": {
+    "role": "BIM coordinator (SuperDNA)",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "04_Coordination_Issue_Register.csv",
+      "location": "CL-047 › Owner",
+      "excerpt": "Owner: BIM coordinator (SuperDNA)",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "BIM coordinator (SuperDNA)",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 03",
+       "personId": "P-003",
+       "email": "contact03@riverside.example",
+       "simulated": true,
+       "relationId": "9cff92d158293fc1",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 4"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Coordination issue",
+    "firstContact": "BIM coordinator (SuperDNA)",
+    "escalation": "BIM manager",
+    "when": "Mandatory gate threatened",
+    "source": "Coordination issue"
+   },
+   "activities": [
+    {
+     "id": "ACT-108",
+     "name": "Level_02 domestic water and drainage pipework",
+     "start": "2026-12-16",
+     "status": "AT_RISK",
+     "gate": "Advisory",
+     "classification": "risk",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-108",
+     "kind": "activity",
+     "title": "Level_02 domestic water and drainage pipework",
+     "status": null,
+     "done": false,
+     "owner": "Plumbing package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Advisory: Computed intersection reviewed"
+    },
+    {
+     "id": "ACT-110",
+     "kind": "activity",
+     "title": "Level_02 ceiling closure",
+     "status": null,
+     "done": false,
+     "owner": "Interiors package manager",
+     "depth": 2,
+     "link": "register",
+     "linkLabel": "predecessor"
+    }
+   ],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 3,
+    "reasons": [
+     "puts ACT-108 at risk"
+    ],
+    "sortKey": "3|2026-12-16|CL-047"
+   },
+   "evidence": {
+    "provenance": "COMPUTED_FINDING",
+    "validation": "Computed – unreviewed",
+    "source": "04_Coordination_Issue_Register.csv",
+    "detail": null,
+    "refs": "IFC ELE V1 3Sg96Yq1H0KeIY_4TWSz6Y; IFC HVAC V1 1lfzJiSNz67gyKUU7jtHOs",
+    "updated": "2026-12-08T06:25:07.302Z"
+   },
+   "model": {
+    "kind": "issue",
+    "globalIds": [
+     "3Sg96Yq1H0KeIY_4TWSz6Y",
+     "1lfzJiSNz67gyKUU7jtHOs"
+    ],
+    "model": null,
+    "revisions": [
+     "ELE V1",
+     "HVAC V1"
+    ]
+   },
+   "fields": {
+    "severity": "Medium",
+    "evidenceStatus": "Computed – unreviewed",
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": "Level_02",
+    "checkResult": null
+   },
+   "role": {
+    "id": "bim-coordinator",
+    "relevance": "coordination finding (Computed – unreviewed)",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Inspect finding",
+      "kind": "navigate"
+     },
+     {
+      "label": "Highlight both elements",
+      "kind": "model"
+     },
+     {
+      "label": "Draft coordination request",
+      "kind": "draft",
+      "draftType": "coordination"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-issue-CL-045",
+   "projectId": "riverside-vtt",
+   "sourceKind": "issue",
+   "sourceId": "CL-045",
+   "type": "coordination",
+   "title": "Pyöreä kanava FeZn (HVAC) vs INTERNAL_WALL (STRUC)",
+   "status": "Open",
+   "deliveryState": null,
+   "due": null,
+   "overdue": false,
+   "disciplines": [
+    "Mechanical",
+    "Structural"
+   ],
+   "responsible": {
+    "role": "BIM coordinator (SuperDNA)",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "04_Coordination_Issue_Register.csv",
+      "location": "CL-045 › Owner",
+      "excerpt": "Owner: BIM coordinator (SuperDNA)",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "BIM coordinator (SuperDNA)",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 03",
+       "personId": "P-003",
+       "email": "contact03@riverside.example",
+       "simulated": true,
+       "relationId": "9cff92d158293fc1",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 4"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Coordination issue",
+    "firstContact": "BIM coordinator (SuperDNA)",
+    "escalation": "BIM manager",
+    "when": "Mandatory gate threatened",
+    "source": "Coordination issue"
+   },
+   "activities": [
+    {
+     "id": "ACT-106",
+     "name": "Level_02 ventilation ductwork and cooled beams",
+     "start": "2026-12-17",
+     "status": "AT_RISK",
+     "gate": "Advisory",
+     "classification": "risk",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-106",
+     "kind": "activity",
+     "title": "Level_02 ventilation ductwork and cooled beams",
+     "status": null,
+     "done": false,
+     "owner": "Mechanical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Advisory: Duct through wall: confirm provision"
+    },
+    {
+     "id": "ACT-110",
+     "kind": "activity",
+     "title": "Level_02 ceiling closure",
+     "status": null,
+     "done": false,
+     "owner": "Interiors package manager",
+     "depth": 2,
+     "link": "documented",
+     "linkLabel": "Predecessor exposure"
+    }
+   ],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 3,
+    "reasons": [
+     "puts ACT-106 at risk"
+    ],
+    "sortKey": "3|2026-12-17|CL-045"
+   },
+   "evidence": {
+    "provenance": "COMPUTED_FINDING",
+    "validation": "Computed – unreviewed",
+    "source": "04_Coordination_Issue_Register.csv",
+    "detail": null,
+    "refs": "IFC HVAC V1 2zg2k1L9D5aum9Q9tIUvp0; IFC STRUC V1 3gdWsWcaf3PAl_8qsnn0zD",
+    "updated": "2026-12-08T06:25:07.302Z"
+   },
+   "model": {
+    "kind": "issue",
+    "globalIds": [
+     "2zg2k1L9D5aum9Q9tIUvp0",
+     "3gdWsWcaf3PAl_8qsnn0zD"
+    ],
+    "model": null,
+    "revisions": [
+     "HVAC V1",
+     "STRUC V1"
+    ]
+   },
+   "fields": {
+    "severity": "Medium",
+    "evidenceStatus": "Computed – unreviewed",
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": "Level_02",
+    "checkResult": null
+   },
+   "role": {
+    "id": "bim-coordinator",
+    "relevance": "coordination finding (Computed – unreviewed)",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Inspect finding",
+      "kind": "navigate"
+     },
+     {
+      "label": "Highlight both elements",
+      "kind": "model"
+     },
+     {
+      "label": "Draft coordination request",
+      "kind": "draft",
+      "draftType": "coordination"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-modellingTask-MT-012",
+   "projectId": "riverside-vtt",
+   "sourceKind": "modellingTask",
+   "sourceId": "MT-012",
+   "type": "modelling_task",
+   "title": "Investigate computed clash CL-042 (Tikashylly Nollakulma (ELE) vs Pyöreä kanava FeZn (HVAC) · 309TK01 (WC:t vasen))",
+   "status": "Waiting for input",
+   "deliveryState": null,
+   "due": "2026-12-14",
+   "overdue": false,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "ELE BIM modeller",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "08_Modelling_Task_Register.csv",
+      "location": "MT-012 › Owner",
+      "excerpt": "Owner: ELE BIM modeller",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "ELE BIM modeller",
+     "status": "not_established",
+     "people": [],
+     "pendingChange": [],
+     "note": "Contact not established: no document assigns a person to this role."
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": null,
+   "activities": [],
+   "upstream": [],
+   "downstream": [],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 4,
+    "reasons": [
+     "due 2026-12-14 (in 2 days)"
+    ],
+    "sortKey": "4|2026-12-14|MT-012"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "simulated workflow record",
+    "source": "08_Modelling_Task_Register.csv",
+    "detail": null,
+    "refs": "Related CL-042",
+    "updated": "2026-12-08T06:25:07.307Z"
+   },
+   "model": {
+    "kind": "modellingTask",
+    "globalIds": [
+     "3Sg96Yq1H0KeIY_4TWSz1r",
+     "1Cp59M6_b0$xo8BynuR0XS"
+    ],
+    "model": "ELE",
+    "revisions": []
+   },
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": [
+     "CL-042"
+    ],
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": "Level_02",
+    "checkResult": null
+   },
+   "role": {
+    "id": "bim-coordinator",
+    "relevance": "coordination finding",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Inspect finding",
+      "kind": "navigate"
+     },
+     {
+      "label": "Highlight both elements",
+      "kind": "model"
+     },
+     {
+      "label": "Draft coordination request",
+      "kind": "draft",
+      "draftType": "coordination"
+     }
+    ]
+   }
+  }
+ ],
+ "waiting": {
+  "forOthers": [],
+  "forMe": [],
+  "note": null
+ },
+ "provenance": {
+  "COMPUTED_FINDING": 6,
+  "SIMULATED_WORKFLOW": 1
+ },
+ "canEdit": true
+}

@@ -1,0 +1,108 @@
+{
+  "api": [
+    {
+      "call": "/intel/requirements/catalogue (riverside-vtt, first)",
+      "status": 200,
+      "ms": 1931,
+      "kb": 148
+    },
+    {
+      "call": "/intel/requirements/list (riverside-vtt, first)",
+      "status": 200,
+      "ms": 10,
+      "kb": 0
+    },
+    {
+      "call": "/intel/requirements/results (riverside-vtt, first)",
+      "status": 200,
+      "ms": 4,
+      "kb": 0
+    },
+    {
+      "call": "/intel/requirements/metadata (riverside-vtt, first)",
+      "status": 200,
+      "ms": 7,
+      "kb": 0
+    },
+    {
+      "call": "/intel/requirements/catalogue (riverside-vtt, repeat)",
+      "status": 200,
+      "ms": 5,
+      "kb": 148
+    },
+    {
+      "call": "/intel/requirements/list (riverside-vtt, repeat)",
+      "status": 200,
+      "ms": 1,
+      "kb": 0
+    },
+    {
+      "call": "/intel/requirements/results (riverside-vtt, repeat)",
+      "status": 200,
+      "ms": 3,
+      "kb": 0
+    },
+    {
+      "call": "/intel/requirements/metadata (riverside-vtt, repeat)",
+      "status": 200,
+      "ms": 3,
+      "kb": 0
+    }
+  ],
+  "ui": [
+    {
+      "view": "Requirement Intelligence · requirements (riverside-vtt, 68k elements)",
+      "msToContent": 2414
+    },
+    {
+      "view": "Requirement Intelligence · rules (riverside-vtt, 68k elements)",
+      "msToContent": 874
+    },
+    {
+      "view": "Requirement Intelligence · history (riverside-vtt, 68k elements)",
+      "msToContent": 74
+    }
+  ],
+  "cache": {
+    "first": {
+      "ms": 16,
+      "cached": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "second": {
+      "ms": 7,
+      "cached": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  "catalogueProps": [
+    [
+      "ARK",
+      237
+    ],
+    [
+      "STRUC",
+      199
+    ],
+    [
+      "ELE",
+      81
+    ],
+    [
+      "HVAC",
+      131
+    ]
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "note": "Mechanical schedule RevA (V1) → RevB (V2) in the fictional Harbourview equipment project; changes as stored after the diff fix; runs and gaps from the live server.",
+  "versions": [
+    {
+      "docId": "urn:mock:b.mock-harbourview-eq:03%20Equipment%2FHC-Electrical-Load-Schedule.csv",
+      "fileName": "HC-Electrical-Load-Schedule.csv",
+      "version": "urn:mock:b.mock-harbourview-eq:03%20Equipment%2FHC-Electrical-Load-Schedule.csv?version=1",
+      "versionNumber": 1,
+      "current": true,
+      "processedAt": "2026-12-08T05:43:22.798Z",
+      "records": 7,
+      "changes": null
+    },
+    {
+      "docId": "urn:mock:b.mock-harbourview-eq:03%20Equipment%2FHC-Mechanical-Equipment-Schedule.xlsx",
+      "fileName": "HC-Mechanical-Equipment-Schedule.xlsx",
+      "version": "urn:mock:b.mock-harbourview-eq:03%20Equipment%2FHC-Mechanical-Equipment-Schedule.xlsx?version=1",
+      "versionNumber": 1,
+      "current": false,
+      "processedAt": "2026-12-08T05:25:45.520Z",
+      "records": 9,
+      "changes": null
+    },
+    {
+      "docId": "urn:mock:b.mock-harbourview-eq:03%20Equipment%2FHC-Mechanical-Equipment-Schedule.xlsx",
+      "fileName": "HC-Mechanical-Equipment-Schedule.xlsx",
+      "version": "urn:mock:b.mock-harbourview-eq:03%20Equipment%2FHC-Mechanical-Equipment-Schedule.xlsx?version=2",
+      "versionNumber": 2,
+      "current": true,
+      "processedAt": "2026-12-08T05:43:22.379Z",
+      "records": 9,
+      "changes": {
+        "from": "urn:mock:b.mock-harbourview-eq:03%20Equipment%2FHC-Mechanical-Equipment-Schedule.xlsx?version=1",
+        "fromNumber": 1,
+        "added": [
+          "EF-02",
+          "FCU-03"
+        ],
+        "removed": [
+          "FCU-01 (row 2 with this identifier)",
+          "FCU-02"
+        ],
+        "changed": [
+          {
+            "identifier": "AHU-02",
+            "property": "airflow",
+            "from": "2000 l/s",
+            "to": "1600 l/s"
+          }
+        ],
+        "newlyPopulated": [
+          {
+            "identifier": "AHU-03",
+            "property": "weight",
+            "value": 980
+          },
+          {
+            "identifier": "P-02",
+            "property": "pump_head",
+            "value": 120
+          }
+        ],
+        "newlyEmpty": [],
+        "awaitingMapping": [],
+        "mappingsToRevalidate": [
+          "Extract fans"
+        ]
+      }
+    },
+    {
+      "docId": "urn:mock:b.mock-harbourview-eq:03%20Equipment%2FHC-Plant-Equipment-Schedule.pdf",
+      "fileName": "HC-Plant-Equipment-Schedule.pdf",
+      "version": "urn:mock:b.mock-harbourview-eq:03%20Equipment%2FHC-Plant-Equipment-Schedule.pdf?version=1",
+      "versionNumber": 1,
+      "current": true,
+      "processedAt": "2026-12-08T05:43:22.795Z",
+      "records": 5,
+      "changes": null
+    }
+  ],
+  "gapsBeforeRevB": [
+    "AHU-03: Electrical input power stated",
+    "P-02: Pump head stated"
+  ],
+  "staleWhenListed": "stale as soon as ACC lists the new version (unit test; the live capture predates that fix)",
+  "staleAfterProcessing": [
+    {
+      "rule": "RL-001",
+      "stale": [
+        "schedule Equipment schedules has a newer version or a changed column mapping (V1/2/1)"
+      ]
+    },
+    {
+      "rule": "RL-002",
+      "stale": [
+        "schedule Equipment schedules has a newer version or a changed column mapping (V1/2/1)"
+      ]
+    }
+  ],
+  "revalidatedMappings": [
+    {
+      "table": "Extract fans",
+      "columns": [
+        "Ref → identifier",
+        "Air Volume → airflow",
+        "Electrical Input → electrical_input_power",
+        "Make → manufacturer"
+      ],
+      "http": 200
+    }
+  ],
+  "runsAfter": [
+    {
+      "rule": "RL-001",
+      "status": "fail",
+      "totals": {
+        "applicable": 3,
+        "passed": 1,
+        "failed": 1,
+        "insufficient": 1,
+        "notApplicable": 0,
+        "errors": 0
+      },
+      "cached": false
+    },
+    {
+      "rule": "RL-002",
+      "status": "pass",
+      "totals": {
+        "applicable": 2,
+        "passed": 2,
+        "failed": 0,
+        "insufficient": 0,
+        "notApplicable": 0,
+        "errors": 0
+      },
+      "cached": false
+    }
+  ]
+}

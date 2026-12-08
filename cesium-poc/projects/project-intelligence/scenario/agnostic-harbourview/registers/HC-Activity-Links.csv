@@ -1,0 +1,3 @@
+Link Ref,Task ID,Needs (type),Needs (ref),Gate,Notes
+L-01,A1010,Deliverable,HC-MEP-SCH-0001,Mandatory,AHU schedule accepted before installation
+L-02,A1020,Deliverable,HC-ARC-DR-0101,Mandatory,GA plan accepted before first fix

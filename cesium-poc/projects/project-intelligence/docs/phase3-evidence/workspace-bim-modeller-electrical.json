@@ -1,0 +1,1115 @@
+{
+ "project": {
+  "id": "riverside-vtt",
+  "name": "Riverside · VTT-reconciled",
+  "kind": "demo",
+  "disclosure": "Riverside · VTT-reconciled runs on the actual VTT NordicLCA Office Concrete BuildingPermit dataset in ACC. The building, its components, documents, model checks and geometric findings are actual; construction dates, owners, purchase orders, approvals and review decisions are simulated and marked as such, field by field."
+ },
+ "role": {
+  "id": "bim-modeller",
+  "label": "BIM Modeller",
+  "question": "What can I work on today, and what is blocked?",
+  "painPoint": "Rework",
+  "service": "Managed BIM modelling",
+  "deliverable": "Revised IFC and model validation report",
+  "decision": "Progress independent tasks; update affected elements after approved input",
+  "home": "models"
+ },
+ "discipline": "Electrical",
+ "disciplines": [
+  "Architecture",
+  "Electrical",
+  "Fire",
+  "Mechanical",
+  "Plumbing",
+  "Structural"
+ ],
+ "persona": {
+  "roles": [
+   "ELE BIM modeller",
+   "Electrical BIM lead",
+   "Electrical BIM modeller"
+  ],
+  "options": [
+   "Architecture BIM lead",
+   "ELE BIM modeller",
+   "Electrical BIM lead",
+   "Electrical BIM modeller",
+   "HVAC BIM lead",
+   "HVAC BIM modeller",
+   "STRUC BIM modeller",
+   "Structural BIM lead"
+  ],
+  "people": [
+   {
+    "role": "ELE BIM modeller",
+    "contact": {
+     "role": "ELE BIM modeller",
+     "status": "not_established",
+     "people": [],
+     "pendingChange": [],
+     "note": "Contact not established: no document assigns a person to this role."
+    }
+   },
+   {
+    "role": "Electrical BIM lead",
+    "contact": {
+     "role": "Electrical BIM lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 08",
+       "personId": "P-008",
+       "email": "contact08@riverside.example",
+       "simulated": true,
+       "relationId": "830d7d6b51151cc4",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 9"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   {
+    "role": "Electrical BIM modeller",
+    "contact": {
+     "role": "Electrical BIM modeller",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 09",
+       "personId": "P-009",
+       "email": "contact09@riverside.example",
+       "simulated": true,
+       "relationId": "915636ce1789f14e",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 10"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   }
+  ],
+  "basis": "role names in the project's documents and registers"
+ },
+ "assessment": {
+  "mode": "scenario",
+  "assessmentDate": "2026-12-12",
+  "windowStart": "2026-12-12",
+  "windowEnd": "2027-01-22",
+  "period": "6w",
+  "periodLabel": "Next 6 weeks",
+  "timezone": "Europe/London",
+  "localToday": "2026-12-08",
+  "filters": {
+   "discipline": "Electrical"
+  }
+ },
+ "summary": {
+  "activities": 25,
+  "PASSES": 13,
+  "AT_RISK": 6,
+  "BLOCKED": 4,
+  "INSUFFICIENT_EVIDENCE": 2
+ },
+ "kpis": [
+  {
+   "id": "assigned",
+   "label": "Assigned modelling tasks",
+   "value": 4,
+   "ids": [
+    "WI-modellingTask-MT-011",
+    "WI-modellingTask-MT-012",
+    "WI-modellingTask-MT-013",
+    "WI-modellingTask-MT-015"
+   ]
+  },
+  {
+   "id": "corrections",
+   "label": "Model corrections",
+   "value": 3,
+   "ids": [
+    "WI-auditFinding-AF-108",
+    "WI-auditFinding-AF-104",
+    "WI-auditFinding-AF-109"
+   ]
+  },
+  {
+   "id": "missing",
+   "label": "Waiting for information",
+   "value": 2,
+   "ids": [
+    "WI-modellingTask-MT-011",
+    "WI-modellingTask-MT-012"
+   ]
+  },
+  {
+   "id": "unassigned",
+   "label": "Unassigned model findings",
+   "value": 0,
+   "ids": []
+  },
+  {
+   "id": "ready",
+   "label": "Tasks ready to proceed",
+   "value": 2,
+   "ids": [
+    "WI-modellingTask-MT-013",
+    "WI-modellingTask-MT-015"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "WI-auditFinding-AF-108",
+   "projectId": "riverside-vtt",
+   "sourceKind": "auditFinding",
+   "sourceId": "AF-108",
+   "type": "model_finding",
+   "title": "Distribution boards without a nominal current: 57 of 57 boards have FI_Tekninen.Nimellisvirta 0 or empty",
+   "status": "Open",
+   "deliveryState": null,
+   "due": null,
+   "overdue": false,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "Electrical BIM lead",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "07_Model_Audit_Register.csv",
+      "location": "AF-108 › Owner",
+      "excerpt": "Owner: Electrical BIM lead",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "Electrical BIM lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 08",
+       "personId": "P-008",
+       "email": "contact08@riverside.example",
+       "simulated": true,
+       "relationId": "830d7d6b51151cc4",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 9"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": null,
+   "activities": [
+    {
+     "id": "ACT-125",
+     "name": "Basement main switchboard and distribution boards",
+     "start": "2026-12-15",
+     "status": "BLOCKED",
+     "gate": "Advisory",
+     "classification": "risk",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    },
+    {
+     "id": "ACT-105",
+     "name": "Level_02 electrical installation (distribution boards and lighting)",
+     "start": "2026-12-16",
+     "status": "BLOCKED",
+     "gate": "Advisory",
+     "classification": "risk",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-105",
+     "kind": "activity",
+     "title": "Level_02 electrical installation (distribution boards and lighting)",
+     "status": null,
+     "done": false,
+     "owner": "Electrical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Advisory: Board ratings stated in the model"
+    },
+    {
+     "id": "ACT-125",
+     "kind": "activity",
+     "title": "Basement main switchboard and distribution boards",
+     "status": null,
+     "done": false,
+     "owner": "Electrical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Advisory"
+    },
+    {
+     "id": "ACT-110",
+     "kind": "activity",
+     "title": "Level_02 ceiling closure",
+     "status": null,
+     "done": false,
+     "owner": "Interiors package manager",
+     "depth": 2,
+     "link": "documented",
+     "linkLabel": "Predecessor exposure"
+    }
+   ],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 3,
+    "reasons": [
+     "puts ACT-125, ACT-105 at risk"
+    ],
+    "sortKey": "3|2026-12-15|AF-108"
+   },
+   "evidence": {
+    "provenance": "COMPUTED_FINDING",
+    "validation": "computed",
+    "source": "Platform data-quality observation (not a VTT requirement)",
+    "detail": "Distribution boards without a nominal current: 57 of 57 boards have FI_Tekninen.Nimellisvirta 0 or empty",
+    "refs": "IFC ELE V1; check DQ-ELE-02",
+    "updated": "2026-12-08T06:25:07.305Z"
+   },
+   "model": {
+    "kind": "auditFinding",
+    "globalIds": [
+     "1BFJi9GR9EgeQt8GQ9AUhL",
+     "1BFJi9GR9EgeQt8GQ9ASY$",
+     "1BFJi9GR9EgeQt8GQ9AYuy",
+     "1BFJi9GR9EgeQt8GQ9AWs2",
+     "1WxTmsBPD4Sf77udYi3J2P",
+     "1WxTmsBPD4Sf77udYi3J3x",
+     "1WxTmsBPD4Sf77udYi3J3n",
+     "1IIV9b5Dr84eaHsxik87Mo",
+     "3N5QrrVL56chghraBSbwdo",
+     "3N5QrrVL56chghraBSbwWJ",
+     "3$XGvzQVX2IO92jk20E4kJ",
+     "3$XGvzQVX2IO92jk20E2M_",
+     "3$XGvzQVX2IO92jk20E2MP",
+     "0YlieLMgD4O9YRLNjlwdJN",
+     "0YlieLMgD4O9YRLNjlwdJu",
+     "1T4Dk9Ojj9rOi06EMenZ3N",
+     "1T4Dk9Ojj9rOi06EMenZ3G",
+     "0v5ZMY9z92W9XFjubzgo4H",
+     "0v5ZMY9z92W9XFjubzgo4t",
+     "03k$lofl1AlwgVg6JePWUa",
+     "29TNjzyaLFhP4y0nNcCYsr",
+     "2Nl2KpUg9CfPXj33hGJG3g",
+     "1uPDbvw6L0MgNr4AW2hEsV",
+     "1uPDbvw6L0MgNr4AW2hEs_",
+     "1uPDbvw6L0MgNr4AW2hEsX"
+    ],
+    "model": "ELE",
+    "revisions": [
+     "V1"
+    ]
+   },
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": "DQ-ELE-02",
+    "documentNumber": null,
+    "revision": "V1",
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": null,
+    "checkResult": "Fail"
+   },
+   "role": {
+    "id": "bim-modeller",
+    "relevance": "model correction assigned to you",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "View affected elements",
+      "kind": "model"
+     },
+     {
+      "label": "Draft clarification request",
+      "kind": "draft",
+      "draftType": "clarification"
+     },
+     {
+      "label": "Identify responsible engineer",
+      "kind": "navigate"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-auditFinding-AF-104",
+   "projectId": "riverside-vtt",
+   "sourceKind": "auditFinding",
+   "sourceId": "AF-104",
+   "type": "model_finding",
+   "title": "Storey names and elevations (N2000): Merenpinta +0; 00_Kellari +51.7; 01_Kerros +55.5; 02_Kerros +59.7; 03_Kerros +63.65; 04_Kerros +67.6; 05_Kerros +71.92 · Deviations: Kellari +51.700: named \"00_Kellari\" in the model",
+   "status": "Correction requested",
+   "deliveryState": null,
+   "due": "2026-12-14",
+   "overdue": false,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "Electrical BIM lead",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "07_Model_Audit_Register.csv",
+      "location": "AF-104 › Owner",
+      "excerpt": "Owner: Electrical BIM lead",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "Electrical BIM lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 08",
+       "personId": "P-008",
+       "email": "contact08@riverside.example",
+       "simulated": true,
+       "relationId": "830d7d6b51151cc4",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 9"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": null,
+   "activities": [],
+   "upstream": [],
+   "downstream": [],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 4,
+    "reasons": [
+     "due 2026-12-14 (in 2 days)"
+    ],
+    "sortKey": "4|2026-12-14|AF-104"
+   },
+   "evidence": {
+    "provenance": "COMPUTED_FINDING",
+    "validation": "computed",
+    "source": "ELE_NordicLCA_Office_Concrete_BuildingPermit_BIM_Specification.pdf",
+    "detail": "Storey names and elevations (N2000): Merenpinta +0; 00_Kellari +51.7; 01_Kerros +55.5; 02_Kerros +59.7; 03_Kerros +63.65; 04_Kerros +67.6; 05_Kerros +71.92 · Deviations: Kellari +51.700: named \"00_Kellari\" in the model",
+    "refs": "ELE_NordicLCA_Office_Concrete_BuildingPermit_BIM_Specification.pdf p1; IFC ELE V1; check CHK-VTT-ELE-02",
+    "updated": "2026-12-08T06:25:07.305Z"
+   },
+   "model": {
+    "kind": "auditFinding",
+    "globalIds": [
+     "1GTbHtXob9CRvQSTI5Ur_o"
+    ],
+    "model": "ELE",
+    "revisions": [
+     "V1"
+    ]
+   },
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": "VTT-ELE-02",
+    "documentNumber": null,
+    "revision": "V1",
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": null,
+    "checkResult": "Fail"
+   },
+   "role": {
+    "id": "bim-modeller",
+    "relevance": "model correction assigned to you",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "View affected elements",
+      "kind": "model"
+     },
+     {
+      "label": "Draft clarification request",
+      "kind": "draft",
+      "draftType": "clarification"
+     },
+     {
+      "label": "Identify responsible engineer",
+      "kind": "navigate"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-modellingTask-MT-011",
+   "projectId": "riverside-vtt",
+   "sourceKind": "modellingTask",
+   "sourceId": "MT-011",
+   "type": "modelling_task",
+   "title": "Provide nominal current for the Level_02 distribution boards (RKE01 × 4)",
+   "status": "Waiting for input",
+   "deliveryState": null,
+   "due": "2026-12-14",
+   "overdue": false,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "ELE BIM modeller",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "08_Modelling_Task_Register.csv",
+      "location": "MT-011 › Owner",
+      "excerpt": "Owner: ELE BIM modeller",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "ELE BIM modeller",
+     "status": "not_established",
+     "people": [],
+     "pendingChange": [],
+     "note": "Contact not established: no document assigns a person to this role."
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": null,
+   "activities": [],
+   "upstream": [
+    {
+     "id": "DI-003",
+     "kind": "designInput",
+     "title": "Electrical equipment selection (distribution board ratings)",
+     "status": "Incomplete",
+     "done": false,
+     "owner": "Electrical design engineer",
+     "depth": 1,
+     "link": "documented",
+     "linkLabel": "Equipment selection"
+    },
+    {
+     "id": "DI-002",
+     "kind": "designInput",
+     "title": "Electrical load calculation",
+     "status": "Incomplete",
+     "done": false,
+     "owner": "Electrical design engineer",
+     "depth": 2,
+     "link": "awaiting engineering confirmation",
+     "linkLabel": "Load calculation"
+    },
+    {
+     "id": "DI-001",
+     "kind": "designInput",
+     "title": "HVAC device electrical input power (HVAC 1100 device schedule)",
+     "status": "Incomplete",
+     "done": false,
+     "owner": "Mechanical design lead",
+     "depth": 3,
+     "link": "awaiting engineering confirmation",
+     "linkLabel": "Confirmed equipment ratings"
+    }
+   ],
+   "downstream": [],
+   "unconfirmedLinks": true,
+   "priority": {
+    "tier": 4,
+    "reasons": [
+     "due 2026-12-14 (in 2 days)"
+    ],
+    "sortKey": "4|2026-12-14|MT-011"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "simulated workflow record",
+    "source": "08_Modelling_Task_Register.csv",
+    "detail": null,
+    "refs": "Related AF-108, DQ-ELE-02",
+    "updated": "2026-12-08T06:25:07.307Z"
+   },
+   "model": {
+    "kind": "modellingTask",
+    "globalIds": [
+     "3Sg96Yq1H0KeIY_4TWSz7a",
+     "3Sg96Yq1H0KeIY_4TWSz7S",
+     "3Sg96Yq1H0KeIY_4TWSz7V",
+     "3Sg96Yq1H0KeIY_4TWSz7U"
+    ],
+    "model": "ELE",
+    "revisions": []
+   },
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": "DQ-ELE-02",
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": [
+     "DI-003"
+    ],
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": "Level_02",
+    "checkResult": null
+   },
+   "role": {
+    "id": "bim-modeller",
+    "relevance": "assigned modelling task",
+    "mine": true,
+    "receiving": true,
+    "actions": [
+     {
+      "label": "View affected elements",
+      "kind": "model"
+     },
+     {
+      "label": "Draft clarification request",
+      "kind": "draft",
+      "draftType": "clarification"
+     },
+     {
+      "label": "Identify responsible engineer",
+      "kind": "navigate"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-modellingTask-MT-012",
+   "projectId": "riverside-vtt",
+   "sourceKind": "modellingTask",
+   "sourceId": "MT-012",
+   "type": "modelling_task",
+   "title": "Investigate computed clash CL-042 (Tikashylly Nollakulma (ELE) vs Pyöreä kanava FeZn (HVAC) · 309TK01 (WC:t vasen))",
+   "status": "Waiting for input",
+   "deliveryState": null,
+   "due": "2026-12-14",
+   "overdue": false,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "ELE BIM modeller",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "08_Modelling_Task_Register.csv",
+      "location": "MT-012 › Owner",
+      "excerpt": "Owner: ELE BIM modeller",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "ELE BIM modeller",
+     "status": "not_established",
+     "people": [],
+     "pendingChange": [],
+     "note": "Contact not established: no document assigns a person to this role."
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": null,
+   "activities": [],
+   "upstream": [],
+   "downstream": [],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 4,
+    "reasons": [
+     "due 2026-12-14 (in 2 days)"
+    ],
+    "sortKey": "4|2026-12-14|MT-012"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "simulated workflow record",
+    "source": "08_Modelling_Task_Register.csv",
+    "detail": null,
+    "refs": "Related CL-042",
+    "updated": "2026-12-08T06:25:07.307Z"
+   },
+   "model": {
+    "kind": "modellingTask",
+    "globalIds": [
+     "3Sg96Yq1H0KeIY_4TWSz1r",
+     "1Cp59M6_b0$xo8BynuR0XS"
+    ],
+    "model": "ELE",
+    "revisions": []
+   },
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": [
+     "CL-042"
+    ],
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": "Level_02",
+    "checkResult": null
+   },
+   "role": {
+    "id": "bim-modeller",
+    "relevance": "assigned modelling task",
+    "mine": true,
+    "receiving": true,
+    "actions": [
+     {
+      "label": "View affected elements",
+      "kind": "model"
+     },
+     {
+      "label": "Draft clarification request",
+      "kind": "draft",
+      "draftType": "clarification"
+     },
+     {
+      "label": "Identify responsible engineer",
+      "kind": "navigate"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-modellingTask-MT-013",
+   "projectId": "riverside-vtt",
+   "sourceKind": "modellingTask",
+   "sourceId": "MT-013",
+   "type": "modelling_task",
+   "title": "Rename the basement storey 00_Kellari → Kellari (ELE and HVAC)",
+   "status": "Ready",
+   "deliveryState": null,
+   "due": "2026-12-14",
+   "overdue": false,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "ELE BIM modeller",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "08_Modelling_Task_Register.csv",
+      "location": "MT-013 › Owner",
+      "excerpt": "Owner: ELE BIM modeller",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "ELE BIM modeller",
+     "status": "not_established",
+     "people": [],
+     "pendingChange": [],
+     "note": "Contact not established: no document assigns a person to this role."
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": null,
+   "activities": [],
+   "upstream": [],
+   "downstream": [],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 4,
+    "reasons": [
+     "due 2026-12-14 (in 2 days)"
+    ],
+    "sortKey": "4|2026-12-14|MT-013"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "simulated workflow record",
+    "source": "08_Modelling_Task_Register.csv",
+    "detail": null,
+    "refs": "Related AF-104, VTT-ELE-02",
+    "updated": "2026-12-08T06:25:07.307Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": "VTT-ELE-02",
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": "Basement",
+    "checkResult": null
+   },
+   "role": {
+    "id": "bim-modeller",
+    "relevance": "assigned modelling task",
+    "mine": true,
+    "receiving": true,
+    "actions": [
+     {
+      "label": "View affected elements",
+      "kind": "model"
+     },
+     {
+      "label": "Draft clarification request",
+      "kind": "draft",
+      "draftType": "clarification"
+     },
+     {
+      "label": "Identify responsible engineer",
+      "kind": "navigate"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-auditFinding-AF-109",
+   "projectId": "riverside-vtt",
+   "sourceKind": "auditFinding",
+   "sourceId": "AF-109",
+   "type": "model_finding",
+   "title": "Unique device code or status is a template placeholder: 3471 of 3477 components carry the placeholder \"Laitetunnus, yksilöllinen\" or \"Status\"",
+   "status": "Correction requested",
+   "deliveryState": null,
+   "due": "2027-01-08",
+   "overdue": false,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "Electrical BIM lead",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "07_Model_Audit_Register.csv",
+      "location": "AF-109 › Owner",
+      "excerpt": "Owner: Electrical BIM lead",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "Electrical BIM lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 08",
+       "personId": "P-008",
+       "email": "contact08@riverside.example",
+       "simulated": true,
+       "relationId": "830d7d6b51151cc4",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 9"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": null,
+   "activities": [],
+   "upstream": [],
+   "downstream": [],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 4,
+    "reasons": [
+     "due 2027-01-08 (in 27 days)"
+    ],
+    "sortKey": "4|2027-01-08|AF-109"
+   },
+   "evidence": {
+    "provenance": "COMPUTED_FINDING",
+    "validation": "computed",
+    "source": "Platform data-quality observation (not a VTT requirement)",
+    "detail": "Unique device code or status is a template placeholder: 3471 of 3477 components carry the placeholder \"Laitetunnus, yksilöllinen\" or \"Status\"",
+    "refs": "IFC ELE V1; check DQ-ELE-01",
+    "updated": "2026-12-08T06:25:07.305Z"
+   },
+   "model": {
+    "kind": "auditFinding",
+    "globalIds": [
+     "3B_HSwvvv2twUmnPkefFAX",
+     "3B_HSwvvv2twUmnPkefFAf",
+     "3B_HSwvvv2twUmnPkefFBH",
+     "3B_HSwvvv2twUmnPkefFBj",
+     "3B_HSwvvv2twUmnPkefFBi",
+     "3B_HSwvvv2twUmnPkefFBl",
+     "3B_HSwvvv2twUmnPkefFCI",
+     "3B_HSwvvv2twUmnPkefFCT",
+     "3B_HSwvvv2twUmnPkefFCS",
+     "3B_HSwvvv2twUmnPkefFC3",
+     "3B_HSwvvv2twUmnPkefFC2",
+     "3B_HSwvvv2twUmnPkefFCD",
+     "0WbhfHjpX4jR9wZt7NHjzk",
+     "0WbhfHjpX4jR9wZt7NHjzg",
+     "0WbhfHjpX4jR9wZt7NHjyI",
+     "0WbhfHjpX4jR9wZt7NHjyU",
+     "0WbhfHjpX4jR9wZt7NHjyu",
+     "0WbhfHjpX4jR9wZt7NHjya",
+     "0WbhfHjpX4jR9wZt7NHjyW",
+     "0WbhfHjpX4jR9wZt7NHjye",
+     "0WbhfHjpX4jR9wZt7NHj$C",
+     "0WbhfHjpX4jR9wZt7NHj$8",
+     "0WbhfHjpX4jR9wZt7NHj$w",
+     "0WbhfHjpX4jR9wZt7NHj$c",
+     "0WbhfHjpX4jR9wZt7NHj$f"
+    ],
+    "model": "ELE",
+    "revisions": [
+     "V1"
+    ]
+   },
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": "DQ-ELE-01",
+    "documentNumber": null,
+    "revision": "V1",
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": null,
+    "checkResult": "Fail"
+   },
+   "role": {
+    "id": "bim-modeller",
+    "relevance": "model correction assigned to you",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "View affected elements",
+      "kind": "model"
+     },
+     {
+      "label": "Draft clarification request",
+      "kind": "draft",
+      "draftType": "clarification"
+     },
+     {
+      "label": "Identify responsible engineer",
+      "kind": "navigate"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-modellingTask-MT-015",
+   "projectId": "riverside-vtt",
+   "sourceKind": "modellingTask",
+   "sourceId": "MT-015",
+   "type": "modelling_task",
+   "title": "Replace placeholder unique device codes (ELE)",
+   "status": "Ready",
+   "deliveryState": null,
+   "due": "2027-01-08",
+   "overdue": false,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "ELE BIM modeller",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "08_Modelling_Task_Register.csv",
+      "location": "MT-015 › Owner",
+      "excerpt": "Owner: ELE BIM modeller",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "ELE BIM modeller",
+     "status": "not_established",
+     "people": [],
+     "pendingChange": [],
+     "note": "Contact not established: no document assigns a person to this role."
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": null,
+   "activities": [],
+   "upstream": [],
+   "downstream": [],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 4,
+    "reasons": [
+     "due 2027-01-08 (in 27 days)"
+    ],
+    "sortKey": "4|2027-01-08|MT-015"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "simulated workflow record",
+    "source": "08_Modelling_Task_Register.csv",
+    "detail": null,
+    "refs": "Related AF-109, DQ-ELE-01",
+    "updated": "2026-12-08T06:25:07.307Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": "DQ-ELE-01",
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "bim-modeller",
+    "relevance": "assigned modelling task",
+    "mine": true,
+    "receiving": true,
+    "actions": [
+     {
+      "label": "View affected elements",
+      "kind": "model"
+     },
+     {
+      "label": "Draft clarification request",
+      "kind": "draft",
+      "draftType": "clarification"
+     },
+     {
+      "label": "Identify responsible engineer",
+      "kind": "navigate"
+     }
+    ]
+   }
+  }
+ ],
+ "waiting": {
+  "forOthers": [
+   {
+    "via": "documented exchange",
+    "item": "WI-designInput-DI-003",
+    "required": "Electrical equipment selection (distribution board ratings)",
+    "provider": "Electrical design engineer",
+    "providerBasis": "documented",
+    "contact": {
+     "role": "Electrical design engineer",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 10",
+       "personId": "P-010",
+       "email": "contact10@riverside.example",
+       "simulated": true,
+       "relationId": "7bc6e497447c72c1",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 11"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    },
+    "requiredBy": "2026-12-08",
+    "status": "Incomplete",
+    "affected": [
+     "DEL-025"
+    ],
+    "impact": [
+     "ACT-105",
+     "ACT-118",
+     "ACT-125",
+     "ACT-110"
+    ],
+    "validation": "documented",
+    "operational": "applicability awaiting engineering confirmation",
+    "action": "Draft information request"
+   }
+  ],
+  "forMe": [
+   {
+    "item": "WI-deliverable-DEL-025",
+    "expected": "Electrical IFC model (whole building), accepted for installation",
+    "receivers": [
+     "Electrical package manager"
+    ],
+    "requiredBy": "2026-12-15",
+    "status": "Submitted",
+    "exposure": [
+     "ACT-125",
+     "ACT-105",
+     "ACT-118",
+     "ACT-105",
+     "ACT-118",
+     "ACT-125",
+     "ACT-110"
+    ],
+    "validation": "documented",
+    "operational": "applicability awaiting engineering confirmation",
+    "action": "Provide the information or agree a date"
+   }
+  ],
+  "note": null
+ },
+ "provenance": {
+  "COMPUTED_FINDING": 3,
+  "SIMULATED_WORKFLOW": 4
+ },
+ "canEdit": true
+}

@@ -1,0 +1,157 @@
+{
+  "schedules": [
+    {
+      "file": "HC-Electrical-Load-Schedule.csv",
+      "version": 1,
+      "tables": 1,
+      "rows": 7,
+      "ms": 1,
+      "rssDeltaMb": 0
+    },
+    {
+      "file": "HC-Mechanical-Equipment-Schedule.xlsx",
+      "version": 2,
+      "tables": 4,
+      "rows": 9,
+      "ms": 27,
+      "rssDeltaMb": 1.6
+    },
+    {
+      "file": "HC-Plant-Equipment-Schedule.pdf",
+      "version": 1,
+      "tables": 2,
+      "rows": 5,
+      "ms": 240,
+      "rssDeltaMb": 38
+    }
+  ],
+  "api": [
+    {
+      "path": "/intel/equipment/register",
+      "ms": 51,
+      "status": 200
+    },
+    {
+      "path": "/intel/equipment/gaps",
+      "ms": 44,
+      "status": 200
+    },
+    {
+      "path": "/intel/equipment/matches",
+      "ms": 5,
+      "status": 200
+    },
+    {
+      "path": "/intel/equipment/comparison",
+      "ms": 15,
+      "status": 200
+    },
+    {
+      "path": "/intel/equipment/equipment/AHU1",
+      "ms": 56,
+      "status": 200
+    }
+  ],
+  "equipmentRuleRuns": [
+    {
+      "rule": "RL-002",
+      "ms": 1,
+      "totals": {
+        "applicable": 2,
+        "passed": 2,
+        "failed": 0,
+        "insufficient": 0,
+        "notApplicable": 0,
+        "errors": 0
+      }
+    },
+    {
+      "rule": "RL-001",
+      "ms": 1,
+      "totals": {
+        "applicable": 3,
+        "passed": 1,
+        "failed": 1,
+        "insufficient": 1,
+        "notApplicable": 0,
+        "errors": 0
+      }
+    },
+    {
+      "rule": "RL-002",
+      "ms": 0,
+      "totals": {
+        "applicable": 2,
+        "passed": 1,
+        "failed": 1,
+        "insufficient": 0,
+        "notApplicable": 0,
+        "errors": 0
+      }
+    },
+    {
+      "rule": "RL-001",
+      "ms": 1,
+      "totals": {
+        "applicable": 3,
+        "passed": 2,
+        "failed": 1,
+        "insufficient": 0,
+        "notApplicable": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "aiMapping": {
+    "requests": 7,
+    "totalMs": 38695,
+    "perTable": [
+      {
+        "table": "HC-Electrical-Load-Schedule.csv › HC-Electrical-Load-Schedule.csv",
+        "ms": 8200
+      },
+      {
+        "table": "HC-Mechanical-Equipment-Schedule.xlsx › Air Handling Units",
+        "ms": 5046
+      },
+      {
+        "table": "HC-Mechanical-Equipment-Schedule.xlsx › Pumps",
+        "ms": 7899
+      },
+      {
+        "table": "HC-Mechanical-Equipment-Schedule.xlsx › Extract fans",
+        "ms": 4201
+      },
+      {
+        "table": "HC-Mechanical-Equipment-Schedule.xlsx › Fan coil units",
+        "ms": 4632
+      },
+      {
+        "table": "HC-Plant-Equipment-Schedule.pdf › Air handling units design data",
+        "ms": 4696
+      },
+      {
+        "table": "HC-Plant-Equipment-Schedule.pdf › Pumps",
+        "ms": 4021
+      }
+    ],
+    "repeatRequestCached": true,
+    "sent": "headers, units and up to 5 sample values per column; no IFC data, no full rows"
+  },
+  "vtt": {
+    "unconfiguredMs": 368,
+    "profiledMs": 141,
+    "records": 207,
+    "rssMb": 177.8,
+    "matching": {
+      "federatedElements": 68423,
+      "loadMs": 1048,
+      "matchMs": 168,
+      "rssMb": 625.3,
+      "statuses": {
+        "unmatched": 207
+      },
+      "examples": []
+    }
+  }
+}

@@ -1,0 +1,6 @@
+Input ID,Input / decision,Type,Discipline,Status,Revision used,Depends on,Responsible (role),Authorised approver (role),Required by,Promised date,Approved on
+DI-001,Mechanical equipment schedule (confirmed ratings),Input,HVAC,Missing,,,Mechanical design lead,,2026-12-01,,
+DI-002,Electrical load calculation,Calculation,Electrical,Incomplete,Draft B,DI-001,Electrical design engineer,Electrical engineer of record,2026-12-04,,
+DI-003,Electrical equipment selection,Decision,Electrical,Incomplete,,DI-002,Electrical design engineer,Electrical engineer of record,2026-12-08,,
+DI-004,Level 3 lighting design,Calculation,Electrical,Approved,Rev 2,,Electrical design engineer,Electrical engineer of record,,,2026-12-02
+DI-005,Level 5 lighting calculation,Calculation,Electrical,Pending approval,Rev 1,,Electrical design engineer,Electrical engineer of record,2027-01-08,2027-01-12,

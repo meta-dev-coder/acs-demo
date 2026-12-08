@@ -1,0 +1,3 @@
+Activity ID,Activity,Discipline,Level / zone,Planned start,Duration (days),Responsible team,Predecessors
+HC-1010,Install AHU-01 and AHU-02,Mechanical,First Floor,2027-03-01,5,Services contractor,
+HC-1020,First fix ductwork Ground Floor,Mechanical,Ground Floor,2027-03-08,10,Services contractor,HC-1010

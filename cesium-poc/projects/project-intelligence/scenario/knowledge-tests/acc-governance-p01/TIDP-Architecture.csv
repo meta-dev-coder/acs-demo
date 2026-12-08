@@ -1,0 +1,10 @@
+Deliverable ID,Deliverable,Discipline,Type,Document number,Required revision,Intended use,Contractual due date,Site need date,Promised recovery date,Acceptance status,Accepted on,Accepted by (role),Responsible team,Responsible owner (role),Expected ACC file name,Depends on (design inputs)
+DEL-011,Level 1 architectural set-out drawing,Architecture,Drawing,ARK-L01-001,P04,Construction,2026-11-20,2026-12-14,,Accepted,2026-11-24,Information manager,Architecture,,,
+DEL-014,Level 1 reflected ceiling plan,Architecture,Drawing,ARK-L01-020,P02,Construction,2026-12-01,2026-12-21,,Accepted,2026-12-03,Information manager,Architecture,,,
+DEL-015,Level 1 finishes schedule,Architecture,Schedule,ARK-L01-030,P02,Construction,2026-12-04,2026-12-22,,Accepted,2026-12-07,Information manager,Architecture,,,
+DEL-028,Level 2 reflected ceiling plan,Architecture,Drawing,ARK-L02-020,P02,Construction,2026-12-04,2026-12-20,,Accepted,2026-12-08,Information manager,Architecture,,,
+DEL-031,Level 3 partition layout,Architecture,Drawing,ARK-L03-010,P02,Construction,2026-12-01,2026-12-18,,Accepted,2026-12-04,Information manager,Architecture,,,
+DEL-043,Level 4 partition layout,Architecture,Drawing,ARK-L04-010,P01,Construction,2026-12-09,2027-01-13,,Accepted,2026-12-10,Information manager,Architecture,,,
+DEL-044,Level 4 reflected ceiling plan,Architecture,Drawing,ARK-L04-020,P01,Construction,2026-12-10,2027-01-21,,Accepted,2026-12-11,Information manager,Architecture,,,
+DEL-051,Level 5 façade shop drawings,Architecture,Drawing,FAC-L05-001,P03,Construction,2026-12-01,2027-01-14,,Accepted,2026-12-05,Information manager,Façade,,,
+DEL-072,Architecture BIM specification,Architecture,Specification,,,Construction,2026-11-15,2026-12-14,,Unknown,,,Architecture,BIM manager,BIM_Specification_ARK_NordicLCA_Office_Concrete_BuildingPermit.pdf,

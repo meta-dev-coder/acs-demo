@@ -1,0 +1,212 @@
+[
+  {
+    "step": "after restart: stale?",
+    "stale": [
+      [
+        "RL-002",
+        []
+      ],
+      [
+        "RL-003",
+        []
+      ],
+      [
+        "RL-004",
+        []
+      ],
+      [
+        "RL-006",
+        []
+      ],
+      [
+        "RL-007",
+        []
+      ],
+      [
+        "RL-008",
+        []
+      ]
+    ]
+  },
+  {
+    "step": "publish spec RevD",
+    "mock": true,
+    "name": "HC-BIM-Requirements.docx",
+    "label": "RevD",
+    "versionId": "urn:mock:b.mock-harbourview-rq:02%20Specifications%2FHC-BIM-Requirements.docx?version=2",
+    "versionNumber": 2,
+    "__status": 200
+  },
+  {
+    "step": "re-read specifications",
+    "results": [
+      {
+        "file": "HC-BIM-Requirements.docx",
+        "version": "version=2",
+        "changes": {
+          "added": [],
+          "changed": [
+            "RQ-460883e5da"
+          ],
+          "unchanged": [
+            "RQ-ec00422d3c",
+            "RQ-5a06c10329",
+            "RQ-4a90e63019",
+            "RQ-efe3ec945b",
+            "RQ-a4c978c467",
+            "RQ-4102ec0ffb",
+            "RQ-5445f28bfa",
+            "RQ-4040dc1e3b",
+            "RQ-37c2ca8362",
+            "RQ-ffd9cd86d7",
+            "RQ-5ff229a91f"
+          ],
+          "removed": []
+        }
+      },
+      {
+        "file": "HC-Fire-Strategy-Requirements.xlsx",
+        "version": "version=1",
+        "changes": {
+          "added": [],
+          "changed": [],
+          "unchanged": [
+            "RQ-2fbfe5161a",
+            "RQ-86ff573a09"
+          ],
+          "removed": []
+        }
+      }
+    ]
+  },
+  {
+    "step": "changed requirements",
+    "changed": [
+      {
+        "id": "RQ-460883e5da",
+        "from": "Every electrical panel must have a unique asset identifier.",
+        "to": "Every electrical panel must have a unique asset identifier in the format EL-NNNN.",
+        "fileName": "HC-BIM-Requirements.docx"
+      }
+    ]
+  },
+  {
+    "step": "panel requirement now",
+    "id": "RQ-460883e5da",
+    "text": "Every electrical panel must have a unique asset identifier in the format EL-NNNN.",
+    "previousText": "Every electrical panel must have a unique asset identifier.",
+    "rules": [
+      {
+        "id": "RL-003",
+        "version": 1,
+        "status": "requires_revalidation"
+      }
+    ]
+  },
+  {
+    "step": "RL-003 versions",
+    "versions": [
+      {
+        "v": 1,
+        "status": "requires_revalidation",
+        "decidedBy": "system"
+      }
+    ]
+  },
+  {
+    "step": "RL-003 result",
+    "rule": {
+      "id": "RL-003",
+      "version": 1,
+      "title": "Electrical panels must have a unique asset identifier",
+      "status": "requires_revalidation",
+      "requirementId": "RQ-460883e5da",
+      "severity": "mandatory"
+    },
+    "stale": [
+      "the source requirement changed: the rule needs revalidation"
+    ],
+    "run": "RUN-mxe77hwd-487e92",
+    "totals": {
+      "applicable": 4,
+      "passed": 4,
+      "failed": 0,
+      "insufficient": 0,
+      "notApplicable": 0,
+      "errors": 0
+    }
+  },
+  {
+    "step": "finding",
+    "vf": {
+      "id": "VF-RL-003-MEP",
+      "status": "Cleared"
+    }
+  },
+  {
+    "step": "audit",
+    "audit": [
+      {
+        "id": 26,
+        "project_id": "harbourview-clinic-requirements",
+        "at": "2026-12-08T04:14:04.006Z",
+        "by": "APS app access (no named user) (local administrator session)",
+        "action": "submit",
+        "item": "RL-003 v1",
+        "detail": null,
+        "note": null
+      },
+      {
+        "id": 25,
+        "project_id": "harbourview-clinic-requirements",
+        "at": "2026-12-08T04:14:04.004Z",
+        "by": "APS app access (no named user) (local administrator session)",
+        "action": "clarifications_resolved",
+        "item": "RL-003 v1",
+        "detail": {
+          "resolutions": [
+            {
+              "question": "The project mapping 'asset_identifier' is used. It is expected to resolve to HC_AssetData.AssetID (instance level), the only candidate in the MEP model. Please confirm the mapping.",
+              "resolution": "Mapping asset_identifier → HC_AssetData.AssetID (instance) confirmed: 100% coverage on IfcElectricDistributionBoard, samples EL-0001 / EL-0004."
+            },
+            {
+              "question": "'Electrical panel' is interpreted as all IfcElectricDistributionBoard elements. Please confirm whether any predefined types should be excluded, such as consumer units or switchboards.",
+              "resolution": "HC-MEP-RQ holds four IfcElectricDistributionBoard elements (DB-01…DB-04), all distribution panels; none is excluded."
+            },
+            {
+              "question": "Uniqueness is checked across the whole project. Please confirm whether it should instead be limited to the MEP model.",
+              "resolution": "An asset identifier identifies the asset in the project asset register, so uniqueness is project-wide. (Only HC-MEP-RQ has panels, so the result is the same at model level.)"
+            },
+            {
+              "question": "1 of the 4 distribution boards currently has an empty AssetID, so it will fail this rule.",
+              "resolution": "Informational: DB-03 has AssetID null and is expected to fail."
+            }
+          ]
+        },
+        "note": null
+      },
+      {
+        "id": 24,
+        "project_id": "harbourview-clinic-requirements",
+        "at": "2026-12-08T04:14:04.003Z",
+        "by": "APS app access (no named user) (local administrator session)",
+        "action": "edit",
+        "item": "RL-003 v1",
+        "detail": null,
+        "note": null
+      },
+      {
+        "id": 10,
+        "project_id": "harbourview-clinic-requirements",
+        "at": "2026-12-08T04:01:42.441Z",
+        "by": "APS app access (no named user) (local administrator session)",
+        "action": "create",
+        "item": "RL-003 v1",
+        "detail": {
+          "origin": "ai:claude-opus-5-5"
+        },
+        "note": null
+      }
+    ]
+  }
+]

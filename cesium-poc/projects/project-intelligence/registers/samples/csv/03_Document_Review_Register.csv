@@ -1,0 +1,18 @@
+Review ID,Deliverable ID,Document number,Document title,Revision,Intended use,Review status,Reviewer (role),Submitted on,Required release date,Promised decision date,Decided on,Supersedes revision,Superseded revision recipients,Replacement acknowledged,Evidence reference
+RV-010,DEL-013,ELE-L01-001,Level 1 electrical layout,P04,Construction,Superseded,Electrical design lead,2026-11-10,,,2026-11-30,,Electrical subcontractor; Site team,Yes,
+RV-011,DEL-011,ARK-L01-001,Level 1 architectural set-out,P04,Construction,Approved,Architect of record,2026-11-20,,,2026-11-24,,,,Review register (synthetic)
+RV-012,DEL-012,PLU-L01-001,Level 1 plumbing layout,P03,Construction,Approved,Plumbing design lead,2026-11-25,,,2026-11-27,,,,Review register (synthetic)
+RV-013,DEL-013,ELE-L01-001,Level 1 electrical layout,P05,Construction,Approved,Electrical design lead,2026-11-25,,,2026-11-30,P04,Electrical subcontractor; Site team,Yes,Review register (synthetic)
+RV-014,DEL-014,ARK-L01-020,Level 1 reflected ceiling plan,P02,Construction,Approved,Architect of record,2026-12-01,,,2026-12-03,,,,Review register (synthetic)
+RV-021,DEL-021,ELE-L02-001,Level 2 electrical layout,P03,Construction,Pending approval,Electrical design lead,2026-12-05,2026-12-12,,,P02,Electrical subcontractor; Site team,No,
+RV-022,DEL-022,ELE-L02-002,Level 2 single-line diagram,P02,Construction,Pending approval,Electrical engineer of record,2026-12-05,2026-12-12,,,P01,Electrical subcontractor,No,
+RV-023,DEL-023,FP-L02-001,Level 2 sprinkler layout,P03,Construction,Approved,Fire engineer,2026-11-28,,,2026-12-02,,,,Review register (synthetic)
+RV-024,DEL-024,PLU-L02-001,Level 2 plumbing layout,P02,Construction,Approved,Plumbing design lead,2026-11-28,,,2026-12-02,,,,Review register (synthetic)
+RV-027,DEL-027,HVAC-L02-001,Level 2 HVAC layout,P03,Construction,Pending approval,Mechanical design lead,2026-12-08,2026-12-16,2026-12-15,,,,,
+RV-031,DEL-031,ARK-L03-010,Level 3 partition layout,P02,Construction,Approved with comments,Architect of record,2026-12-01,,,2026-12-04,,,,Review register (synthetic)
+RV-032,DEL-032,ELE-L03-001,Level 3 electrical layout,P02,Construction,Pending approval,Electrical design lead,2026-12-11,2027-01-02,2026-12-30,,,,,
+RV-041,DEL-041,FP-L04-001,Level 4 sprinkler layout,P01,Construction,Approved,Fire engineer,2026-12-09,,,2026-12-11,,,,Review register (synthetic)
+RV-043,DEL-043,ARK-L04-010,Level 4 partition layout,P01,Construction,Approved,Architect of record,2026-12-08,,,2026-12-10,,,,Review register (synthetic)
+RV-051,DEL-051,FAC-L05-001,Level 5 façade shop drawings,P03,Construction,Approved,Façade engineer,2026-12-01,,,2026-12-05,,,,Review register (synthetic)
+RV-052,DEL-052,HVAC-L05-001,Level 5 HVAC layout,P02,Construction,Approved,Mechanical design lead,2026-12-08,,,2026-12-10,,,,Review register (synthetic)
+RV-061,DEL-061,HVAC-RF-001,Roof plant layout,P02,Construction,Approved,Mechanical design lead,2026-12-01,,,2026-12-04,,,,Review register (synthetic)

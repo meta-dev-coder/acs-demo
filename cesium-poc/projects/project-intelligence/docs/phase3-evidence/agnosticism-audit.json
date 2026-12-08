@@ -1,0 +1,273 @@
+{
+ "ranAt": "2026-12-08T06:27:49.257Z",
+ "fixture": "scenario/agnostic-harbourview",
+ "results": [
+  {
+   "area": "discovery",
+   "step": "inventory record per file (kind, discipline, CDE state)",
+   "verdict": "partial",
+   "detail": [
+    "HC-ARC-M3-0001.ifc: kind=IFC model, discipline=Architecture (folder), cde=WIP",
+    "HC-STR-M3-0001.ifc: kind=IFC model, discipline=Structural (folder), cde=WIP",
+    "HC-MEP-M3-0001.ifc: kind=IFC model, discipline=MEP / Building Services (folder), cde=WIP",
+    "HC-BIM-Requirements-RevB.pdf: kind=Specification, discipline=none (-), cde=none",
+    "HC-Mechanical-Equipment-Schedule-RevC.xlsx: kind=Schedule, discipline=MEP / Building Services (folder), cde=none",
+    "HC-Team-Directory.csv: kind=Spreadsheet, discipline=none (-), cde=none"
+   ]
+  },
+  {
+   "area": "discovery",
+   "step": "locate the project's IFC models for conversion (locatePrimaryModels)",
+   "verdict": "works",
+   "detail": "Product path: 3 IFC candidates discovered in the (MOCK) ACC project; configured as ARC (Architecture) ready, STR (Structural) ready, MEP (MEP / Building Services) ready through PUT /models and POST /models/CODE/prepare. No file-name list."
+  },
+  {
+   "area": "ifc",
+   "step": "convert HC-ARC-M3-0001.ifc",
+   "verdict": "works",
+   "detail": "13 elements, 4 with geometry; classes IfcWall, IfcDoor, IfcSpace, IfcSite, IfcBuildingStorey, IfcBuilding; property sets read: Pset_DoorCommon"
+  },
+  {
+   "area": "levels",
+   "step": "storeys of ARC",
+   "verdict": "works",
+   "detail": "Ground Floor @ 0 (4 elements); First Floor @ 4.2 (0 elements); Roof @ 8.4 (0 elements)"
+  },
+  {
+   "area": "ifc",
+   "step": "convert HC-STR-M3-0001.ifc",
+   "verdict": "works",
+   "detail": "9 elements, 4 with geometry; classes IfcBeam, IfcSlab, IfcColumn, IfcSite, IfcBuildingStorey, IfcBuilding; property sets read: none"
+  },
+  {
+   "area": "levels",
+   "step": "storeys of STR",
+   "verdict": "works",
+   "detail": "Ground Floor @ 0 (3 elements); First Floor @ 4.2 (1 elements); Roof @ 8.4 (0 elements)"
+  },
+  {
+   "area": "ifc",
+   "step": "convert HC-MEP-M3-0001.ifc",
+   "verdict": "works",
+   "detail": "15 elements, 11 with geometry; classes IfcDuctSegment, IfcCableCarrierSegment, IfcPipeSegment, IfcPump, IfcElectricDistributionBoard, IfcDamper, IfcUnitaryEquipment, IfcSite, IfcBuildingStorey, IfcBuilding; property sets read: HC_Services, Pset_ManufacturerTypeInformation, HC_AssetData"
+  },
+  {
+   "area": "levels",
+   "step": "storeys of MEP",
+   "verdict": "works",
+   "detail": "00 Ground @ 0 (7 elements); 01 First @ 4.2 (4 elements)"
+  },
+  {
+   "area": "ifc",
+   "step": "material of column C1 (IfcRelAssociatesMaterial \"C32/40\" in the file)",
+   "verdict": "works",
+   "detail": "Product path (metadata extraction, no geometry reconversion): C1 pass, material \"C32/40\"."
+  },
+  {
+   "area": "federation",
+   "step": "alignment checks across non-VTT model codes",
+   "verdict": "works",
+   "detail": "units: pass; georef: info; site: pass; extent: fail; storeys: pass; sharedElements: info; markers: info; precision: pass"
+  },
+  {
+   "area": "levels",
+   "step": "storeyCorrespondence (VTT model module) with codes ARC/STR/MEP",
+   "verdict": "not_supported",
+   "detail": "VTT adapter: needs the VTT architectural model (code ARK); not applicable to this project."
+  },
+  {
+   "area": "requirements",
+   "step": "extract R1–R5 (+ schema, storeys, coordinates) from a plain-English specification",
+   "verdict": "works",
+   "detail": "Product path (POST /intel/requirements/extract on the project's specification in ACC, HC-BIM-Requirements-RevB.pdf: 7 statements). R1: mandatory, after_applicability_clarification, entities IfcDoor, Pset_DoorCommon.FireRating (page 1, paragraph 4); R2: mandatory, automatic, entities IfcElectricDistributionBoard, HC_AssetData.AssetID (page 1, paragraph 5); R3: mandatory, automatic, entities IfcUnitaryEquipment/IfcPump/IfcFan/IfcBoiler/IfcChiller, Pset_ManufacturerTypeInformation.Manufacturer (page 1, paragraph 6); R4: mandatory, after_property_mapping, entities IfcSpace (page 1, paragraph 7); R5: mandatory, automatic, entities IfcColumn (page 1, paragraph 8); R6: mandatory, manual_review, entities IfcDamper (page 1, paragraph 9). Exchange format, storeys and coordinates are model-level statements: mandatory/unsupported."
+  },
+  {
+   "area": "requirements",
+   "step": "execute checks for the five Harbourview requirements",
+   "verdict": "works",
+   "detail": "Product path: one generic engine, rules created by hand (no AI) and run as previews (not approved, not official). R1 RL-002: fail, applicable 2, pass 1, fail 1, insufficient 0; R2 RL-003: fail, applicable 3, pass 0, fail 3, insufficient 0; R3 RL-004: fail, applicable 3, pass 2, fail 1, insufficient 0; R4 RL-005: fail, applicable 4, pass 3, fail 1, insufficient 0; R5 RL-006: fail, applicable 2, pass 0, fail 2, insufficient 0. R1's applicability (ObjectType \"Fire door …\") is a project configuration the specification does not state; a reviewer must confirm it before approval."
+  },
+  {
+   "area": "requirements",
+   "step": "platform data-quality observations on non-VTT models",
+   "verdict": "not_supported",
+   "detail": "VTT adapter: needs the VTT models ARK, ELE, HVAC; not applicable to this project."
+  },
+  {
+   "area": "requirements",
+   "step": "data needed for R1–R4 is present in the converted elements (manual computation, not a product feature)",
+   "verdict": "works",
+   "detail": [
+    "Computed by the product (previews), not by hand:",
+    "R1 fire doors failing: D-G02 (property missing)",
+    "R2 boards failing: DB-G1 (duplicate: also on 1 other element(s)), DB-G2 (duplicate: also on 1 other element(s)), DB-F1 (property missing)",
+    "R3 equipment failing: AHU-02 (property missing)",
+    "R4 spaces failing: 3djggxbzoEPAdCvYLJz_$m (property missing)",
+    "R5 columns failing: C1 (no classification reference (a material name \"C32/40\" is not a classification)), C2 (no classification reference) (materials and classification references now read by the metadata extraction)",
+    "R6: manual_review (not executed)"
+   ]
+  },
+  {
+   "area": "schedules",
+   "step": "parseDeviceSchedule on a non-Granlund PDF schedule",
+   "verdict": "partial",
+   "detail": "Product path. Without configuration: 0 table(s); No table with a header row was recognised in the PDF text. If the document lists one record per block (label / unit / value lines), a record-layout profile can describe it. With an approved one-line layout profile (configuration, not code): 2 rows → AHU-01, AHU-02; columns mapped: Tag → identifier, Description → description, Model → model_number, Supply air → airflow, Voltage → voltage, Phase → phase. Partial: the free-text line list needs a hand-written (or AI-proposed) profile; AHU-02's missing manufacturer and motor value stay empty."
+  },
+  {
+   "area": "schedules",
+   "step": "Excel schedule with title rows and three sheet layouts (generic table parser)",
+   "verdict": "works",
+   "detail": "Product path (generic extraction + proposals accepted as test configuration): [worksheet \"AHUs\" › Harbourview Clinic - Air Handling Unit Schedule (Rev C) › header row 3] 2 rows; Tag → identifier, Description → description, Manufacturer → manufacturer, Model → model_number, Supply Air (l/s) → airflow, Fan Motor (kW) → motor_output_power, Electrical Supply → unmapped, Location → location ; [worksheet \"Pumps\" › Pump schedule › header row 3] 2 rows; Equipment Ref → identifier, Service → system, Duty (l/s) → unmapped, Head (kPa) → pump_head, Rated Power → unmapped, Volts/Ph/Hz → unmapped ; [worksheet \"Fire dampers\" › Fire damper schedule › header row 3] 1 rows; Ref → identifier, Size (mm) → unmapped, Rating → unmapped, Actuator → unmapped, Location → location. Combined cells (\"230/1/50\", \"1.1 kW\") are kept as original unmapped values, not split."
+  },
+  {
+   "area": "schedules",
+   "step": "electrical panel schedule CSV",
+   "verdict": "works",
+   "detail": "Product path: 3 panels; Panel ID → identifier, Rating → current, Fed From → unmapped, Room → location, Asset Tag → ambiguous; matched to IFC: DB-G1 proposed (IfcElectricDistributionBoard IFC Name \"DB-G1\"); DB-G2 proposed (IfcElectricDistributionBoard IFC Name \"DB-G2\"); DB-F1 proposed (IfcElectricDistributionBoard IFC Name \"DB-F1\")."
+  },
+  {
+   "area": "clashes",
+   "step": "default CLASH_RULES on ARC/STR/MEP",
+   "verdict": "fails",
+   "detail": "0 results; tray-duct: model not available; tray-pipe: model not available; ele-beam: model not available; duct-struct: model not available (rules name model codes ELE/HVAC/STRUC)"
+  },
+  {
+   "area": "clashes",
+   "step": "custom coordination tests passed as data to detectClashes (no code change, but no UI/config to supply them)",
+   "verdict": "works",
+   "detail": "duct-beam: SA duct 400x300 × B1 → structural_intersection (not verifiable: opening elements have no extracted geometry); pipe-column: LTHW flow 54 × C1 → structural_intersection (not verifiable: opening elements have no extracted geometry); tray-duct: Tray 300 × SA duct 400x300 → verified_intersection; sprinkler-services: Sprinkler main 65 × Tray 300 → verified_intersection"
+  },
+  {
+   "area": "mapping",
+   "step": "propose a model mapping for HC-1010 (Mechanical, First Floor)",
+   "verdict": "works",
+   "detail": "[{\"code\":\"MEP\",\"storey\":\"01 First\",\"classes\":[\"IfcUnitaryEquipment\"]}]"
+  },
+  {
+   "area": "mapping",
+   "step": "propose a model mapping for HC-1020 (HVAC, Ground Floor)",
+   "verdict": "works",
+   "detail": "[{\"code\":\"MEP\",\"storey\":\"00 Ground\",\"classes\":[\"IfcDuctSegment\",\"IfcDamper\"]}]"
+  },
+  {
+   "area": "partial data",
+   "step": "project with no registers: no readiness invented",
+   "verdict": "works",
+   "detail": "status 200; summary {\"activities\":0,\"PASSES\":0,\"AT_RISK\":0,\"BLOCKED\":0,\"INSUFFICIENT_EVIDENCE\":0}"
+  },
+  {
+   "area": "partial data",
+   "step": "project with no documents: no responsibilities invented",
+   "verdict": "works",
+   "detail": "people 0, reporting 0"
+  },
+  {
+   "area": "schedule import",
+   "step": "preview HC-P6-export.csv",
+   "verdict": "works",
+   "detail": "status 200; with a column mapping; valid 2, rejected 0, ids A1010, A1020; {\"fileErrors\":[],\"errors\":[]}"
+  },
+  {
+   "area": "schedule import",
+   "step": "preview HC-schedule-template-shape.csv",
+   "verdict": "works",
+   "detail": "status 200; valid 2, rejected 0, ids A1010, A1020; {\"fileErrors\":[],\"errors\":[]}"
+  },
+  {
+   "area": "schedule import",
+   "step": "import HC-schedule-reshaped-ids.csv (after reshaping to the template and IDs to LETTERS-DIGITS)",
+   "verdict": "works",
+   "detail": "{\"importId\":1,\"importedAt\":\"2026-12-08T06:27:49.227Z\",\"created\":2,\"updated\":0,\"unchanged\":0,\"rejected\":0}"
+  },
+  {
+   "area": "schedule import",
+   "step": "import HC-MIDP.csv (after reshaping to the template and IDs to LETTERS-DIGITS)",
+   "verdict": "works",
+   "detail": "{\"importId\":2,\"importedAt\":\"2026-12-08T06:27:49.228Z\",\"created\":2,\"updated\":0,\"unchanged\":0,\"rejected\":0}"
+  },
+  {
+   "area": "schedule import",
+   "step": "import HC-Activity-Prerequisites.csv (after reshaping to the template and IDs to LETTERS-DIGITS)",
+   "verdict": "works",
+   "detail": "{\"importId\":3,\"importedAt\":\"2026-12-08T06:27:49.228Z\",\"created\":2,\"updated\":0,\"unchanged\":0,\"rejected\":0}"
+  },
+  {
+   "area": "readiness",
+   "step": "readiness on reshaped Harbourview registers",
+   "verdict": "works",
+   "detail": "{\"activities\":2,\"PASSES\":1,\"AT_RISK\":0,\"BLOCKED\":1,\"INSUFFICIENT_EVIDENCE\":0}"
+  },
+  {
+   "area": "readiness",
+   "step": "HC-1010 explanation and recommended action",
+   "verdict": "works",
+   "detail": "BLOCKED: 1 mandatory prerequisite is outstanding without a credible recovery before 2027-03-01. · actions: Agree a delivery date for HC-MEP-SCH-0001 with Services."
+  },
+  {
+   "area": "knowledge",
+   "step": "read HC-Escalation.csv",
+   "verdict": "works",
+   "detail": "Project governance (not approved); interpreters: communication-matrix; relationships 3; header: Situation,First Point of Contact,Escalate To,Trigger"
+  },
+  {
+   "area": "knowledge",
+   "step": "read HC-Information-Exchange.csv",
+   "verdict": "not_supported",
+   "detail": "Structure recognised but not supported yet: information-exchange table (supplier / receiver columns are not mapped yet); interpreters: none; relationships 0; header: Exchange Ref,Information,Supplier,Receiver,Supplied Item,Receiving Item,Date Required"
+  },
+  {
+   "area": "knowledge",
+   "step": "read HC-Org-Chart.csv",
+   "verdict": "works",
+   "detail": "Project governance (not approved); interpreters: organisation; relationships 2; header: Position,Line Manager,Reporting Type"
+  },
+  {
+   "area": "knowledge",
+   "step": "read HC-RASCI.csv",
+   "verdict": "not_supported",
+   "detail": "Structure recognised but not supported yet: RASCI responsibility matrix (the \"Support\" column has no equivalent yet); interpreters: none; relationships 0; header: Deliverable,Lead (R),Sign-off (A),Support (S),Consult (C),Inform (I)"
+  },
+  {
+   "area": "knowledge",
+   "step": "read HC-Team-Directory.csv",
+   "verdict": "works",
+   "detail": "Project governance (not approved); interpreters: contact-directory; relationships 12; header: Staff No.,Full Name,Position,Department,Email"
+  },
+  {
+   "area": "knowledge",
+   "step": "organisation from Harbourview documents",
+   "verdict": "partial",
+   "detail": "people 4, roles 5, reporting 2 (Structural engineer→Project director [-]; Building services engineer→Project director [-]), RACI rows 0, rules 1"
+  },
+  {
+   "area": "knowledge",
+   "step": "responsibility for HC-MEP-SCH-0001 (a 4-segment document number)",
+   "verdict": "fails",
+   "detail": "{\"responsible\":[],\"accountable\":[],\"providers\":[],\"procedure\":null}"
+  },
+  {
+   "area": "knowledge",
+   "step": "location aliases for \"Ground Floor\"/\"00 Ground\" style names",
+   "verdict": "not_supported",
+   "detail": "0 alias proposals; floorPair() only recognises \"Level N\" vs \"Level_0N\"."
+  },
+  {
+   "area": "knowledge",
+   "step": "missing contacts and conflicts",
+   "verdict": "partial",
+   "detail": "missing contacts: Supplier role; conflicts 0"
+  },
+  {
+   "area": "knowledge",
+   "step": "information dependency HC-MEP-SCH-0001 → TQ-007 from the exchange table",
+   "verdict": "fails",
+   "detail": "{\"up\":[],\"down\":[\"HC-1010\",\"HC-1020\"]}"
+  },
+  {
+   "area": "isolation",
+   "step": "Harbourview projects are separate stores",
+   "verdict": "works",
+   "detail": "harbourview-clinic (project), harbourview-models-only (project)"
+  }
+ ]
+}

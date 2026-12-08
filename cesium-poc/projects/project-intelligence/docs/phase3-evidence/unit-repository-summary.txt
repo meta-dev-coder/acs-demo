@@ -1,0 +1,4 @@
+not ok 1561 - 23 distinct structures preserve road-side metadata without converting it to direction
+# tests 3339
+# pass 3338
+# fail 1

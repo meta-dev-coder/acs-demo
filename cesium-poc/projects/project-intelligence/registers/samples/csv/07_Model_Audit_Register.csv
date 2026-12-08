@@ -1,0 +1,5 @@
+Finding ID,Requirement ID,Model,Affected revision,Finding,Status,Check tool,Responsible (role),Correction committed by,Cleared in revision,Reviewer (role)
+AF-003,BIMREQ-NAM-02,ARK,P03,Room names missing on 6 spaces.,Cleared,Model checker (imported),Architecture BIM lead,,P04,BIM manager
+AF-005,BIMREQ-CLS-04,ELE,P02,System classification missing on Level 2 cable trays.,Correction requested,Model checker (imported),Electrical BIM lead,2026-12-14,,BIM manager
+AF-007,BIMREQ-FIRE-01,ELE,P02,Level 4 penetrations have no fire-rating property.,Open,Model checker (imported),Electrical BIM lead,,,BIM manager
+AF-008,BIMREQ-INS-03,HVAC,P03,Duct insulation thickness parameter missing on Level 3.,Correction requested,Model checker (imported),HVAC BIM lead,2027-01-03,,BIM manager

@@ -1,0 +1,21 @@
+
+Running 16 tests using 1 worker
+
+  ✓   1 projects/project-intelligence/e2e/projectIntelligence.spec.ts:108:1 › the header has no project selector or scenario chip; the Overview carries the scenario disclosure (6.8s)
+  ✓   2 projects/project-intelligence/e2e/projectIntelligence.spec.ts:117:1 › navigation: six areas and Administration; no development labels; a Seagirt-style rail that remembers its state (2.8s)
+  ✓   3 projects/project-intelligence/e2e/projectIntelligence.spec.ts:135:1 › overview: KPIs from the engine and ACT-105 first in Needs attention, with blockers, owner, action and exposure (1.9s)
+  ✓   4 projects/project-intelligence/e2e/projectIntelligence.spec.ts:156:1 › investigation: seven blockers, evidence drawer, upstream chain not counted, exposed successor (1.4s)
+  ✓   5 projects/project-intelligence/e2e/projectIntelligence.spec.ts:169:1 › look-ahead: table, Gantt and filters (1.6s)
+  ✓   6 projects/project-intelligence/e2e/projectIntelligence.spec.ts:182:1 › without an Autodesk sign-in the status indicator says so and Connections offers the shared sign-in (1.4s)
+  ✓   7 projects/project-intelligence/e2e/projectIntelligence.spec.ts:190:1 › areas of later phases say they are not available yet and show no data (1.6s)
+  ✓   8 projects/project-intelligence/e2e/projectIntelligence.spec.ts:199:1 › documents: folder tree, file drawer, unknown authorised revision (1.0s)
+  ✓   9 projects/project-intelligence/e2e/projectIntelligence.spec.ts:210:1 › models: with nothing converted the viewer says so and the tree offers conversion (1.3s)
+  ✓  10 projects/project-intelligence/e2e/projectIntelligence.spec.ts:222:1 › assessment toolbar: the period recalculates KPIs, the custom range recalculates the look-ahead, and the choice persists (3.2s)
+  ✓  11 projects/project-intelligence/e2e/projectIntelligence.spec.ts:253:1 › filters narrow KPIs and keep cross-disciplinary dependencies visible (1.9s)
+  ✓  12 projects/project-intelligence/e2e/projectIntelligence.spec.ts:270:1 › Riverside keeps its baseline and saved view; nothing about it is shown for the test project (3.7s)
+  ✓  13 projects/project-intelligence/e2e/projectIntelligence.spec.ts:282:1 › readiness configuration: editable for an administrator, saved as a new version; protected gates cannot be made advisory (1.9s)
+  ✓  14 projects/project-intelligence/e2e/projectIntelligence.spec.ts:300:1 › readiness configuration is read-only without configuration rights (1.3s)
+  ✓  15 projects/project-intelligence/e2e/projectIntelligence.spec.ts:310:1 › model mapping: the proposal is reviewed (model, storey, element types, count) and saved only on confirmation (3.1s)
+  ✓  16 projects/project-intelligence/e2e/projectIntelligence.spec.ts:327:1 › settings: switching project opens it with its own name and data (13.4s)
+
+  16 passed (49.2s)

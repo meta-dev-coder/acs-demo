@@ -1,0 +1,517 @@
+{
+ "project": {
+  "id": "riverside-vtt",
+  "name": "Riverside · VTT-reconciled",
+  "kind": "demo",
+  "disclosure": "Riverside · VTT-reconciled runs on the actual VTT NordicLCA Office Concrete BuildingPermit dataset in ACC. The building, its components, documents, model checks and geometric findings are actual; construction dates, owners, purchase orders, approvals and review decisions are simulated and marked as such, field by field."
+ },
+ "role": {
+  "id": "design-engineer",
+  "label": "Design Engineer",
+  "question": "Which design decisions are waiting for information?",
+  "painPoint": "Missing inputs",
+  "service": "Engineering coordination support",
+  "deliverable": "Design input and decision register",
+  "decision": "Obtain approved load calculation and confirm equipment selection",
+  "home": "intelligence"
+ },
+ "discipline": "Mechanical",
+ "disciplines": [
+  "Architecture",
+  "Electrical",
+  "Fire",
+  "Mechanical",
+  "Plumbing",
+  "Structural"
+ ],
+ "persona": {
+  "roles": [
+   "Mechanical design lead"
+  ],
+  "options": [
+   "Architecture design lead",
+   "Design engineers",
+   "Design manager",
+   "Electrical design engineer",
+   "Electrical design lead",
+   "Electrical engineer of record",
+   "Façade engineer",
+   "Fire engineer",
+   "Mechanical design lead",
+   "Plumbing design lead",
+   "Structural design lead",
+   "discipline design lead",
+   "discipline design leads"
+  ],
+  "people": [
+   {
+    "role": "Mechanical design lead",
+    "contact": {
+     "role": "Mechanical design lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 22",
+       "personId": "P-022",
+       "email": "contact22@riverside.example",
+       "simulated": true,
+       "relationId": "8ad8d658bb04a9f8",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 23"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   }
+  ],
+  "basis": "role names in the project's documents and registers"
+ },
+ "assessment": {
+  "mode": "scenario",
+  "assessmentDate": "2026-12-12",
+  "windowStart": "2026-12-12",
+  "windowEnd": "2027-01-22",
+  "period": "6w",
+  "periodLabel": "Next 6 weeks",
+  "timezone": "Europe/London",
+  "localToday": "2026-12-08",
+  "filters": {
+   "discipline": "Mechanical"
+  }
+ },
+ "summary": {
+  "activities": 25,
+  "PASSES": 13,
+  "AT_RISK": 6,
+  "BLOCKED": 4,
+  "INSUFFICIENT_EVIDENCE": 2
+ },
+ "kpis": [
+  {
+   "id": "mine",
+   "label": "My responsibilities",
+   "value": 2,
+   "ids": [
+    "WI-designInput-DI-001",
+    "WI-review-RV-027"
+   ]
+  },
+  {
+   "id": "inputs",
+   "label": "Inputs I am waiting for",
+   "value": 0,
+   "ids": []
+  },
+  {
+   "id": "overdue",
+   "label": "Overdue inputs",
+   "value": 1,
+   "ids": [
+    "WI-designInput-DI-001"
+   ]
+  },
+  {
+   "id": "deliverables",
+   "label": "Deliverables waiting on inputs",
+   "value": 1,
+   "ids": [
+    "WI-designInput-DI-001"
+   ],
+   "hint": "the inputs they wait for are listed"
+  },
+  {
+   "id": "reviews",
+   "label": "Technical reviews pending",
+   "value": 1,
+   "ids": [
+    "WI-review-RV-027"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "WI-designInput-DI-001",
+   "projectId": "riverside-vtt",
+   "sourceKind": "designInput",
+   "sourceId": "DI-001",
+   "type": "information_input",
+   "title": "HVAC device electrical input power (HVAC 1100 device schedule)",
+   "status": "Incomplete",
+   "deliveryState": null,
+   "due": "2026-12-01",
+   "overdue": true,
+   "disciplines": [
+    "Mechanical"
+   ],
+   "responsible": {
+    "role": "Mechanical design lead",
+    "basis": "documented",
+    "evidence": [
+     {
+      "document": "Riverside_Project_Governance_P01.docx",
+      "location": "Design interface matrix › table 1, row 2",
+      "excerpt": "Interface: IF-001; Provider record: DI-001; Receiver record: DI-002; Provider role: Mechanical design lead; Receiver role: Electrical design engineer",
+      "method": "table:interface-matrix"
+     },
+     {
+      "document": "RIV-Design-Interface-Matrix.csv",
+      "location": "CSV, row 2",
+      "excerpt": "Interface ID: IF-001; Provider record: DI-001; Receiver record: DI-002; Provider role: Mechanical design lead; Receiver role: Electrical design engineer; Provider required date: 2026-12-01; Information exchange: Confirmed equipment ratings",
+      "method": "table:interface-matrix"
+     }
+    ],
+    "contact": {
+     "role": "Mechanical design lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 22",
+       "personId": "P-022",
+       "email": "contact22@riverside.example",
+       "simulated": true,
+       "relationId": "8ad8d658bb04a9f8",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 23"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [
+    {
+     "role": "Electrical design engineer",
+     "status": "documented",
+     "requiredBy": "2026-12-01",
+     "exchange": "Confirmed equipment ratings"
+    }
+   ],
+   "accountable": [
+    "Mechanical design lead"
+   ],
+   "procedure": {
+    "trigger": "Missing design input",
+    "firstContact": "Provider role in interface matrix",
+    "escalation": "Design manager",
+    "when": "Overdue or no recovery commitment",
+    "source": "Missing design input"
+   },
+   "activities": [],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "DI-002",
+     "kind": "designInput",
+     "title": "Electrical load calculation",
+     "status": "Incomplete",
+     "done": false,
+     "owner": "Electrical design engineer",
+     "depth": 1,
+     "link": "awaiting engineering confirmation",
+     "linkLabel": "Confirmed equipment ratings"
+    },
+    {
+     "id": "DI-003",
+     "kind": "designInput",
+     "title": "Electrical equipment selection (distribution board ratings)",
+     "status": "Incomplete",
+     "done": false,
+     "owner": "Electrical design engineer",
+     "depth": 2,
+     "link": "awaiting engineering confirmation",
+     "linkLabel": "Load calculation"
+    },
+    {
+     "id": "MT-011",
+     "kind": "modellingTask",
+     "title": "Provide nominal current for the Level_02 distribution boards (RKE01 × 4)",
+     "status": "Waiting for input",
+     "done": false,
+     "owner": "ELE BIM modeller",
+     "depth": 3,
+     "link": "documented",
+     "linkLabel": "Equipment selection"
+    },
+    {
+     "id": "DEL-025",
+     "kind": "deliverable",
+     "title": "Electrical IFC model (whole building), accepted for installation",
+     "status": "Submitted",
+     "done": false,
+     "owner": "Electrical BIM lead",
+     "depth": 3,
+     "link": "documented",
+     "linkLabel": "Equipment selection"
+    },
+    {
+     "id": "ACT-105",
+     "kind": "activity",
+     "title": "Level_02 electrical installation (distribution boards and lighting)",
+     "status": null,
+     "done": false,
+     "owner": "Electrical package manager",
+     "depth": 4,
+     "link": "documented",
+     "linkLabel": "Accepted model"
+    },
+    {
+     "id": "ACT-118",
+     "kind": "activity",
+     "title": "Level_04 electrical first fix",
+     "status": null,
+     "done": false,
+     "owner": "Electrical package manager",
+     "depth": 4,
+     "link": "register",
+     "linkLabel": "Mandatory"
+    },
+    {
+     "id": "ACT-125",
+     "kind": "activity",
+     "title": "Basement main switchboard and distribution boards",
+     "status": null,
+     "done": false,
+     "owner": "Electrical package manager",
+     "depth": 4,
+     "link": "register",
+     "linkLabel": "Mandatory"
+    }
+   ],
+   "unconfirmedLinks": true,
+   "priority": {
+    "tier": 2,
+    "reasons": [
+     "overdue by 11 days (due 2026-12-01)",
+     "may affect ACT-105, ACT-118, ACT-125 through a dependency awaiting confirmation"
+    ],
+    "sortKey": "2|2026-12-01|DI-001"
+   },
+   "evidence": {
+    "provenance": "VTT_DOCUMENT",
+    "validation": "imported",
+    "source": "Office_concrete_HVAC_Device Schedule_20240611.pdf",
+    "detail": "The schedule exists (207 devices, parsed (PDF text, 76 pages)). Electrical input power (Liitäntäteho/P kW) is stated for 0 of 71 devices and voltage for 0 of 56; thermal capacity for 33 of 36, air flow for 92 of 118, liquid flow for 127 of 137. First blank power field on page 11.",
+    "refs": "ACC Office_concrete_HVAC_Device Schedule_20240611.pdf V1 (urn:adsk.wipprod:dm.lineage:IBJ_Ci_bRMafNLdYnKh2cA), page 11",
+    "updated": "2026-12-08T06:25:07.294Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": "ACC V1 (document dated 16.6.2024)",
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": "Source document",
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "design-engineer",
+    "relevance": "your responsibility (documented)",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "View required input",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft information request",
+      "kind": "draft",
+      "draftType": "information"
+     },
+     {
+      "label": "Investigate dependency",
+      "kind": "navigate"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-review-RV-027",
+   "projectId": "riverside-vtt",
+   "sourceKind": "review",
+   "sourceId": "RV-027",
+   "type": "document_review",
+   "title": "Level_02 HVAC layout",
+   "status": "Pending approval",
+   "deliveryState": null,
+   "due": "2026-12-16",
+   "overdue": false,
+   "disciplines": [
+    "Mechanical"
+   ],
+   "responsible": {
+    "role": "Mechanical design lead",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "03_Document_Review_Register.csv",
+      "location": "RV-027 › Owner",
+      "excerpt": "Owner: Mechanical design lead",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "Mechanical design lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 22",
+       "personId": "P-022",
+       "email": "contact22@riverside.example",
+       "simulated": true,
+       "relationId": "8ad8d658bb04a9f8",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 23"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Pending technical approval",
+    "firstContact": "Reviewer role in review register",
+    "escalation": "Design manager",
+    "when": "Release date threatened",
+    "source": "Pending technical approval"
+   },
+   "activities": [
+    {
+     "id": "ACT-106",
+     "name": "Level_02 ventilation ductwork and cooled beams",
+     "start": "2026-12-17",
+     "status": "AT_RISK",
+     "gate": "Mandatory",
+     "classification": "risk",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-106",
+     "kind": "activity",
+     "title": "Level_02 ventilation ductwork and cooled beams",
+     "status": null,
+     "done": false,
+     "owner": "Mechanical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Mandatory"
+    },
+    {
+     "id": "ACT-110",
+     "kind": "activity",
+     "title": "Level_02 ceiling closure",
+     "status": null,
+     "done": false,
+     "owner": "Interiors package manager",
+     "depth": 2,
+     "link": "documented",
+     "linkLabel": "Predecessor exposure"
+    }
+   ],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 3,
+    "reasons": [
+     "puts ACT-106 at risk",
+     "due 2026-12-16 (in 4 days)"
+    ],
+    "sortKey": "3|2026-12-16|RV-027"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "simulated workflow record",
+    "source": "03_Document_Review_Register.csv",
+    "detail": null,
+    "refs": "Simulated review of an expected drawing; ACC review and approval data is not accessible (capability audit: Docs reviews refused for app access).",
+    "updated": "2026-12-08T06:25:07.300Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": "HVAC-L02-001",
+    "revision": "P03",
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "design-engineer",
+    "relevance": "your responsibility (documented)",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "View required input",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft information request",
+      "kind": "draft",
+      "draftType": "information"
+     },
+     {
+      "label": "Investigate dependency",
+      "kind": "navigate"
+     }
+    ]
+   }
+  }
+ ],
+ "waiting": {
+  "forOthers": [],
+  "forMe": [
+   {
+    "item": "WI-designInput-DI-001",
+    "expected": "HVAC device electrical input power (HVAC 1100 device schedule)",
+    "receivers": [
+     "Electrical design engineer",
+     "DI-002 Electrical load calculation",
+     "DI-003 Electrical equipment selection (distribution board ratings)",
+     "MT-011 Provide nominal current for the Level_02 distribution boards (RKE01 × 4)",
+     "DEL-025 Electrical IFC model (whole building), accepted for installation"
+    ],
+    "requiredBy": "2026-12-01",
+    "status": "Incomplete",
+    "exposure": [
+     "ACT-105",
+     "ACT-118",
+     "ACT-125"
+    ],
+    "validation": "documented",
+    "operational": "applicability awaiting engineering confirmation",
+    "action": "Provide the information or agree a date"
+   }
+  ],
+  "note": null
+ },
+ "provenance": {
+  "VTT_DOCUMENT": 1,
+  "SIMULATED_WORKFLOW": 1
+ },
+ "canEdit": true
+}

@@ -1,0 +1,11 @@
+Record IDs,Responsible,Accountable,Consulted,Informed
+DI-001,Mechanical design lead,Mechanical design lead,Electrical design engineer,Design manager
+DI-002; DI-003,Electrical design engineer,Electrical engineer of record,Mechanical design lead,Electrical BIM lead
+DEL-025,Electrical BIM lead,Electrical design lead,Electrical BIM modeller; BIM manager,Information manager
+RV-021,Electrical design lead,Electrical design lead,Document controller,Electrical package manager
+RV-022,Electrical engineer of record,Electrical engineer of record,Document controller,Electrical package manager
+CL-042; CL-043,BIM coordinator (SuperDNA),BIM manager,Electrical BIM lead; HVAC BIM lead,Design manager
+CL-044,BIM coordinator (SuperDNA),BIM manager,Electrical BIM lead; Structural design lead,Design manager
+PO-101,Procurement lead,Procurement lead,Electrical package manager,Project manager
+ACT-105,Electrical package manager,Construction manager,Planner; Design manager,Project manager
+ACT-110,Interiors package manager,Construction manager,Electrical package manager; Mechanical package manager,Planner

@@ -1,0 +1,60 @@
+TAP version 13
+# (node:56754) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: all seven roles: 2–5 sidebar items, the specified order and hub tabs; no More, no Administration, no Personal settings in the sidebar
+ok 1 - all seven roles: 2–5 sidebar items, the specified order and hub tabs; no More, no Administration, no Personal settings in the sidebar
+  ---
+  duration_ms: 1.111166
+  type: 'test'
+  ...
+# Subtest: central configuration: every route has a label, icon and screen; hub tabs open real entries and registers
+ok 2 - central configuration: every route has a label, icon and screen; hub tabs open real entries and registers
+  ---
+  duration_ms: 0.258375
+  type: 'test'
+  ...
+# Subtest: every Phase 3.1 navigation entry still opens: old deep links go to the right parent workspace and tab
+ok 3 - every Phase 3.1 navigation entry still opens: old deep links go to the right parent workspace and tab
+  ---
+  duration_ms: 0.822708
+  type: 'test'
+  ...
+# Subtest: every capability a role had in its Phase 3.1 sidebar is still reachable: a hub tab, the sidebar, a contextual link or the header
+ok 4 - every capability a role had in its Phase 3.1 sidebar is still reachable: a hub tab, the sidebar, a contextual link or the header
+  ---
+  duration_ms: 0.262959
+  type: 'test'
+  ...
+# Subtest: administration needs server-reported rights (header menu); role preview hides it without changing them; role change resolution
+ok 5 - administration needs server-reported rights (header menu); role preview hides it without changing them; role change resolution
+  ---
+  duration_ms: 0.232542
+  type: 'test'
+  ...
+# Subtest: disciplines and lenses
+ok 6 - disciplines and lenses
+  ---
+  duration_ms: 0.393209
+  type: 'test'
+  ...
+# Subtest: server: administration APIs refuse requests without configuration rights whatever role is claimed; shared screens still answer
+ok 7 - server: administration APIs refuse requests without configuration rights whatever role is claimed; shared screens still answer
+  ---
+  duration_ms: 227.265542
+  type: 'test'
+  ...
+# Subtest: server: ACC discovery and onboarding (Project setup) need configuration rights; the role header changes nothing
+ok 8 - server: ACC discovery and onboarding (Project setup) need configuration rights; the role header changes nothing
+  ---
+  duration_ms: 69.692417
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 547.144667

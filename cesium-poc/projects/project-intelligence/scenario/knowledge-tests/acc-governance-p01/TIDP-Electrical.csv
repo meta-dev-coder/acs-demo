@@ -1,0 +1,8 @@
+Deliverable ID,Deliverable,Discipline,Type,Document number,Required revision,Intended use,Contractual due date,Site need date,Promised recovery date,Acceptance status,Accepted on,Accepted by (role),Responsible team,Responsible owner (role),Expected ACC file name,Depends on (design inputs)
+DEL-013,Level 1 electrical layout,Electrical,Drawing,ELE-L01-001,P05,Construction,2026-11-25,2026-12-15,,Accepted,2026-11-30,Information manager,Electrical,,,
+DEL-021,Level 2 electrical layout,Electrical,Drawing,ELE-L02-001,P03,Construction,2026-12-05,2026-12-12,,Submitted,,,Electrical,Electrical design lead,ELE-L02-001_P03.pdf,
+DEL-022,Level 2 single-line diagram,Electrical,Drawing,ELE-L02-002,P02,Construction,2026-12-05,2026-12-12,,Submitted,,,Electrical,Electrical design lead,ELE-L02-002_P02.pdf,
+DEL-025,Level 2 electrical model (accepted delivery),Electrical,Model,,,Coordination and installation,2026-12-08,2026-12-15,,Not submitted,,,Electrical BIM team,Electrical BIM lead,,DI-003
+DEL-032,Level 3 electrical layout,Electrical,Drawing,ELE-L03-001,P02,Construction,2026-12-18,2027-01-04,,Submitted,,,Electrical,Electrical design lead,,
+DEL-042,Level 4 electrical model,Electrical,Model,,,Coordination and installation,2026-12-10,2027-01-12,,Accepted,2026-12-10,Information manager,Electrical BIM team,,,
+DEL-053,Level 5 electrical layout,Electrical,Drawing,ELE-L05-001,P01,Construction,2027-01-08,2027-01-20,2027-01-15,Not submitted,,,Electrical,Electrical design lead,,DI-005

@@ -1,0 +1,273 @@
+{
+  "note": "TEST APPROVAL by the authorised test operator for the fictional Harbourview Clinic Phase 2.5.2 acceptance test: demonstration and software validation only, not professional engineering approval.",
+  "mappings": [
+    {
+      "file": "HC-Electrical-Load-Schedule.csv",
+      "table": "HC-Electrical-Load-Schedule.csv",
+      "status": 200,
+      "records": 7,
+      "columns": [
+        "Equipment Tag → identifier",
+        "Description → description",
+        "Supply Voltage → voltage",
+        "Phase → phase",
+        "FLC → current",
+        "Input Power → electrical_input_power"
+      ],
+      "decisions": []
+    },
+    {
+      "file": "HC-Mechanical-Equipment-Schedule.xlsx",
+      "table": "Air Handling Units",
+      "status": 200,
+      "records": 9,
+      "columns": [
+        "Unit Ref → identifier",
+        "Location → location",
+        "Supply Air – Airflow → airflow",
+        "Supply Air – ESP → external_static_pressure",
+        "Fan Motor – Motor Output → motor_output_power",
+        "Make → manufacturer",
+        "Model → model_number",
+        "Weight → weight"
+      ],
+      "decisions": []
+    },
+    {
+      "file": "HC-Mechanical-Equipment-Schedule.xlsx",
+      "table": "Pumps",
+      "status": 200,
+      "records": 9,
+      "columns": [
+        "Tag Number → identifier",
+        "Duty → system",
+        "Flow Rate → water_flow",
+        "Head → pump_head",
+        "Motor Rating → motor_output_power",
+        "Make → manufacturer",
+        "Supplier → supplier",
+        "Weight → weight"
+      ],
+      "decisions": [
+        {
+          "column": "Duty",
+          "property": "system",
+          "basis": "values \"LTHW primary / secondary\" name the heating circuit served (AI proposal; the deterministic proposal was description)"
+        }
+      ]
+    },
+    {
+      "file": "HC-Mechanical-Equipment-Schedule.xlsx",
+      "table": "Extract fans",
+      "status": 200,
+      "records": 9,
+      "columns": [
+        "Ref → identifier",
+        "Air Volume → airflow",
+        "Power → electrical_input_power",
+        "Make → manufacturer"
+      ],
+      "decisions": [
+        {
+          "column": "Power",
+          "property": "electrical_input_power",
+          "basis": "HC-Electrical-Load-Schedule.csv states EF-01 \"Input Power (kW)\" 0.55, the same value as this column"
+        }
+      ]
+    },
+    {
+      "file": "HC-Mechanical-Equipment-Schedule.xlsx",
+      "table": "Fan coil units",
+      "status": 200,
+      "records": 9,
+      "columns": [
+        "Ref → identifier",
+        "Air Volume → airflow",
+        "Cooling Capacity → cooling_capacity",
+        "Heating Capacity → heating_capacity",
+        "ESP → external_static_pressure",
+        "Make → manufacturer"
+      ],
+      "decisions": []
+    },
+    {
+      "file": "HC-Plant-Equipment-Schedule.pdf",
+      "table": "Air handling units design data",
+      "status": 200,
+      "records": 5,
+      "columns": [
+        "Equipment ID → identifier",
+        "Description → description",
+        "Design Airflow → airflow",
+        "Electrical Input → electrical_input_power",
+        "Supply Voltage → voltage"
+      ],
+      "decisions": []
+    },
+    {
+      "file": "HC-Plant-Equipment-Schedule.pdf",
+      "table": "Pumps",
+      "status": 200,
+      "records": 5,
+      "columns": [
+        "Equipment ID → identifier",
+        "Description → description",
+        "Design Flow → water_flow",
+        "Electrical Input → electrical_input_power",
+        "Supply Voltage → voltage"
+      ],
+      "decisions": []
+    },
+    {
+      "link": "AHU 01",
+      "basis": "normalised identifier (AHU 01 / AHU-01)",
+      "status": 200
+    },
+    {
+      "link": "AHU 02",
+      "basis": "normalised identifier (AHU 02 / AHU-02)",
+      "status": 200
+    },
+    {
+      "link": "AHU 03",
+      "basis": "normalised identifier (AHU 03 / AHU-03)",
+      "status": 200
+    },
+    {
+      "link": "P 01",
+      "basis": "normalised identifier (P 01 / P-01)",
+      "status": 200
+    },
+    {
+      "link": "P 02",
+      "basis": "normalised identifier (P 02 / P-02)",
+      "status": 200
+    },
+    {
+      "link": "EF 01",
+      "basis": "normalised identifier (EF 01 / EF-01)",
+      "status": 200
+    },
+    {
+      "link": "FCU 02",
+      "basis": "normalised identifier (FCU 02 / FCU-02)",
+      "status": 200
+    }
+  ],
+  "rules": [
+    {
+      "id": "RL-001",
+      "title": "Air handling units state manufacturer, design airflow and electrical input power",
+      "requirement": "Every air handling unit in the equipment schedule shall state its manufacturer, design airflow and electrical input power.",
+      "basis": "property names and entities taken from the requirement text; checks are presence (not_empty) only, as written",
+      "approved": "approved"
+    },
+    {
+      "id": "RL-002",
+      "title": "Pumps state design flow and pump head",
+      "requirement": "Every pump in the equipment schedule shall state its design flow and pump head.",
+      "basis": "property names and entities taken from the requirement text; checks are presence (not_empty) only, as written",
+      "approved": "approved"
+    }
+  ],
+  "matches": [
+    {
+      "identifier": "AHU-01",
+      "status": "confirmed",
+      "basis": "exact identifier (IFC Tag = \"AHU-01\")",
+      "http": 200
+    },
+    {
+      "identifier": "AHU-02",
+      "status": "confirmed",
+      "basis": "exact identifier (IFC Tag = \"AHU-02\")",
+      "http": 200
+    },
+    {
+      "identifier": "AHU-03",
+      "status": "confirmed",
+      "basis": "exact identifier (IFC Tag = \"AHU 03\")",
+      "http": 200
+    },
+    {
+      "identifier": "P-01",
+      "status": "confirmed",
+      "basis": "exact identifier (IFC Tag = \"P-01\")",
+      "http": 200
+    },
+    {
+      "identifier": "P-02",
+      "status": "confirmed",
+      "basis": "exact identifier (IFC Tag = \"P-02\")",
+      "http": 200
+    },
+    {
+      "identifier": "EF 01",
+      "status": "confirmed",
+      "basis": "exact identifier (IFC Tag = \"EF-01\")",
+      "http": 200
+    },
+    {
+      "identifier": "FCU 02",
+      "status": "confirmed",
+      "basis": "exact identifier (IFC Tag = \"FCU-02\")",
+      "http": 200
+    },
+    {
+      "identifier": "FCU-01",
+      "status": "ambiguous",
+      "reason": "the identifier FCU-01 appears on 2 rows of the same schedule: which row is which element needs a decision",
+      "decision": "left for a choice"
+    }
+  ],
+  "comparisons": [
+    {
+      "property": "manufacturer",
+      "target": "Pset_ManufacturerTypeInformation.Manufacturer",
+      "tolerance": "none (no documented tolerance)",
+      "http": 200
+    },
+    {
+      "property": "model_number",
+      "target": "Pset_ManufacturerTypeInformation.ModelLabel",
+      "tolerance": "none (no documented tolerance)",
+      "http": 200
+    },
+    {
+      "property": "electrical_input_power",
+      "target": "HC_Electrical.ElectricalInputPower",
+      "tolerance": "none (no documented tolerance)",
+      "http": 200
+    },
+    {
+      "property": "motor_output_power",
+      "target": "HC_Electrical.MotorOutputPower",
+      "tolerance": "none (no documented tolerance)",
+      "http": 200
+    },
+    {
+      "property": "airflow",
+      "target": "HC_Performance.Airflow",
+      "tolerance": "none (no documented tolerance)",
+      "http": 200
+    },
+    {
+      "property": "water_flow",
+      "target": "HC_Performance.FlowRate",
+      "tolerance": "none (no documented tolerance)",
+      "http": 200
+    },
+    {
+      "property": "external_static_pressure",
+      "target": "HC_Performance.ExternalStaticPressure",
+      "tolerance": "none (no documented tolerance)",
+      "http": 200
+    },
+    {
+      "property": "pump_head",
+      "target": "HC_Performance.PumpHead",
+      "tolerance": "none (no documented tolerance)",
+      "http": 200
+    }
+  ]
+}

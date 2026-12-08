@@ -59,6 +59,15 @@ export const PROJECTS = Object.freeze([
     synthetic: true,
     load: () => import('../../projects/seagirt/src/seagirt/seagirtDemo.js'),
   }),
+  Object.freeze({
+    id: 'project-intelligence',
+    label: 'Project Intelligence',
+    description: 'Managed BIM coordination and VDC reporting: ACC inventory, federated discipline models and construction readiness (Riverside Commercial Building demo scenario on VTT geometry).',
+    bootTitle: 'Loading Project Intelligence',
+    bootNote: 'Connecting to ACC…',
+    // Not marked synthetic: its ACC inventory and models are live; the scenario records it adds are labelled per record.
+    load: () => import('../../projects/project-intelligence/src/piDemo.js'),
+  }),
 ]);
 
 /** The project a search string asks for, or null for the legacy page. */

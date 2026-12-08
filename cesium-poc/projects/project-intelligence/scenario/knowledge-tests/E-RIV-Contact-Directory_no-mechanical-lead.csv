@@ -1,0 +1,29 @@
+Person ID,Role,Team,Display name,Email placeholder,Provenance
+P-001,Architect of record,Architecture,Demo contact 01,contact01@riverside.example,Simulated
+P-002,Architecture BIM lead,Architecture,Demo contact 02,contact02@riverside.example,Simulated
+P-003,BIM coordinator (SuperDNA),Coordination,Demo contact 03,contact03@riverside.example,Simulated
+P-004,BIM manager,BIM management,Demo contact 04,contact04@riverside.example,Simulated
+P-005,Construction manager,Project management,Demo contact 05,contact05@riverside.example,Simulated
+P-006,Design manager,Project management,Demo contact 06,contact06@riverside.example,Simulated
+P-007,Document controller,Information management,Demo contact 07,contact07@riverside.example,Simulated
+P-008,Electrical BIM lead,Electrical,Demo contact 08,contact08@riverside.example,Simulated
+P-009,Electrical BIM modeller,Electrical,Demo contact 09,contact09@riverside.example,Simulated
+P-010,Electrical design engineer,Electrical,Demo contact 10,contact10@riverside.example,Simulated
+P-011,Electrical design lead,Electrical,Demo contact 11,contact11@riverside.example,Simulated
+P-012,Electrical engineer of record,Electrical,Demo contact 12,contact12@riverside.example,Simulated
+P-013,Electrical package manager,Electrical,Demo contact 13,contact13@riverside.example,Simulated
+P-014,Façade engineer,Façade,Demo contact 14,contact14@riverside.example,Simulated
+P-015,Façade package manager,Façade,Demo contact 15,contact15@riverside.example,Simulated
+P-016,Finishes package manager,Finishes,Demo contact 16,contact16@riverside.example,Simulated
+P-017,Fire engineer,Fire Protection,Demo contact 17,contact17@riverside.example,Simulated
+P-018,Fire protection package manager,Fire Protection,Demo contact 18,contact18@riverside.example,Simulated
+P-019,HVAC BIM lead,HVAC,Demo contact 19,contact19@riverside.example,Simulated
+P-020,Information manager,Information management,Demo contact 20,contact20@riverside.example,Simulated
+P-021,Interiors package manager,Interiors,Demo contact 21,contact21@riverside.example,Simulated
+P-023,Mechanical package manager,HVAC,Demo contact 23,contact23@riverside.example,Simulated
+P-024,Planner,Project management,Demo contact 24,contact24@riverside.example,Simulated
+P-025,Plumbing design lead,Plumbing,Demo contact 25,contact25@riverside.example,Simulated
+P-026,Plumbing package manager,Plumbing,Demo contact 26,contact26@riverside.example,Simulated
+P-027,Procurement lead,Procurement,Demo contact 27,contact27@riverside.example,Simulated
+P-028,Project manager,Project management,Demo contact 28,contact28@riverside.example,Simulated
+P-029,Structural design lead,Structural,Demo contact 29,contact29@riverside.example,Simulated

@@ -17,6 +17,8 @@ cesium-poc/
 │   │   ├── server/        ifcSpatial/ (models, documents, reports, converse), aps/ (Autodesk ACC), gmail/
 │   │   ├── tests/  e2e/   unit tests; Playwright specs (ifcSpatial, seagirt, ifcExplorer)
 │   │   └── docs/          seagirt_*.md: specs, checklists, status
+│   ├── project-intelligence/  SuperDNA Project Intelligence     ?demo=project-intelligence (ACC inventory, federated VTT IFC models; README.md)
+│   │   ├── src/  server/  tests/  e2e/  docs/
 │   ├── construction/      Construction Integration Demo         ?demo=construction-integration
 │   │   ├── src/  server/  tests/
 │   └── sumo-toll-plaza/   the original SUMO toll-plaza page      (no ?demo=)
@@ -24,7 +26,8 @@ cesium-poc/
 ├── shared/
 │   ├── src/               entry.js (index.html loads it), projects.js, project switcher and nav, theme, the Cesium
 │   │                      renderer and coordinate transform, Google 3D base map, map navigation controls
-│   ├── server/            liveDc/ (the EC2 host: password gate, routing to every project's API, and I-595's live
+│   ├── server/            aps/ (Autodesk OAuth + Data Management client) and ifc/ (IFC → GLB converter), used by Seagirt and
+│   │                      Project Intelligence; liveDc/ (the EC2 host: password gate, routing to every project's API, and I-595's live
 │   │                      FL511 → DataConnect sync), index.mjs (the standalone dev API host), loadEnv.mjs
 │   └── tests/             tests of the shared code and the EC2 host
 ├── config/  data/  public/   runtime data and configuration (served and read at the same paths as before)

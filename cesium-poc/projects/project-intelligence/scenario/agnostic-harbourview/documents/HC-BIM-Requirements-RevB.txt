@@ -1,0 +1,19 @@
+Harbourview Clinic - BIM Model Requirements, Revision B (fictional test document)
+
+1. Exchange format: all models shall be delivered as IFC 4 (Reference View).
+
+2. Storeys: Ground Floor at 0.000 m; First Floor at +4.200 m; Roof at +8.400 m.
+
+3. Coordinates: British National Grid (EPSG:27700); project base point E 530000.000, N 180000.000.
+
+R1. Every fire-rated door must have a fire resistance rating (Pset_DoorCommon.FireRating).
+
+R2. Every electrical panel must have a unique asset identifier (HC_AssetData.AssetID).
+
+R3. All mechanical equipment must have manufacturer information (Pset_ManufacturerTypeInformation.Manufacturer).
+
+R4. All rooms must have a room number (IfcSpace Name).
+
+R5. All structural columns must have a material classification.
+
+R6. Fire dampers shall be accessible for inspection (manual verification on site).

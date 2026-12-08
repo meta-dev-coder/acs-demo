@@ -1,0 +1,30 @@
+{
+  "id": "phase-2.3.1-ai-review",
+  "title": "Phase 2.3.1 review of the AI-suggested relationships (Riverside governance DOCX, V1)",
+  "basis": "Phase 2.3 review of the exported relationships, validation queue and source excerpts. Every item below is a proposal: nothing is applied until an authorised person decides it here.",
+  "items": [
+    { "subject": "BIM manager", "type": "responsible_for", "object": "applicable checks", "proposed": "confirm", "reason": "Explicit: \"BIM manager defines applicable checks\"." },
+    { "subject": "technical reviewer", "type": "reviews", "object": "RFI response", "proposed": "confirm", "reason": "Explicit: the technical reviewer validates RFI responses." },
+    { "subject": "discipline design lead", "type": "maintains", "object": "TIDP", "proposed": "confirm", "reason": "Explicit: each discipline lead maintains its TIDP." },
+    { "subject": "task team", "type": "reviews", "object": "TIDP", "proposed": "confirm", "reason": "Explicit: each task team reviews its TIDP." },
+    { "subject": "discipline design lead", "type": "responsible_for", "object": "technical corrections", "proposed": "confirm", "reason": "Explicit: discipline leads own technical corrections." },
+    { "subject": "Document controller", "type": "routes", "object": "reviews", "proposed": "confirm", "reason": "Explicit: routes reviews to designated technical reviewers." },
+    { "subject": "Project manager", "type": "coordinates", "object": "recovery", "proposed": "confirm", "reason": "Explicit: Project manager coordinates recovery." },
+    { "subject": "BIM coordinator (SuperDNA)", "type": "coordinates", "object": "issues", "proposed": "confirm", "reason": "Explicit: BIM coordinator coordinates issues." },
+    { "subject": "Information manager", "type": "consolidates", "object": "MIDP", "proposed": "confirm", "reason": "Explicit, stated twice in the document." },
+    { "subject": "Planner", "type": "maintains", "object": "activity dates and dependencies", "proposed": "confirm", "reason": "Explicit: Planner maintains activity dates and dependencies." },
+    { "subject": "Information manager", "type": "maintains", "object": "RFI evidence", "proposed": "confirm", "reason": "Explicit: Information manager records evidence and updates the affected dependency." },
+    { "subject": "Document controller", "type": "maintains", "object": "submissions", "proposed": "confirm", "reason": "Explicit: the Document controller records submissions (recording is kept as 'maintains')." },
+    { "subject": "Document controller", "type": "routes", "object": "RFI", "proposed": "confirm", "reason": "Explicit: Document controller routes the RFI to the provider." },
+    { "subject": "Design manager", "type": "responsible_for", "object": "cross-team interfaces", "proposed": "confirm", "reason": "Explicit: the Design manager resolves cross-team interfaces." },
+    { "subject": "DEL-071", "type": "depends_on", "object": "HVAC device schedule", "proposed": "reject", "reason": "Incorrect: DEL-071 IS the HVAC device schedule; \"references\" is not a dependency." },
+    { "subject": "Procurement lead", "type": "responsible_for", "object": "delivery", "proposed": "correct", "reason": "The Procurement lead confirms delivery STATUS; it does not physically deliver materials.",
+      "correction": { "type": "confirms", "object": "delivery status", "objectType": "information" } },
+    { "subject": "Responsible package manager", "type": "responsible_for", "object": "installation prerequisites", "proposed": "correct", "reason": "The text says \"Package managers confirm installation prerequisites\": the group of package managers confirms them. No person is named, so no contact is assigned.",
+      "correction": { "type": "confirms", "subject": "Package managers", "subjectType": "group" } },
+    { "subject": "AI-suggested links", "type": "requires", "object": "confirmation", "proposed": "correct", "reason": "A governance policy, not a construction dependency.",
+      "correction": { "type": "policy_requires", "subject": "AI relationship confirmation", "subjectType": "policy", "object": "confirmation by an authorised person where ambiguous", "objectType": "information" } },
+    { "subject": "Verified closure", "type": "requires", "object": "model version, element references and review evidence", "proposed": "correct", "reason": "A governance rule for closing issues, not a construction dependency.",
+      "correction": { "type": "policy_requires", "subjectType": "policy" } }
+  ]
+}

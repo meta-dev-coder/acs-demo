@@ -1,0 +1,10 @@
+Interface ID,Provider record,Receiver record,Provider role,Receiver role,Provider required date,Information exchange
+IF-001,DI-001,DI-002,Mechanical design lead,Electrical design engineer,2026-11-24,Confirmed equipment ratings
+IF-002,DI-002,DI-003,Electrical design engineer,Electrical design engineer,2026-12-04,Load calculation
+IF-003,DI-003,DEL-025,Electrical design engineer,Electrical BIM lead,2026-12-08,Equipment selection
+IF-004,DI-003,MT-011,Electrical design engineer,Electrical BIM modeller,2026-12-08,Equipment selection
+IF-005,DEL-025,ACT-105,Electrical BIM lead,Electrical package manager,2026-12-15,Accepted model
+IF-006,ACT-105,ACT-110,Electrical package manager,Interiors package manager,,Predecessor exposure
+IF-007,ACT-106,ACT-110,Mechanical package manager,Interiors package manager,,Predecessor exposure
+IF-008,DI-005,DEL-053,Electrical design engineer,Electrical design lead,2027-01-08,Lighting calculation
+IF-009,DI-001,ACT-116,Mechanical design lead,Mechanical package manager,2027-01-04,Confirmed AHU electrical ratings before installation

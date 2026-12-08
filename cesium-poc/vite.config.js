@@ -8,6 +8,7 @@ import { createIfcSpatialApi } from './projects/seagirt/server/ifcSpatial/api.mj
 import { createGmailApi } from './projects/seagirt/server/gmail/api.mjs';
 import { createInterpretApi } from './projects/seagirt/server/ifcSpatial/interpret.mjs';
 import { createConverseApi } from './projects/seagirt/server/ifcSpatial/converse.mjs';
+import { createProjectIntelligenceApi } from './projects/project-intelligence/server/api.mjs';
 
 // Before any plugin reads process.env: Vite only exposes VITE_-prefixed variables, and the
 // server-side credentials are deliberately not prefixed, so nothing else would load them. The EC2 web
@@ -135,6 +136,17 @@ const apsApi = aps => {
   };
 };
 
+// Project Intelligence (/api/project-intelligence/*): ACC inventory, the four discipline IFC models and their
+// federation. It reuses the SAME Autodesk sign-in instance as Seagirt (one session serves both), and keeps its own
+// state under .data/project-intelligence/ (git-ignored). Read-only towards ACC.
+const projectIntelligenceApi = aps => {
+  const api = createProjectIntelligenceApi({ aps });
+  return { name: 'project-intelligence-api',
+    configureServer(server) { server.middlewares.use(api.middleware); },
+    configurePreviewServer(server) { server.middlewares.use(api.middleware); },
+  };
+};
+
 // CCTV snapshot proxy — pipes DIVAS JPEG bytes through same-origin to avoid CORS issues.
 const snapshotApi = () => {
   const api = createSnapshotApi();
@@ -150,6 +162,8 @@ const liveDc = createLiveDcReadApi();
 const liveEvents = createLiveEventsApi({ liveDc });
 // One historical DataConnect client (one token) for the /api/dataconnect proxy and the twin store refresh.
 const historicalDc = createDataConnectApi();
+// One Autodesk sign-in for every project that reads ACC (Seagirt, Project Intelligence).
+const aps = createApsApi();
 
 // vite-plugin-cesium wires up CESIUM_BASE_URL + static asset copying for us.
 export default defineConfig({
@@ -166,7 +180,7 @@ export default defineConfig({
   // Upstream's wiring (liveEvents, askApi, historicalDc) plus this branch's constructionApi.
   // The incoming side still called liveEventsApi(liveDc) and dataConnectApi() with no argument,
   // which predates the shared clients created above; those signatures are the ones to keep.
-  plugins: [cesium({ cesiumBuildRootPath, cesiumBuildPath: join(cesiumBuildRootPath, "Cesium") }), liveEventsApi(liveEvents), askApi(liveEvents, liveDc, historicalDc), snapshotApi(), messageSignsApi(), dataConnectApi(historicalDc), liveDcReadApi(liveDc), constructionApi(), apsApi(createApsApi())],
+  plugins: [cesium({ cesiumBuildRootPath, cesiumBuildPath: join(cesiumBuildRootPath, "Cesium") }), liveEventsApi(liveEvents), askApi(liveEvents, liveDc, historicalDc), snapshotApi(), messageSignsApi(), dataConnectApi(historicalDc), liveDcReadApi(liveDc), constructionApi(), apsApi(aps), projectIntelligenceApi(aps)],
   // Port 5188 (not the default 5180) keeps this NTTA worktree isolated from a sibling session's
   // dev server sharing localhost. Disable auto-open under headless e2e.
   server: { port: 5188, open: false, strictPort: true,

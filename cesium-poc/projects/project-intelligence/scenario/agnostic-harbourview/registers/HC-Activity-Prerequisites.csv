@@ -1,0 +1,3 @@
+Mapping ID,Activity ID,Prerequisite type,Prerequisite ID,Release gate,Release condition
+MP-1,HC-1010,deliverable,HC-MEP-SCH-0001,Mandatory,Equipment schedule accepted
+MP-2,HC-1020,deliverable,HC-ARC-DR-0101,Mandatory,GA plan accepted

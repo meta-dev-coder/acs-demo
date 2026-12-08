@@ -1,0 +1,185 @@
+{
+ "note": "The 20 relationships (19 distinct) the live model (claude-opus-5-5) returned for Riverside_Project_Governance_P01.docx on 4 Dec 2026, as persisted. Used by a mocked model to replay them deterministically in regression tests.",
+ "relationships": [
+  {
+   "subject": "BIM manager",
+   "subjectType": "role",
+   "type": "responsible_for",
+   "object": "applicable checks",
+   "objectType": "information",
+   "excerpt": "BIM manager defines applicable checks",
+   "location": "BIM Execution Plan › Coordination and quality"
+  },
+  {
+   "subject": "technical reviewer",
+   "subjectType": "role",
+   "type": "reviews",
+   "object": "RFI response",
+   "objectType": "information",
+   "excerpt": "technical reviewer validates response",
+   "location": "Delivery planning & RFI procedure › paragraph 3"
+  },
+  {
+   "subject": "discipline design lead",
+   "subjectType": "role",
+   "type": "maintains",
+   "object": "TIDP",
+   "objectType": "record",
+   "excerpt": "Each discipline lead maintains its TIDP",
+   "location": "BIM Execution Plan › Information delivery"
+  },
+  {
+   "subject": "task team",
+   "subjectType": "team",
+   "type": "reviews",
+   "object": "TIDP",
+   "objectType": "record",
+   "excerpt": "Each task team reviews its TIDP",
+   "location": "Delivery planning & RFI procedure › paragraph 2"
+  },
+  {
+   "subject": "discipline design lead",
+   "subjectType": "role",
+   "type": "responsible_for",
+   "object": "technical corrections",
+   "objectType": "information",
+   "excerpt": "discipline leads own technical corrections",
+   "location": "BIM Execution Plan › Coordination and quality"
+  },
+  {
+   "subject": "Document controller",
+   "subjectType": "role",
+   "type": "routes",
+   "object": "reviews",
+   "objectType": "information",
+   "excerpt": "routes reviews to designated technical reviewers",
+   "location": "BIM Execution Plan › Information delivery"
+  },
+  {
+   "subject": "Project manager",
+   "subjectType": "role",
+   "type": "coordinates",
+   "object": "recovery",
+   "objectType": "information",
+   "excerpt": "Project manager coordinates recovery",
+   "location": "BIM Execution Plan › Construction readiness"
+  },
+  {
+   "subject": "AI-suggested links",
+   "subjectType": "information",
+   "type": "requires",
+   "object": "confirmation",
+   "objectType": "information",
+   "excerpt": "AI-suggested links require confirmation where ambiguous",
+   "location": "BIM Execution Plan › Change control"
+  },
+  {
+   "subject": "BIM coordinator (SuperDNA)",
+   "subjectType": "role",
+   "type": "coordinates",
+   "object": "issues",
+   "objectType": "information",
+   "excerpt": "BIM coordinator coordinates issues",
+   "location": "BIM Execution Plan › Coordination and quality"
+  },
+  {
+   "subject": "Information manager",
+   "subjectType": "role",
+   "type": "consolidates",
+   "object": "MIDP",
+   "objectType": "record",
+   "excerpt": "the Information manager consolidates the MIDP",
+   "location": "BIM Execution Plan › Information delivery"
+  },
+  {
+   "subject": "Information manager",
+   "subjectType": "role",
+   "type": "consolidates",
+   "object": "MIDP",
+   "objectType": "record",
+   "excerpt": "The Information manager consolidates the MIDP.",
+   "location": "Delivery planning & RFI procedure › paragraph 2"
+  },
+  {
+   "subject": "Verified closure",
+   "subjectType": "information",
+   "type": "requires",
+   "object": "model version, element references and review evidence",
+   "objectType": "information",
+   "excerpt": "Verified closure requires model version, element references and review evidence",
+   "location": "BIM Execution Plan › Coordination and quality"
+  },
+  {
+   "subject": "DEL-071",
+   "subjectType": "record",
+   "type": "depends_on",
+   "object": "HVAC device schedule",
+   "objectType": "record",
+   "excerpt": "DEL-071 references an HVAC device schedule",
+   "location": "Design interface matrix › paragraph 2"
+  },
+  {
+   "subject": "Planner",
+   "subjectType": "role",
+   "type": "maintains",
+   "object": "activity dates and dependencies",
+   "objectType": "information",
+   "excerpt": "Planner maintains activity dates and dependencies",
+   "location": "BIM Execution Plan › Construction readiness"
+  },
+  {
+   "subject": "Information manager",
+   "subjectType": "role",
+   "type": "maintains",
+   "object": "RFI evidence",
+   "objectType": "information",
+   "excerpt": "Information manager records evidence and updates the affected dependency",
+   "location": "Delivery planning & RFI procedure › paragraph 3"
+  },
+  {
+   "subject": "Document controller",
+   "subjectType": "role",
+   "type": "maintains",
+   "object": "submissions",
+   "objectType": "record",
+   "excerpt": "The Document controller records submissions",
+   "location": "BIM Execution Plan › Information delivery"
+  },
+  {
+   "subject": "Document controller",
+   "subjectType": "role",
+   "type": "routes",
+   "object": "RFI",
+   "objectType": "record",
+   "excerpt": "Document controller routes to provider",
+   "location": "Delivery planning & RFI procedure › paragraph 3"
+  },
+  {
+   "subject": "Procurement lead",
+   "subjectType": "role",
+   "type": "responsible_for",
+   "object": "delivery",
+   "objectType": "information",
+   "excerpt": "Procurement lead confirms delivery",
+   "location": "BIM Execution Plan › Construction readiness"
+  },
+  {
+   "subject": "Design manager",
+   "subjectType": "role",
+   "type": "responsible_for",
+   "object": "cross-team interfaces",
+   "objectType": "information",
+   "excerpt": "The Design manager resolves cross-team interfaces",
+   "location": "BIM Execution Plan › Information delivery"
+  },
+  {
+   "subject": "Responsible package manager",
+   "subjectType": "role",
+   "type": "responsible_for",
+   "object": "installation prerequisites",
+   "objectType": "information",
+   "excerpt": "Package managers confirm installation prerequisites",
+   "location": "BIM Execution Plan › Construction readiness"
+  }
+ ]
+}

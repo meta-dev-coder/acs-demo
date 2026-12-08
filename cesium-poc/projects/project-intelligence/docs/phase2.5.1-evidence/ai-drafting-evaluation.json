@@ -1,0 +1,487 @@
+[
+  {
+    "id": "RQ-2fbfe5161a",
+    "text": "Every fire-rated door shall be rated FD30.",
+    "extracted": "after_applicability_clarification",
+    "status": 201,
+    "ms": 12590,
+    "drafted": true,
+    "capability": "after_applicability_clarification",
+    "clarifications": [
+      "The requirement says 'fire-rated door' but does not define how these doors are identified in the model. The draft selects doors where HC_DoorData.FireDoor = true. Please confirm this is the agreed indicator. FireRating itself is not used for selection because it is the property being checked.",
+      "HC_DoorData.FireDoor is present on only 4 of the 5 IfcDoor elements in ARC. A door without this flag will be reported as insufficient information, not checked.",
+      "Pset_DoorCommon.FireRating is populated on 3 doors, and one more has an empty value. Sample values include 'FD60'. Please confirm that a door with a higher rating, such as FD60, should fail this check, as the requirement states 'FD30' exactly.",
+      "The criterion 'FD30' has no unit. It is checked as the exact label value FD30."
+    ],
+    "rule": {
+      "id": "RL-001",
+      "select": {
+        "entities": [
+          "IfcDoor"
+        ],
+        "conditions": {
+          "target": {
+            "kind": "property",
+            "level": "instance",
+            "pset": "HC_DoorData",
+            "name": "FireDoor"
+          },
+          "operator": "equals",
+          "value": true
+        },
+        "unknownCondition": "insufficient"
+      },
+      "checks": [
+        {
+          "target": {
+            "kind": "property",
+            "level": "instance",
+            "pset": "Pset_DoorCommon",
+            "name": "FireRating"
+          },
+          "operator": "equals",
+          "missing": "fail",
+          "value": "FD30"
+        }
+      ],
+      "clarifications": [
+        "The requirement says 'fire-rated door' but does not define how these doors are identified in the model. The draft selects doors where HC_DoorData.FireDoor = true. Please confirm this is the agreed indicator. FireRating itself is not used for selection because it is the property being checked.",
+        "HC_DoorData.FireDoor is present on only 4 of the 5 IfcDoor elements in ARC. A door without this flag will be reported as insufficient information, not checked.",
+        "Pset_DoorCommon.FireRating is populated on 3 doors, and one more has an empty value. Sample values include 'FD60'. Please confirm that a door with a higher rating, such as FD60, should fail this check, as the requirement states 'FD30' exactly.",
+        "The criterion 'FD30' has no unit. It is checked as the exact label value FD30."
+      ]
+    }
+  },
+  {
+    "id": "RQ-37c2ca8362",
+    "text": "Fire dampers shall be accessible for inspection.",
+    "extracted": "manual_review",
+    "status": 200,
+    "ms": 4654,
+    "drafted": false,
+    "capability": "manual_review",
+    "reasons": [
+      "Accessibility for inspection needs geometric/spatial analysis or engineering judgement of access clearances and panels. It cannot be checked with property-based operators, and the model provides no relevant data."
+    ],
+    "clarifications": [
+      "Accessibility for inspection is a spatial/geometric judgement (clearances, access panels, reachability) that cannot be expressed with the listed property operators; confirm whether an access-panel or maintenance-clearance property or object will be modelled to enable partial automation.",
+      "Confirm how fire dampers are distinguished from other dampers (e.g. IfcDamper PredefinedType FIREDAMPER or a classification), since the catalogue lists no properties or classifications for IfcDamper.",
+      "The catalogue lists no properties for the MEP model, so there is currently no attribute or property that could serve even as a proxy for accessibility."
+    ],
+    "rule": null
+  },
+  {
+    "id": "RQ-4040dc1e3b",
+    "text": "Motor power of air handling units shall be at least 1 kW and stated with its unit.",
+    "extracted": "after_property_mapping",
+    "status": 200,
+    "ms": 11198,
+    "drafted": false,
+    "capability": "after_applicability_clarification",
+    "reasons": [
+      "invalid rule: check 2: at least one value is required"
+    ],
+    "clarifications": [
+      "The requirement applies to air handling units only, but IfcUnitaryEquipment also covers other equipment, such as fan coils and split units. The catalogue lists no PredefinedType (for example AIRHANDLER), Name or ObjectType values that identify AHUs. As drafted, the rule therefore checks all IfcUnitaryEquipment. Please confirm how air handling units are identified in the model.",
+      "Please confirm that HC_Electrical.MotorPower (instance level) is the property that holds the AHU motor power.",
+      "The model states MotorPower in both W and kW. The minimum is expressed as 1 kW, and values are compared after converting them to kW. Please confirm that a value with no unit should count as not 'stated with its unit'. The check for this uses the IFCPOWERMEASURE data type together with a unit."
+    ],
+    "rule": null
+  },
+  {
+    "id": "RQ-4102ec0ffb",
+    "text": "All structural columns must have a material classification using Uniclass 2015.",
+    "extracted": "automatic",
+    "status": 201,
+    "ms": 9205,
+    "drafted": true,
+    "capability": "automatic",
+    "clarifications": [
+      "'Material classification' is ambiguous. This draft checks for a Uniclass 2015 classification reference on the column element itself. Confirm whether the classification must instead be attached to the column's material: the catalogue does not show any material-level classifications.",
+      "Applicability is taken as every IfcColumn in the Structural (STR) model. The catalogue has no load-bearing property that could narrow this to structural columns only. Confirm that every column in the STR model is in scope.",
+      "Confirm which Uniclass 2015 table is expected (for example Pr Products or Ss Systems). The draft accepts any Uniclass 2015 reference. A code pattern check can be added once the table is confirmed."
+    ],
+    "rule": {
+      "id": "RL-002",
+      "select": {
+        "entities": [
+          "IfcColumn"
+        ],
+        "unknownCondition": "insufficient"
+      },
+      "checks": [
+        {
+          "target": {
+            "kind": "classification"
+          },
+          "operator": "has_classification",
+          "missing": "fail",
+          "system": "Uniclass 2015"
+        }
+      ],
+      "clarifications": [
+        "'Material classification' is ambiguous. This draft checks for a Uniclass 2015 classification reference on the column element itself. Confirm whether the classification must instead be attached to the column's material: the catalogue does not show any material-level classifications.",
+        "Applicability is taken as every IfcColumn in the Structural (STR) model. The catalogue has no load-bearing property that could narrow this to structural columns only. Confirm that every column in the STR model is in scope.",
+        "Confirm which Uniclass 2015 table is expected (for example Pr Products or Ss Systems). The draft accepts any Uniclass 2015 reference. A code pattern check can be added once the table is confirmed."
+      ]
+    }
+  },
+  {
+    "id": "RQ-460883e5da",
+    "text": "Every electrical panel must have a unique asset identifier.",
+    "extracted": "after_property_mapping",
+    "status": 201,
+    "ms": 7483,
+    "drafted": true,
+    "capability": "automatic",
+    "clarifications": [
+      "The project mapping 'asset_identifier' is used. It is expected to resolve to HC_AssetData.AssetID (instance level), the only candidate in the MEP model. Please confirm the mapping.",
+      "'Electrical panel' is interpreted as all IfcElectricDistributionBoard elements. Please confirm whether any predefined types should be excluded, such as consumer units or switchboards.",
+      "Uniqueness is checked across the whole project. Please confirm whether it should instead be limited to the MEP model.",
+      "1 of the 4 distribution boards currently has an empty AssetID, so it will fail this rule."
+    ],
+    "rule": {
+      "id": "RL-003",
+      "select": {
+        "entities": [
+          "IfcElectricDistributionBoard"
+        ],
+        "unknownCondition": "insufficient"
+      },
+      "checks": [
+        {
+          "target": {
+            "kind": "mapping",
+            "mapping": "asset_identifier"
+          },
+          "operator": "not_empty",
+          "missing": "fail"
+        },
+        {
+          "target": {
+            "kind": "mapping",
+            "mapping": "asset_identifier"
+          },
+          "operator": "unique",
+          "missing": "fail",
+          "uniqueScope": "project"
+        }
+      ],
+      "clarifications": [
+        "The project mapping 'asset_identifier' is used. It is expected to resolve to HC_AssetData.AssetID (instance level), the only candidate in the MEP model. Please confirm the mapping.",
+        "'Electrical panel' is interpreted as all IfcElectricDistributionBoard elements. Please confirm whether any predefined types should be excluded, such as consumer units or switchboards.",
+        "Uniqueness is checked across the whole project. Please confirm whether it should instead be limited to the MEP model.",
+        "1 of the 4 distribution boards currently has an empty AssetID, so it will fail this rule."
+      ]
+    }
+  },
+  {
+    "id": "RQ-5a06c10329",
+    "text": "Every fire-rated door must have a fire resistance rating recorded in Pset_DoorCommon.FireRating.",
+    "extracted": "automatic",
+    "status": 201,
+    "ms": 5629,
+    "drafted": true,
+    "capability": "automatic",
+    "clarifications": [
+      "Only 4 of 5 doors in the ARC model have HC_DoorData.FireDoor. Doors without this property cannot be classified as fire-rated or not, so they are reported as insufficient information. Confirm whether FireDoor should be required on all doors.",
+      "The requirement only asks that a rating is recorded. The check confirms FireRating is present and not empty; it does not validate the value against a list of allowed values (e.g. FD30, FD60). Confirm whether a value list should be enforced."
+    ],
+    "rule": {
+      "id": "RL-004",
+      "select": {
+        "entities": [
+          "IfcDoor"
+        ],
+        "conditions": {
+          "target": {
+            "kind": "property",
+            "level": "instance",
+            "pset": "HC_DoorData",
+            "name": "FireDoor"
+          },
+          "operator": "equals",
+          "value": true
+        },
+        "unknownCondition": "insufficient"
+      },
+      "checks": [
+        {
+          "target": {
+            "kind": "property",
+            "level": "any",
+            "pset": "Pset_DoorCommon",
+            "name": "FireRating"
+          },
+          "operator": "not_empty",
+          "missing": "fail"
+        }
+      ],
+      "clarifications": [
+        "Only 4 of 5 doors in the ARC model have HC_DoorData.FireDoor. Doors without this property cannot be classified as fire-rated or not, so they are reported as insufficient information. Confirm whether FireDoor should be required on all doors.",
+        "The requirement only asks that a rating is recorded. The check confirms FireRating is present and not empty; it does not validate the value against a list of allowed values (e.g. FD30, FD60). Confirm whether a value list should be enforced."
+      ]
+    }
+  },
+  {
+    "id": "RQ-5ff229a91f",
+    "text": "Spaces shall state their occupancy",
+    "extracted": "automatic",
+    "status": 200,
+    "ms": 5346,
+    "drafted": false,
+    "capability": "automatic",
+    "reasons": [
+      "invalid rule: check 2: at least one value is required"
+    ],
+    "clarifications": [
+      "Confirm that the rule applies to all IfcSpace elements. The requirement gives no narrower applicability. Currently only 2 of 4 spaces in ARC carry HC_Room.Occupancy, so the remaining spaces will fail.",
+      "The occupancy value is checked as an integer of 0 or more people, following the extracted criterion. The requirement text itself does not state a unit."
+    ],
+    "rule": null
+  },
+  {
+    "id": "RQ-86ff573a09",
+    "text": "Fire-rated doors shall be rated FD60 on escape routes.",
+    "extracted": "after_applicability_clarification",
+    "status": 201,
+    "ms": 10177,
+    "drafted": true,
+    "capability": "requires_additional_model_data",
+    "clarifications": [
+      "The requirement applies only to fire-rated doors on escape routes. The catalogue has no property identifying whether a door is on an escape route, such as an escape-route flag, zone or space assignment. Without that data the draft would apply to all fire doors and would wrongly fail FD30 doors that are not on escape routes. Please confirm which property or mapping identifies escape-route doors so it can be added to the selection condition.",
+      "The draft identifies fire-rated doors using HC_DoorData.FireDoor = true. Please confirm this is the correct way to identify fire-rated doors. Only 4 of the 5 doors have this property; doors without it are reported as insufficient information.",
+      "The check requires Pset_DoorCommon.FireRating to equal the exact text 'FD60'. One door has an empty FireRating value. Please confirm whether equivalent notations, such as 'FD60S' or 'EI60', should also be accepted.",
+      "The rating is a fire-resistance classification label (FD60, 60 minutes); no unit is stated in the requirement."
+    ],
+    "rule": {
+      "id": "RL-005",
+      "select": {
+        "entities": [
+          "IfcDoor"
+        ],
+        "conditions": {
+          "target": {
+            "kind": "property",
+            "level": "instance",
+            "pset": "HC_DoorData",
+            "name": "FireDoor"
+          },
+          "operator": "equals",
+          "value": true
+        },
+        "unknownCondition": "insufficient"
+      },
+      "checks": [
+        {
+          "target": {
+            "kind": "property",
+            "level": "instance",
+            "pset": "Pset_DoorCommon",
+            "name": "FireRating"
+          },
+          "operator": "equals",
+          "missing": "fail",
+          "value": "FD60"
+        }
+      ],
+      "clarifications": [
+        "The requirement applies only to fire-rated doors on escape routes. The catalogue has no property identifying whether a door is on an escape route, such as an escape-route flag, zone or space assignment. Without that data the draft would apply to all fire doors and would wrongly fail FD30 doors that ",
+        "The draft identifies fire-rated doors using HC_DoorData.FireDoor = true. Please confirm this is the correct way to identify fire-rated doors. Only 4 of the 5 doors have this property; doors without it are reported as insufficient information.",
+        "The check requires Pset_DoorCommon.FireRating to equal the exact text 'FD60'. One door has an empty FireRating value. Please confirm whether equivalent notations, such as 'FD60S' or 'EI60', should also be accepted.",
+        "The rating is a fire-resistance classification label (FD60, 60 minutes); no unit is stated in the requirement."
+      ]
+    }
+  },
+  {
+    "id": "RQ-a4c978c467",
+    "text": "All rooms must have a room number.",
+    "extracted": "after_property_mapping",
+    "status": 201,
+    "ms": 4654,
+    "drafted": true,
+    "capability": "automatic",
+    "clarifications": [
+      "The project mapping 'room_number' is used. Confirm that it resolves to HC_Room.Number (instance level) in the ARC model. In the catalogue, HC_Room.Number is present on 3 of 4 IfcSpace elements and empty on 1, so at least 2 spaces will currently fail.",
+      "The rule applies to all IfcSpace elements. Confirm whether non-room spaces, such as voids, shafts or external areas modelled as IfcSpace, should be excluded."
+    ],
+    "rule": {
+      "id": "RL-006",
+      "select": {
+        "entities": [
+          "IfcSpace"
+        ],
+        "unknownCondition": "insufficient"
+      },
+      "checks": [
+        {
+          "target": {
+            "kind": "mapping",
+            "mapping": "room_number"
+          },
+          "operator": "not_empty",
+          "missing": "fail"
+        }
+      ],
+      "clarifications": [
+        "The project mapping 'room_number' is used. Confirm that it resolves to HC_Room.Number (instance level) in the ARC model. In the catalogue, HC_Room.Number is present on 3 of 4 IfcSpace elements and empty on 1, so at least 2 spaces will currently fail.",
+        "The rule applies to all IfcSpace elements. Confirm whether non-room spaces, such as voids, shafts or external areas modelled as IfcSpace, should be excluded."
+      ]
+    }
+  },
+  {
+    "id": "RQ-efe3ec945b",
+    "text": "All mechanical equipment (air handling units and pumps) must have manufacturer information.",
+    "extracted": "after_property_mapping",
+    "status": 201,
+    "ms": 10736,
+    "drafted": true,
+    "capability": "automatic",
+    "clarifications": [
+      "The requirement limits 'mechanical equipment' to air handling units and pumps. Air handling units are selected as IfcUnitaryEquipment, but that class can also hold other unitary equipment, such as split systems or rooftop units. The catalogue has no PredefinedType target to narrow the selection to AirHandler. Please confirm that checking all IfcUnitaryEquipment is acceptable.",
+      "IfcFan, IfcBoiler and IfcChiller were left out. The requirement names only air handling units and pumps, and none of these classes appear in the model catalogue. Please confirm whether other mechanical equipment classes should also be included.",
+      "'Manufacturer information' is interpreted as Pset_ManufacturerTypeInformation.Manufacturer, accepted at either instance or type level. Please confirm whether ModelLabel, or other manufacturer properties, must also be checked.",
+      "No unit applies; this is a text property."
+    ],
+    "rule": {
+      "id": "RL-007",
+      "select": {
+        "entities": [
+          "IfcUnitaryEquipment",
+          "IfcPump"
+        ],
+        "unknownCondition": "insufficient"
+      },
+      "checks": [
+        {
+          "target": {
+            "kind": "property",
+            "level": "any",
+            "pset": "Pset_ManufacturerTypeInformation",
+            "name": "Manufacturer"
+          },
+          "operator": "not_empty",
+          "missing": "fail"
+        }
+      ],
+      "clarifications": [
+        "The requirement limits 'mechanical equipment' to air handling units and pumps. Air handling units are selected as IfcUnitaryEquipment, but that class can also hold other unitary equipment, such as split systems or rooftop units. The catalogue has no PredefinedType target to narrow the selection to A",
+        "IfcFan, IfcBoiler and IfcChiller were left out. The requirement names only air handling units and pumps, and none of these classes appear in the model catalogue. Please confirm whether other mechanical equipment classes should also be included.",
+        "'Manufacturer information' is interpreted as Pset_ManufacturerTypeInformation.Manufacturer, accepted at either instance or type level. Please confirm whether ModelLabel, or other manufacturer properties, must also be checked.",
+        "No unit applies; this is a text property."
+      ]
+    }
+  },
+  {
+    "id": "RQ-ffd9cd86d7",
+    "text": "The structural design shall demonstrate the fire resistance of columns by calculation to BS EN 1992-1-2.",
+    "extracted": "specialised_capability",
+    "status": 200,
+    "ms": 4664,
+    "drafted": false,
+    "capability": "specialised_capability",
+    "reasons": [
+      "Demonstrating column fire resistance by calculation to BS EN 1992-1-2 needs a structural fire engineering calculation and review of the design. This cannot be expressed as a model property check, and no fire rating property exists in the catalogue."
+    ],
+    "clarifications": [
+      "The requirement asks for fire resistance to be demonstrated by structural calculation to BS EN 1992-1-2. This is a design verification activity, not a property that can be checked in the model.",
+      "If the client also wants a recorded fire resistance rating on columns (e.g. Pset_ColumnCommon.FireRating), confirm this and the required value. That property is not currently in the catalogue for the STR model.",
+      "Confirm whether a calculation report should be submitted and referenced (for example via a document reference) so it can be tracked outside the model check."
+    ],
+    "rule": null
+  },
+  {
+    "id": "RQ-4040dc1e3b",
+    "retry": "after prompt v2 / single-value fix",
+    "status": 201,
+    "ms": 11380,
+    "drafted": true,
+    "capability": "after_applicability_clarification",
+    "clarifications": [
+      "The requirement applies to air handling units, but IfcUnitaryEquipment can also include other unitary equipment, such as rooftop units or split systems. The available targets cannot filter on PredefinedType (AIRHANDLER). Confirm whether all IfcUnitaryEquipment are AHUs in this project. If they are not, identify the attribute that marks AHUs, for example Name or ObjectType containing 'AHU'.",
+      "Motor power is taken from the instance property HC_Electrical.MotorPower, which is typed IFCPOWERMEASURE. Values in the model are stated in both W and kW, for example the sample 5500. The 1 kW threshold must be compared after unit conversion, so 1 kW = 1000 W.",
+      "'Stated with its unit' is interpreted as the value being an IFCPOWERMEASURE with a resolvable unit, rather than a plain number or label. Confirm this interpretation.",
+      "One sample value is 0, which would fail the minimum of 1 kW."
+    ],
+    "rule": {
+      "id": "RL-008",
+      "select": {
+        "entities": [
+          "IfcUnitaryEquipment"
+        ],
+        "unknownCondition": "insufficient"
+      },
+      "checks": [
+        {
+          "target": {
+            "kind": "property",
+            "level": "instance",
+            "pset": "HC_Electrical",
+            "name": "MotorPower"
+          },
+          "operator": "data_type",
+          "missing": "fail",
+          "values": [
+            "IFCPOWERMEASURE"
+          ]
+        },
+        {
+          "target": {
+            "kind": "property",
+            "level": "instance",
+            "pset": "HC_Electrical",
+            "name": "MotorPower"
+          },
+          "operator": "gte",
+          "missing": "fail",
+          "value": 1,
+          "unit": "kW"
+        }
+      ]
+    }
+  },
+  {
+    "id": "RQ-5ff229a91f",
+    "retry": "after prompt v2 / single-value fix",
+    "status": 201,
+    "ms": 5274,
+    "drafted": true,
+    "capability": "automatic",
+    "clarifications": [
+      "The requirement applies to all spaces. Confirm whether any spaces are excluded, for example voids, shafts or external areas. In the ARC model only 2 of 4 IfcSpace elements currently carry HC_Room.Occupancy.",
+      "The criterion '0 or more people' is checked as an integer value >= 0, with the unit being people. Confirm whether an integer data type (IFCINTEGER) should also be enforced."
+    ],
+    "rule": {
+      "id": "RL-009",
+      "select": {
+        "entities": [
+          "IfcSpace"
+        ],
+        "unknownCondition": "insufficient"
+      },
+      "checks": [
+        {
+          "target": {
+            "kind": "property",
+            "level": "instance",
+            "pset": "HC_Room",
+            "name": "Occupancy"
+          },
+          "operator": "not_empty",
+          "missing": "fail"
+        },
+        {
+          "target": {
+            "kind": "property",
+            "level": "instance",
+            "pset": "HC_Room",
+            "name": "Occupancy"
+          },
+          "operator": "gte",
+          "missing": "fail",
+          "value": 0
+        }
+      ]
+    }
+  }
+]

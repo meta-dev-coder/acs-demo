@@ -1,0 +1,2429 @@
+{
+ "project": {
+  "id": "riverside-vtt",
+  "name": "Riverside · VTT-reconciled",
+  "kind": "demo",
+  "disclosure": "Riverside · VTT-reconciled runs on the actual VTT NordicLCA Office Concrete BuildingPermit dataset in ACC. The building, its components, documents, model checks and geometric findings are actual; construction dates, owners, purchase orders, approvals and review decisions are simulated and marked as such, field by field."
+ },
+ "role": {
+  "id": "project-manager",
+  "label": "Project Manager",
+  "question": "Which activities require intervention?",
+  "painPoint": "Difficulty understanding delay impact",
+  "service": "Managed VDC reporting",
+  "deliverable": "Construction look-ahead and weekly action report",
+  "decision": "Agree recovery owners and dates; assess exposure of dependent milestones",
+  "home": "intelligence"
+ },
+ "discipline": null,
+ "disciplines": [
+  "Architecture",
+  "Electrical",
+  "Fire",
+  "Mechanical",
+  "Plumbing",
+  "Structural"
+ ],
+ "persona": {
+  "roles": [
+   "Construction manager",
+   "Electrical package manager",
+   "Façade package manager",
+   "Finishes package manager",
+   "Fire protection package manager",
+   "Interiors package manager",
+   "Mechanical package manager",
+   "Plumbing package manager",
+   "Project manager",
+   "Responsible package manager"
+  ],
+  "options": [
+   "Construction manager",
+   "Electrical package manager",
+   "Façade package manager",
+   "Finishes package manager",
+   "Fire protection package manager",
+   "Interiors package manager",
+   "Mechanical package manager",
+   "Plumbing package manager",
+   "Project manager",
+   "Responsible package manager"
+  ],
+  "people": [
+   {
+    "role": "Construction manager",
+    "contact": {
+     "role": "Construction manager",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 05",
+       "personId": "P-005",
+       "email": "contact05@riverside.example",
+       "simulated": true,
+       "relationId": "5674d699620232bd",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 6"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   {
+    "role": "Electrical package manager",
+    "contact": {
+     "role": "Electrical package manager",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 13",
+       "personId": "P-013",
+       "email": "contact13@riverside.example",
+       "simulated": true,
+       "relationId": "208f3fd19e2e4916",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 14"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   {
+    "role": "Façade package manager",
+    "contact": {
+     "role": "Façade package manager",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 15",
+       "personId": "P-015",
+       "email": "contact15@riverside.example",
+       "simulated": true,
+       "relationId": "f7a0788149c4d8bc",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 16"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   {
+    "role": "Finishes package manager",
+    "contact": {
+     "role": "Finishes package manager",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 16",
+       "personId": "P-016",
+       "email": "contact16@riverside.example",
+       "simulated": true,
+       "relationId": "8d3e404cb31627f9",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 17"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   {
+    "role": "Fire protection package manager",
+    "contact": {
+     "role": "Fire protection package manager",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 18",
+       "personId": "P-018",
+       "email": "contact18@riverside.example",
+       "simulated": true,
+       "relationId": "e40be521a92f0774",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 19"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   {
+    "role": "Interiors package manager",
+    "contact": {
+     "role": "Interiors package manager",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 21",
+       "personId": "P-021",
+       "email": "contact21@riverside.example",
+       "simulated": true,
+       "relationId": "c002defc7c478ab2",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 22"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   {
+    "role": "Mechanical package manager",
+    "contact": {
+     "role": "Mechanical package manager",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 23",
+       "personId": "P-023",
+       "email": "contact23@riverside.example",
+       "simulated": true,
+       "relationId": "857d7f39a0842565",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 24"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   {
+    "role": "Plumbing package manager",
+    "contact": {
+     "role": "Plumbing package manager",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 26",
+       "personId": "P-026",
+       "email": "contact26@riverside.example",
+       "simulated": true,
+       "relationId": "412495b4e9f41322",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 27"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   {
+    "role": "Project manager",
+    "contact": {
+     "role": "Project manager",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 28",
+       "personId": "P-028",
+       "email": "contact28@riverside.example",
+       "simulated": true,
+       "relationId": "5ed15d912997d829",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 29"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   {
+    "role": "Responsible package manager",
+    "contact": {
+     "role": "Responsible package manager",
+     "status": "not_established",
+     "people": [],
+     "pendingChange": [],
+     "note": "Contact not established: no document assigns a person to this role."
+    }
+   }
+  ],
+  "basis": "role names in the project's documents and registers"
+ },
+ "assessment": {
+  "mode": "scenario",
+  "assessmentDate": "2026-12-12",
+  "windowStart": "2026-12-12",
+  "windowEnd": "2027-01-22",
+  "period": "6w",
+  "periodLabel": "Next 6 weeks",
+  "timezone": "Europe/London",
+  "localToday": "2026-12-08",
+  "filters": {}
+ },
+ "summary": {
+  "activities": 25,
+  "PASSES": 13,
+  "AT_RISK": 6,
+  "BLOCKED": 4,
+  "INSUFFICIENT_EVIDENCE": 2
+ },
+ "kpis": [
+  {
+   "id": "upcoming",
+   "label": "Activities needing intervention",
+   "value": 12,
+   "ids": [
+    "WI-activity-ACT-125",
+    "WI-activity-ACT-105",
+    "WI-activity-ACT-115",
+    "WI-activity-ACT-118",
+    "WI-activity-ACT-108",
+    "WI-activity-ACT-106",
+    "WI-activity-ACT-110",
+    "WI-activity-ACT-113",
+    "WI-activity-ACT-120",
+    "WI-activity-ACT-123",
+    "WI-activity-ACT-116",
+    "WI-activity-ACT-121"
+   ],
+   "hint": "of 25 upcoming in the look-ahead"
+  },
+  {
+   "id": "blocked",
+   "label": "Blocked activities",
+   "value": 4,
+   "ids": [
+    "WI-activity-ACT-125",
+    "WI-activity-ACT-105",
+    "WI-activity-ACT-115",
+    "WI-activity-ACT-118"
+   ]
+  },
+  {
+   "id": "risk",
+   "label": "Activities at risk",
+   "value": 6,
+   "ids": [
+    "WI-activity-ACT-108",
+    "WI-activity-ACT-106",
+    "WI-activity-ACT-110",
+    "WI-activity-ACT-113",
+    "WI-activity-ACT-120",
+    "WI-activity-ACT-123"
+   ]
+  },
+  {
+   "id": "overdue",
+   "label": "Overdue mandatory prerequisites",
+   "value": 1,
+   "ids": [
+    "WI-deliverable-DEL-025"
+   ]
+  },
+  {
+   "id": "evidence",
+   "label": "Insufficient evidence",
+   "value": 2,
+   "ids": [
+    "WI-activity-ACT-116",
+    "WI-activity-ACT-121"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "WI-deliverable-DEL-025",
+   "projectId": "riverside-vtt",
+   "sourceKind": "deliverable",
+   "sourceId": "DEL-025",
+   "type": "deliverable",
+   "title": "Electrical IFC model (whole building), accepted for installation",
+   "status": "Submitted",
+   "deliveryState": "submitted",
+   "due": "2026-12-08",
+   "overdue": true,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "Electrical BIM lead",
+    "basis": "documented",
+    "evidence": [
+     {
+      "document": "Riverside_Project_Governance_P01.docx",
+      "location": "Design interface matrix › table 1, row 6",
+      "excerpt": "Interface: IF-005; Provider record: DEL-025; Receiver record: ACT-105; Provider role: Electrical BIM lead; Receiver role: Electrical package manager",
+      "method": "table:interface-matrix"
+     },
+     {
+      "document": "RIV-Design-Interface-Matrix.csv",
+      "location": "CSV, row 6",
+      "excerpt": "Interface ID: IF-005; Provider record: DEL-025; Receiver record: ACT-105; Provider role: Electrical BIM lead; Receiver role: Electrical package manager; Provider required date: 2026-12-15; Information exchange: Accepted model",
+      "method": "table:interface-matrix"
+     }
+    ],
+    "contact": {
+     "role": "Electrical BIM lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 08",
+       "personId": "P-008",
+       "email": "contact08@riverside.example",
+       "simulated": true,
+       "relationId": "830d7d6b51151cc4",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 9"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [
+    {
+     "role": "Electrical package manager",
+     "status": "documented",
+     "requiredBy": "2026-12-15",
+     "exchange": "Accepted model"
+    }
+   ],
+   "accountable": [
+    "Electrical design lead"
+   ],
+   "procedure": {
+    "trigger": "Missing deliverable",
+    "firstContact": "Responsible owner; if blank, Information manager for routing",
+    "escalation": "Information manager",
+    "when": "Contractual date missed",
+    "source": "Missing deliverable"
+   },
+   "activities": [
+    {
+     "id": "ACT-125",
+     "name": "Basement main switchboard and distribution boards",
+     "start": "2026-12-15",
+     "status": "BLOCKED",
+     "gate": "Mandatory",
+     "classification": "blocker",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    },
+    {
+     "id": "ACT-105",
+     "name": "Level_02 electrical installation (distribution boards and lighting)",
+     "start": "2026-12-16",
+     "status": "BLOCKED",
+     "gate": "Mandatory",
+     "classification": "blocker",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    },
+    {
+     "id": "ACT-118",
+     "name": "Level_04 electrical first fix",
+     "start": "2027-01-12",
+     "status": "BLOCKED",
+     "gate": "Mandatory",
+     "classification": "blocker",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [
+    {
+     "id": "DI-003",
+     "kind": "designInput",
+     "title": "Electrical equipment selection (distribution board ratings)",
+     "status": "Incomplete",
+     "done": false,
+     "owner": "Electrical design engineer",
+     "depth": 1,
+     "link": "documented",
+     "linkLabel": "Equipment selection"
+    },
+    {
+     "id": "DI-002",
+     "kind": "designInput",
+     "title": "Electrical load calculation",
+     "status": "Incomplete",
+     "done": false,
+     "owner": "Electrical design engineer",
+     "depth": 2,
+     "link": "awaiting engineering confirmation",
+     "linkLabel": "Load calculation"
+    },
+    {
+     "id": "DI-001",
+     "kind": "designInput",
+     "title": "HVAC device electrical input power (HVAC 1100 device schedule)",
+     "status": "Incomplete",
+     "done": false,
+     "owner": "Mechanical design lead",
+     "depth": 3,
+     "link": "awaiting engineering confirmation",
+     "linkLabel": "Confirmed equipment ratings"
+    }
+   ],
+   "downstream": [
+    {
+     "id": "ACT-105",
+     "kind": "activity",
+     "title": "Level_02 electrical installation (distribution boards and lighting)",
+     "status": null,
+     "done": false,
+     "owner": "Electrical package manager",
+     "depth": 1,
+     "link": "documented",
+     "linkLabel": "Accepted model"
+    },
+    {
+     "id": "ACT-118",
+     "kind": "activity",
+     "title": "Level_04 electrical first fix",
+     "status": null,
+     "done": false,
+     "owner": "Electrical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Mandatory"
+    },
+    {
+     "id": "ACT-125",
+     "kind": "activity",
+     "title": "Basement main switchboard and distribution boards",
+     "status": null,
+     "done": false,
+     "owner": "Electrical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Mandatory"
+    },
+    {
+     "id": "ACT-110",
+     "kind": "activity",
+     "title": "Level_02 ceiling closure",
+     "status": null,
+     "done": false,
+     "owner": "Interiors package manager",
+     "depth": 2,
+     "link": "documented",
+     "linkLabel": "Predecessor exposure"
+    }
+   ],
+   "unconfirmedLinks": true,
+   "priority": {
+    "tier": 1,
+    "reasons": [
+     "blocks ACT-125 (Mandatory, starts 2026-12-15), ACT-105 (Mandatory, starts 2026-12-16), ACT-118 (Mandatory, starts 2027-01-12)",
+     "overdue by 4 days (due 2026-12-08)"
+    ],
+    "sortKey": "1|2026-12-08|DEL-025"
+   },
+   "evidence": {
+    "provenance": "LIVE_ACC",
+    "validation": "imported",
+    "source": "02_MIDP.csv",
+    "detail": null,
+    "refs": "ACC ELE_NordicLCA_Office_Concrete_BuildingPermit.ifc V1 (urn:adsk.wipprod:dm.lineage:nNLTTAkKRDiCY_JaSkj2Gg)",
+    "updated": "2026-12-08T06:25:07.297Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": [
+     "DI-003"
+    ],
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": "Electrical BIM team",
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "project-manager",
+    "relevance": "overdue mandatory prerequisite of an upcoming activity",
+    "mine": false,
+    "receiving": true,
+    "actions": [
+     {
+      "label": "View root blocker",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft recovery request",
+      "kind": "draft",
+      "draftType": "recovery"
+     },
+     {
+      "label": "Draft escalation",
+      "kind": "draft",
+      "draftType": "escalation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-activity-ACT-125",
+   "projectId": "riverside-vtt",
+   "sourceKind": "activity",
+   "sourceId": "ACT-125",
+   "type": "activity_readiness",
+   "title": "Basement main switchboard and distribution boards",
+   "status": "BLOCKED",
+   "due": "2026-12-15",
+   "overdue": false,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "Electrical package manager",
+    "basis": "register field",
+    "evidence": []
+   },
+   "receivers": [],
+   "accountable": [],
+   "activities": [
+    {
+     "id": "ACT-125",
+     "name": "Basement main switchboard and distribution boards",
+     "start": "2026-12-15",
+     "status": "BLOCKED"
+    }
+   ],
+   "upstream": [
+    {
+     "id": "PO-106",
+     "kind": "procurement",
+     "title": "Basement main switchboard PKE01 and UPS (UPS02 UPS-laite; UPS01 UPS-pääkeskus; PKE01 Pääkeskus; PKE01 Pääkeskus)",
+     "status": "In transit",
+     "done": false,
+     "link": "Mandatory prerequisite"
+    },
+    {
+     "id": "DEL-025",
+     "kind": "deliverable",
+     "title": "Electrical IFC model (whole building), accepted for installation",
+     "status": "Submitted",
+     "done": false,
+     "link": "Mandatory prerequisite"
+    }
+   ],
+   "downstream": [],
+   "priority": {
+    "tier": 1,
+    "reasons": [
+     "2 mandatory prerequisite(s) not met",
+     "starts 2026-12-15"
+    ],
+    "sortKey": "1|2026-12-15|ACT-125"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "readiness assessment",
+    "source": "Construction look-ahead",
+    "detail": "2 mandatory prerequisites are outstanding without a credible recovery before 2026-12-15. 1 more at risk.",
+    "refs": null,
+    "updated": "2026-12-08T06:25:07.305Z"
+   },
+   "model": null,
+   "fields": {
+    "blockers": 2,
+    "risks": 1,
+    "unknown": 0,
+    "team": "Electrical",
+    "storey": "Basement",
+    "requiredAction": "Confirm expedited delivery or a recovery plan for PO-106 with Procurement lead."
+   },
+   "role": {
+    "id": "project-manager",
+    "relevance": "upcoming activity needing intervention",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate activity",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft recovery request",
+      "kind": "draft",
+      "draftType": "recovery"
+     },
+     {
+      "label": "Draft escalation",
+      "kind": "draft",
+      "draftType": "escalation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-procurement-PO-101",
+   "projectId": "riverside-vtt",
+   "sourceKind": "procurement",
+   "sourceId": "PO-101",
+   "type": "procurement",
+   "title": "Level_02 distribution boards RKE01 × 4 (Keskus, pinta, ovella)",
+   "status": "In production",
+   "deliveryState": null,
+   "due": "2026-12-15",
+   "overdue": false,
+   "disciplines": [],
+   "responsible": {
+    "role": "Procurement lead",
+    "basis": "documented",
+    "evidence": [
+     {
+      "document": "RIV-Responsibility-Matrix.csv",
+      "location": "CSV, row 9",
+      "excerpt": "Record IDs: PO-101; Responsible: Procurement lead; Accountable: Procurement lead; Consulted: Electrical package manager; Informed: Project manager",
+      "method": "table:responsibility-matrix"
+     },
+     {
+      "document": "Riverside_Project_Governance_P01.docx",
+      "location": "Detailed responsibility matrix › table 1, row 9",
+      "excerpt": "Record(s): PO-101; R: Procurement lead; A: Procurement lead; C: Electrical package manager; I: Project manager",
+      "method": "table:responsibility-matrix"
+     }
+    ],
+    "contact": {
+     "role": "Procurement lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 27",
+       "personId": "P-027",
+       "email": "contact27@riverside.example",
+       "simulated": true,
+       "relationId": "bf014c70d0fd51ba",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 28"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [
+    "Procurement lead"
+   ],
+   "procedure": {
+    "trigger": "Material delay",
+    "firstContact": "Procurement lead",
+    "escalation": "Project manager",
+    "when": "Forecast later than site need",
+    "source": "Material delay"
+   },
+   "activities": [
+    {
+     "id": "ACT-105",
+     "name": "Level_02 electrical installation (distribution boards and lighting)",
+     "start": "2026-12-16",
+     "status": "BLOCKED",
+     "gate": "Mandatory",
+     "classification": "blocker",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-105",
+     "kind": "activity",
+     "title": "Level_02 electrical installation (distribution boards and lighting)",
+     "status": null,
+     "done": false,
+     "owner": "Electrical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Mandatory: Boards delivered to site"
+    },
+    {
+     "id": "ACT-110",
+     "kind": "activity",
+     "title": "Level_02 ceiling closure",
+     "status": null,
+     "done": false,
+     "owner": "Interiors package manager",
+     "depth": 2,
+     "link": "documented",
+     "linkLabel": "Predecessor exposure"
+    }
+   ],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 1,
+    "reasons": [
+     "blocks ACT-105 (Mandatory, starts 2026-12-16)",
+     "due 2026-12-15 (in 3 days)"
+    ],
+    "sortKey": "1|2026-12-15|PO-101"
+   },
+   "evidence": {
+    "provenance": "VTT_SOURCE",
+    "validation": "imported",
+    "source": "ELE_NordicLCA_Office_Concrete_BuildingPermit.ifc V1",
+    "detail": null,
+    "refs": "ELE_NordicLCA_Office_Concrete_BuildingPermit.ifc V1; 4 GlobalIds",
+    "updated": "2026-12-08T06:25:07.303Z"
+   },
+   "model": {
+    "kind": "procurement",
+    "globalIds": [
+     "3Sg96Yq1H0KeIY_4TWSz7a",
+     "3Sg96Yq1H0KeIY_4TWSz7S",
+     "3Sg96Yq1H0KeIY_4TWSz7V",
+     "3Sg96Yq1H0KeIY_4TWSz7U"
+    ],
+    "model": null,
+    "revisions": []
+   },
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": "Level_02",
+    "checkResult": null
+   },
+   "role": {
+    "id": "project-manager",
+    "relevance": "overdue mandatory prerequisite of an upcoming activity",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "View root blocker",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft recovery request",
+      "kind": "draft",
+      "draftType": "recovery"
+     },
+     {
+      "label": "Draft escalation",
+      "kind": "draft",
+      "draftType": "escalation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-procurement-PO-106",
+   "projectId": "riverside-vtt",
+   "sourceKind": "procurement",
+   "sourceId": "PO-106",
+   "type": "procurement",
+   "title": "Basement main switchboard PKE01 and UPS (UPS02 UPS-laite; UPS01 UPS-pääkeskus; PKE01 Pääkeskus; PKE01 Pääkeskus)",
+   "status": "In transit",
+   "deliveryState": null,
+   "due": "2026-12-15",
+   "overdue": false,
+   "disciplines": [],
+   "responsible": {
+    "role": "Procurement lead",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "05_Procurement_Register.csv",
+      "location": "PO-106 › Owner",
+      "excerpt": "Owner: Procurement lead",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "Procurement lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 27",
+       "personId": "P-027",
+       "email": "contact27@riverside.example",
+       "simulated": true,
+       "relationId": "bf014c70d0fd51ba",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 28"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Material delay",
+    "firstContact": "Procurement lead",
+    "escalation": "Project manager",
+    "when": "Forecast later than site need",
+    "source": "Material delay"
+   },
+   "activities": [
+    {
+     "id": "ACT-125",
+     "name": "Basement main switchboard and distribution boards",
+     "start": "2026-12-15",
+     "status": "BLOCKED",
+     "gate": "Mandatory",
+     "classification": "blocker",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-125",
+     "kind": "activity",
+     "title": "Basement main switchboard and distribution boards",
+     "status": null,
+     "done": false,
+     "owner": "Electrical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Mandatory"
+    }
+   ],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 1,
+    "reasons": [
+     "blocks ACT-125 (Mandatory, starts 2026-12-15)",
+     "due 2026-12-15 (in 3 days)"
+    ],
+    "sortKey": "1|2026-12-15|PO-106"
+   },
+   "evidence": {
+    "provenance": "VTT_SOURCE",
+    "validation": "imported",
+    "source": "ELE_NordicLCA_Office_Concrete_BuildingPermit.ifc V1",
+    "detail": null,
+    "refs": "ELE_NordicLCA_Office_Concrete_BuildingPermit.ifc V1; 4 GlobalIds",
+    "updated": "2026-12-08T06:25:07.303Z"
+   },
+   "model": {
+    "kind": "procurement",
+    "globalIds": [
+     "1BFJi9GR9EgeQt8GQ9AYuy",
+     "1IIV9b5Dr84eaHsxik87Mo",
+     "0v5ZMY9z92W9XFjubzgo4H",
+     "0v5ZMY9z92W9XFjubzgo4t"
+    ],
+    "model": null,
+    "revisions": []
+   },
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": "Basement",
+    "checkResult": null
+   },
+   "role": {
+    "id": "project-manager",
+    "relevance": "overdue mandatory prerequisite of an upcoming activity",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "View root blocker",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft recovery request",
+      "kind": "draft",
+      "draftType": "recovery"
+     },
+     {
+      "label": "Draft escalation",
+      "kind": "draft",
+      "draftType": "escalation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-activity-ACT-105",
+   "projectId": "riverside-vtt",
+   "sourceKind": "activity",
+   "sourceId": "ACT-105",
+   "type": "activity_readiness",
+   "title": "Level_02 electrical installation (distribution boards and lighting)",
+   "status": "BLOCKED",
+   "due": "2026-12-16",
+   "overdue": false,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "Electrical package manager",
+    "basis": "register field",
+    "evidence": []
+   },
+   "receivers": [],
+   "accountable": [],
+   "activities": [
+    {
+     "id": "ACT-105",
+     "name": "Level_02 electrical installation (distribution boards and lighting)",
+     "start": "2026-12-16",
+     "status": "BLOCKED"
+    }
+   ],
+   "upstream": [
+    {
+     "id": "RV-021",
+     "kind": "review",
+     "title": "Level_02 electrical layout",
+     "status": "Pending approval",
+     "done": false,
+     "link": "Mandatory prerequisite"
+    },
+    {
+     "id": "RV-022",
+     "kind": "review",
+     "title": "Level_02 single-line diagram",
+     "status": "Pending approval",
+     "done": false,
+     "link": "Mandatory prerequisite"
+    },
+    {
+     "id": "DEL-025",
+     "kind": "deliverable",
+     "title": "Electrical IFC model (whole building), accepted for installation",
+     "status": "Submitted",
+     "done": false,
+     "link": "Mandatory prerequisite"
+    },
+    {
+     "id": "CL-042",
+     "kind": "issue",
+     "title": "Tikashylly Nollakulma (ELE) vs Pyöreä kanava FeZn (HVAC) · 309TK01 (WC:t vasen)",
+     "status": "Open",
+     "done": false,
+     "link": "Mandatory prerequisite"
+    },
+    {
+     "id": "CL-043",
+     "kind": "issue",
+     "title": "Tikashylly Nollakulma (ELE) vs Kupariputki (HVAC) · LV 1",
+     "status": "Open",
+     "done": false,
+     "link": "Mandatory prerequisite"
+    },
+    {
+     "id": "PO-101",
+     "kind": "procurement",
+     "title": "Level_02 distribution boards RKE01 × 4 (Keskus, pinta, ovella)",
+     "status": "In production",
+     "done": false,
+     "link": "Mandatory prerequisite"
+    }
+   ],
+   "downstream": [
+    {
+     "id": "ACT-110",
+     "kind": "activity",
+     "title": "Level_02 ceiling closure",
+     "status": null,
+     "done": false,
+     "link": "milestone successor"
+    }
+   ],
+   "priority": {
+    "tier": 1,
+    "reasons": [
+     "6 mandatory prerequisite(s) not met",
+     "starts 2026-12-16",
+     "a milestone successor is exposed"
+    ],
+    "sortKey": "1|2026-12-16|ACT-105"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "readiness assessment",
+    "source": "Construction look-ahead",
+    "detail": "6 mandatory prerequisites are outstanding without a credible recovery before 2026-12-16. 3 more at risk.",
+    "refs": null,
+    "updated": "2026-12-08T06:25:07.305Z"
+   },
+   "model": null,
+   "fields": {
+    "blockers": 6,
+    "risks": 3,
+    "unknown": 0,
+    "team": "Electrical",
+    "storey": "Level_02",
+    "requiredAction": "Confirm review decision and release date for ELE-L02-001 P03 with Electrical design lead."
+   },
+   "role": {
+    "id": "project-manager",
+    "relevance": "upcoming activity needing intervention",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate activity",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft recovery request",
+      "kind": "draft",
+      "draftType": "recovery"
+     },
+     {
+      "label": "Draft escalation",
+      "kind": "draft",
+      "draftType": "escalation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-activity-ACT-115",
+   "projectId": "riverside-vtt",
+   "sourceKind": "activity",
+   "sourceId": "ACT-115",
+   "type": "activity_readiness",
+   "title": "Level_03 ventilation ductwork",
+   "status": "BLOCKED",
+   "due": "2027-01-06",
+   "overdue": false,
+   "disciplines": [
+    "Mechanical"
+   ],
+   "responsible": {
+    "role": "Mechanical package manager",
+    "basis": "register field",
+    "evidence": []
+   },
+   "receivers": [],
+   "accountable": [],
+   "activities": [
+    {
+     "id": "ACT-115",
+     "name": "Level_03 ventilation ductwork",
+     "start": "2027-01-06",
+     "status": "BLOCKED"
+    }
+   ],
+   "upstream": [
+    {
+     "id": "PO-104",
+     "kind": "procurement",
+     "title": "Level_03 ventilation ducts, fittings and dampers (1499 ducts / fittings, 64 dampers in the HVAC model)",
+     "status": "Ordered",
+     "done": false,
+     "link": "Mandatory prerequisite"
+    }
+   ],
+   "downstream": [],
+   "priority": {
+    "tier": 1,
+    "reasons": [
+     "1 mandatory prerequisite(s) not met",
+     "starts 2027-01-06"
+    ],
+    "sortKey": "1|2027-01-06|ACT-115"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "readiness assessment",
+    "source": "Construction look-ahead",
+    "detail": "1 mandatory prerequisite is outstanding without a credible recovery before 2027-01-06. 2 more at risk.",
+    "refs": null,
+    "updated": "2026-12-08T06:25:07.305Z"
+   },
+   "model": null,
+   "fields": {
+    "blockers": 1,
+    "risks": 2,
+    "unknown": 0,
+    "team": "Mechanical (HVAC)",
+    "storey": "Level_03",
+    "requiredAction": "Confirm expedited delivery or a recovery plan for PO-104 with Procurement lead."
+   },
+   "role": {
+    "id": "project-manager",
+    "relevance": "upcoming activity needing intervention",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate activity",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft recovery request",
+      "kind": "draft",
+      "draftType": "recovery"
+     },
+     {
+      "label": "Draft escalation",
+      "kind": "draft",
+      "draftType": "escalation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-procurement-PO-104",
+   "projectId": "riverside-vtt",
+   "sourceKind": "procurement",
+   "sourceId": "PO-104",
+   "type": "procurement",
+   "title": "Level_03 ventilation ducts, fittings and dampers (1499 ducts / fittings, 64 dampers in the HVAC model)",
+   "status": "Ordered",
+   "deliveryState": null,
+   "due": "2027-01-06",
+   "overdue": false,
+   "disciplines": [],
+   "responsible": {
+    "role": "Procurement lead",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "05_Procurement_Register.csv",
+      "location": "PO-104 › Owner",
+      "excerpt": "Owner: Procurement lead",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "Procurement lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 27",
+       "personId": "P-027",
+       "email": "contact27@riverside.example",
+       "simulated": true,
+       "relationId": "bf014c70d0fd51ba",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 28"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Material delay",
+    "firstContact": "Procurement lead",
+    "escalation": "Project manager",
+    "when": "Forecast later than site need",
+    "source": "Material delay"
+   },
+   "activities": [
+    {
+     "id": "ACT-115",
+     "name": "Level_03 ventilation ductwork",
+     "start": "2027-01-06",
+     "status": "BLOCKED",
+     "gate": "Mandatory",
+     "classification": "blocker",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-115",
+     "kind": "activity",
+     "title": "Level_03 ventilation ductwork",
+     "status": null,
+     "done": false,
+     "owner": "Mechanical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Mandatory"
+    }
+   ],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 1,
+    "reasons": [
+     "blocks ACT-115 (Mandatory, starts 2027-01-06)",
+     "due 2027-01-06 (in 25 days)"
+    ],
+    "sortKey": "1|2027-01-06|PO-104"
+   },
+   "evidence": {
+    "provenance": "VTT_SOURCE",
+    "validation": "imported",
+    "source": "HVAC_NordicLCA_Office_Concrete_BuildingPermit.ifc V1",
+    "detail": null,
+    "refs": "HVAC_NordicLCA_Office_Concrete_BuildingPermit.ifc V1",
+    "updated": "2026-12-08T06:25:07.303Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": "Level_03",
+    "checkResult": null
+   },
+   "role": {
+    "id": "project-manager",
+    "relevance": "overdue mandatory prerequisite of an upcoming activity",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "View root blocker",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft recovery request",
+      "kind": "draft",
+      "draftType": "recovery"
+     },
+     {
+      "label": "Draft escalation",
+      "kind": "draft",
+      "draftType": "escalation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-activity-ACT-118",
+   "projectId": "riverside-vtt",
+   "sourceKind": "activity",
+   "sourceId": "ACT-118",
+   "type": "activity_readiness",
+   "title": "Level_04 electrical first fix",
+   "status": "BLOCKED",
+   "due": "2027-01-12",
+   "overdue": false,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "Electrical package manager",
+    "basis": "register field",
+    "evidence": []
+   },
+   "receivers": [],
+   "accountable": [],
+   "activities": [
+    {
+     "id": "ACT-118",
+     "name": "Level_04 electrical first fix",
+     "start": "2027-01-12",
+     "status": "BLOCKED"
+    }
+   ],
+   "upstream": [
+    {
+     "id": "DEL-025",
+     "kind": "deliverable",
+     "title": "Electrical IFC model (whole building), accepted for installation",
+     "status": "Submitted",
+     "done": false,
+     "link": "Mandatory prerequisite"
+    }
+   ],
+   "downstream": [],
+   "priority": {
+    "tier": 1,
+    "reasons": [
+     "1 mandatory prerequisite(s) not met",
+     "starts 2027-01-12"
+    ],
+    "sortKey": "1|2027-01-12|ACT-118"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "readiness assessment",
+    "source": "Construction look-ahead",
+    "detail": "1 mandatory prerequisite is outstanding without a credible recovery before 2027-01-12.",
+    "refs": null,
+    "updated": "2026-12-08T06:25:07.297Z"
+   },
+   "model": null,
+   "fields": {
+    "blockers": 1,
+    "risks": 0,
+    "unknown": 0,
+    "team": "Electrical",
+    "storey": "Level_04",
+    "requiredAction": "Agree a delivery date for DEL-025 with Electrical BIM lead."
+   },
+   "role": {
+    "id": "project-manager",
+    "relevance": "upcoming activity needing intervention",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate activity",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft recovery request",
+      "kind": "draft",
+      "draftType": "recovery"
+     },
+     {
+      "label": "Draft escalation",
+      "kind": "draft",
+      "draftType": "escalation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-activity-ACT-108",
+   "projectId": "riverside-vtt",
+   "sourceKind": "activity",
+   "sourceId": "ACT-108",
+   "type": "activity_readiness",
+   "title": "Level_02 domestic water and drainage pipework",
+   "status": "AT_RISK",
+   "due": "2026-12-16",
+   "overdue": false,
+   "disciplines": [
+    "Plumbing"
+   ],
+   "responsible": {
+    "role": "Plumbing package manager",
+    "basis": "register field",
+    "evidence": []
+   },
+   "receivers": [],
+   "accountable": [],
+   "activities": [
+    {
+     "id": "ACT-108",
+     "name": "Level_02 domestic water and drainage pipework",
+     "start": "2026-12-16",
+     "status": "AT_RISK"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-110",
+     "kind": "activity",
+     "title": "Level_02 ceiling closure",
+     "status": null,
+     "done": false,
+     "link": "milestone successor"
+    }
+   ],
+   "priority": {
+    "tier": 3,
+    "reasons": [
+     "1 prerequisite(s) at risk",
+     "starts 2026-12-16",
+     "a milestone successor is exposed"
+    ],
+    "sortKey": "3|2026-12-16|ACT-108"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "readiness assessment",
+    "source": "Construction look-ahead",
+    "detail": "1 prerequisite is outstanding with a recovery path before the required date.",
+    "refs": null,
+    "updated": "2026-12-08T06:25:07.302Z"
+   },
+   "model": null,
+   "fields": {
+    "blockers": 0,
+    "risks": 1,
+    "unknown": 0,
+    "team": "Plumbing",
+    "storey": "Level_02",
+    "requiredAction": "Agree a correction for CL-047 with BIM coordinator (SuperDNA) and set a verification date."
+   },
+   "role": {
+    "id": "project-manager",
+    "relevance": "upcoming activity needing intervention",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate activity",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft recovery request",
+      "kind": "draft",
+      "draftType": "recovery"
+     },
+     {
+      "label": "Draft escalation",
+      "kind": "draft",
+      "draftType": "escalation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-activity-ACT-106",
+   "projectId": "riverside-vtt",
+   "sourceKind": "activity",
+   "sourceId": "ACT-106",
+   "type": "activity_readiness",
+   "title": "Level_02 ventilation ductwork and cooled beams",
+   "status": "AT_RISK",
+   "due": "2026-12-17",
+   "overdue": false,
+   "disciplines": [
+    "Mechanical"
+   ],
+   "responsible": {
+    "role": "Mechanical package manager",
+    "basis": "register field",
+    "evidence": []
+   },
+   "receivers": [],
+   "accountable": [],
+   "activities": [
+    {
+     "id": "ACT-106",
+     "name": "Level_02 ventilation ductwork and cooled beams",
+     "start": "2026-12-17",
+     "status": "AT_RISK"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-110",
+     "kind": "activity",
+     "title": "Level_02 ceiling closure",
+     "status": null,
+     "done": false,
+     "link": "milestone successor"
+    }
+   ],
+   "priority": {
+    "tier": 3,
+    "reasons": [
+     "3 prerequisite(s) at risk",
+     "starts 2026-12-17",
+     "a milestone successor is exposed"
+    ],
+    "sortKey": "3|2026-12-17|ACT-106"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "readiness assessment",
+    "source": "Construction look-ahead",
+    "detail": "3 prerequisites are outstanding with a recovery path before the required date.",
+    "refs": null,
+    "updated": "2026-12-08T06:25:07.302Z"
+   },
+   "model": null,
+   "fields": {
+    "blockers": 0,
+    "risks": 3,
+    "unknown": 0,
+    "team": "Mechanical (HVAC)",
+    "storey": "Level_02",
+    "requiredAction": "Confirm review decision and release date for HVAC-L02-001 P03 with Mechanical design lead."
+   },
+   "role": {
+    "id": "project-manager",
+    "relevance": "upcoming activity needing intervention",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate activity",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft recovery request",
+      "kind": "draft",
+      "draftType": "recovery"
+     },
+     {
+      "label": "Draft escalation",
+      "kind": "draft",
+      "draftType": "escalation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-activity-ACT-110",
+   "projectId": "riverside-vtt",
+   "sourceKind": "activity",
+   "sourceId": "ACT-110",
+   "type": "activity_readiness",
+   "title": "Level_02 ceiling closure",
+   "status": "AT_RISK",
+   "due": "2026-12-21",
+   "overdue": false,
+   "disciplines": [
+    "Architecture"
+   ],
+   "responsible": {
+    "role": "Interiors package manager",
+    "basis": "register field",
+    "evidence": []
+   },
+   "receivers": [],
+   "accountable": [],
+   "activities": [
+    {
+     "id": "ACT-110",
+     "name": "Level_02 ceiling closure",
+     "start": "2026-12-21",
+     "status": "AT_RISK"
+    }
+   ],
+   "upstream": [],
+   "downstream": [],
+   "priority": {
+    "tier": 3,
+    "reasons": [
+     "3 prerequisite(s) at risk",
+     "starts 2026-12-21"
+    ],
+    "sortKey": "3|2026-12-21|ACT-110"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "readiness assessment",
+    "source": "Construction look-ahead",
+    "detail": "3 prerequisites are outstanding with a recovery path before the required date.",
+    "refs": null,
+    "updated": "2026-12-08T06:25:07.297Z"
+   },
+   "model": null,
+   "fields": {
+    "blockers": 0,
+    "risks": 3,
+    "unknown": 0,
+    "team": "Interiors",
+    "storey": "Level_02",
+    "requiredAction": "Track recovery of predecessor ACT-105 (Electrical)."
+   },
+   "role": {
+    "id": "project-manager",
+    "relevance": "upcoming activity needing intervention",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate activity",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft recovery request",
+      "kind": "draft",
+      "draftType": "recovery"
+     },
+     {
+      "label": "Draft escalation",
+      "kind": "draft",
+      "draftType": "escalation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-activity-ACT-113",
+   "projectId": "riverside-vtt",
+   "sourceKind": "activity",
+   "sourceId": "ACT-113",
+   "type": "activity_readiness",
+   "title": "Level_03 electrical first fix",
+   "status": "AT_RISK",
+   "due": "2027-01-04",
+   "overdue": false,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "Electrical package manager",
+    "basis": "register field",
+    "evidence": []
+   },
+   "receivers": [],
+   "accountable": [],
+   "activities": [
+    {
+     "id": "ACT-113",
+     "name": "Level_03 electrical first fix",
+     "start": "2027-01-04",
+     "status": "AT_RISK"
+    }
+   ],
+   "upstream": [],
+   "downstream": [],
+   "priority": {
+    "tier": 3,
+    "reasons": [
+     "1 prerequisite(s) at risk",
+     "starts 2027-01-04"
+    ],
+    "sortKey": "3|2027-01-04|ACT-113"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "readiness assessment",
+    "source": "Construction look-ahead",
+    "detail": "1 prerequisite is outstanding with a recovery path before the required date.",
+    "refs": null,
+    "updated": "2026-12-08T06:25:07.300Z"
+   },
+   "model": null,
+   "fields": {
+    "blockers": 0,
+    "risks": 1,
+    "unknown": 0,
+    "team": "Electrical",
+    "storey": "Level_03",
+    "requiredAction": "Confirm review decision and release date for ELE-L03-001 P02 with Electrical design lead."
+   },
+   "role": {
+    "id": "project-manager",
+    "relevance": "upcoming activity needing intervention",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate activity",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft recovery request",
+      "kind": "draft",
+      "draftType": "recovery"
+     },
+     {
+      "label": "Draft escalation",
+      "kind": "draft",
+      "draftType": "escalation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-procurement-PO-103",
+   "projectId": "riverside-vtt",
+   "sourceKind": "procurement",
+   "sourceId": "PO-103",
+   "type": "procurement",
+   "title": "Air handling units 307 TK 01, 308 TK 01, 309 TK 01, 310 TK 01 (Level_05 TEKN.IV)",
+   "status": "Ordered",
+   "deliveryState": null,
+   "due": "2027-01-07",
+   "overdue": false,
+   "disciplines": [],
+   "responsible": {
+    "role": "Procurement lead",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "05_Procurement_Register.csv",
+      "location": "PO-103 › Owner",
+      "excerpt": "Owner: Procurement lead",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "Procurement lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 27",
+       "personId": "P-027",
+       "email": "contact27@riverside.example",
+       "simulated": true,
+       "relationId": "bf014c70d0fd51ba",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 28"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Material delay",
+    "firstContact": "Procurement lead",
+    "escalation": "Project manager",
+    "when": "Forecast later than site need",
+    "source": "Material delay"
+   },
+   "activities": [
+    {
+     "id": "ACT-116",
+     "name": "Level_05 air handling units (technical room TEKN.IV)",
+     "start": "2027-01-07",
+     "status": "INSUFFICIENT_EVIDENCE",
+     "gate": "Mandatory",
+     "classification": "risk",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-116",
+     "kind": "activity",
+     "title": "Level_05 air handling units (technical room TEKN.IV)",
+     "status": null,
+     "done": false,
+     "owner": "Mechanical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Mandatory"
+    },
+    {
+     "id": "ACT-121",
+     "kind": "activity",
+     "title": "Level_05 ventilation ductwork",
+     "status": null,
+     "done": false,
+     "owner": "Mechanical package manager",
+     "depth": 2,
+     "link": "register",
+     "linkLabel": "predecessor"
+    }
+   ],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 3,
+    "reasons": [
+     "puts ACT-116 at risk",
+     "due 2027-01-07 (in 26 days)"
+    ],
+    "sortKey": "3|2027-01-07|PO-103"
+   },
+   "evidence": {
+    "provenance": "VTT_DOCUMENT",
+    "validation": "imported",
+    "source": "Office_concrete_HVAC_Device Schedule_20240611.pdf V1",
+    "detail": null,
+    "refs": "Office_concrete_HVAC_Device Schedule_20240611.pdf V1; 4 GlobalIds",
+    "updated": "2026-12-08T06:25:07.303Z"
+   },
+   "model": {
+    "kind": "procurement",
+    "globalIds": [
+     "0_D0jeYc9CpxuMNOeZGYhg",
+     "3etgmZfKv9kvsZEk5ez8q2",
+     "3TwvLpfML0hxHBzE95WS0S",
+     "3TwvLpfML0hxHBzE95WUSy"
+    ],
+    "model": null,
+    "revisions": []
+   },
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": "Level_05",
+    "checkResult": null
+   },
+   "role": {
+    "id": "project-manager",
+    "relevance": "overdue mandatory prerequisite of an upcoming activity",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "View root blocker",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft recovery request",
+      "kind": "draft",
+      "draftType": "recovery"
+     },
+     {
+      "label": "Draft escalation",
+      "kind": "draft",
+      "draftType": "escalation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-activity-ACT-120",
+   "projectId": "riverside-vtt",
+   "sourceKind": "activity",
+   "sourceId": "ACT-120",
+   "type": "activity_readiness",
+   "title": "Level_05 windows and curtain wall",
+   "status": "AT_RISK",
+   "due": "2027-01-14",
+   "overdue": false,
+   "disciplines": [
+    "Architecture"
+   ],
+   "responsible": {
+    "role": "Façade package manager",
+    "basis": "register field",
+    "evidence": []
+   },
+   "receivers": [],
+   "accountable": [],
+   "activities": [
+    {
+     "id": "ACT-120",
+     "name": "Level_05 windows and curtain wall",
+     "start": "2027-01-14",
+     "status": "AT_RISK"
+    }
+   ],
+   "upstream": [],
+   "downstream": [],
+   "priority": {
+    "tier": 3,
+    "reasons": [
+     "1 prerequisite(s) at risk",
+     "starts 2027-01-14"
+    ],
+    "sortKey": "3|2027-01-14|ACT-120"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "readiness assessment",
+    "source": "Construction look-ahead",
+    "detail": "1 prerequisite is outstanding with a recovery path before the required date.",
+    "refs": null,
+    "updated": "2026-12-08T06:25:07.303Z"
+   },
+   "model": null,
+   "fields": {
+    "blockers": 0,
+    "risks": 1,
+    "unknown": 0,
+    "team": "Façade",
+    "storey": "Level_05",
+    "requiredAction": "Confirm expedited delivery or a recovery plan for PO-108 with Procurement lead."
+   },
+   "role": {
+    "id": "project-manager",
+    "relevance": "upcoming activity needing intervention",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate activity",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft recovery request",
+      "kind": "draft",
+      "draftType": "recovery"
+     },
+     {
+      "label": "Draft escalation",
+      "kind": "draft",
+      "draftType": "escalation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-procurement-PO-108",
+   "projectId": "riverside-vtt",
+   "sourceKind": "procurement",
+   "sourceId": "PO-108",
+   "type": "procurement",
+   "title": "Level_05 windows and curtain wall units (11 in the ARK model)",
+   "status": "In transit",
+   "deliveryState": null,
+   "due": "2027-01-14",
+   "overdue": false,
+   "disciplines": [],
+   "responsible": {
+    "role": "Procurement lead",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "05_Procurement_Register.csv",
+      "location": "PO-108 › Owner",
+      "excerpt": "Owner: Procurement lead",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "Procurement lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 27",
+       "personId": "P-027",
+       "email": "contact27@riverside.example",
+       "simulated": true,
+       "relationId": "bf014c70d0fd51ba",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 28"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Material delay",
+    "firstContact": "Procurement lead",
+    "escalation": "Project manager",
+    "when": "Forecast later than site need",
+    "source": "Material delay"
+   },
+   "activities": [
+    {
+     "id": "ACT-120",
+     "name": "Level_05 windows and curtain wall",
+     "start": "2027-01-14",
+     "status": "AT_RISK",
+     "gate": "Mandatory",
+     "classification": "risk",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-120",
+     "kind": "activity",
+     "title": "Level_05 windows and curtain wall",
+     "status": null,
+     "done": false,
+     "owner": "Façade package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Mandatory"
+    }
+   ],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 3,
+    "reasons": [
+     "puts ACT-120 at risk",
+     "due 2027-01-14 (in 33 days)"
+    ],
+    "sortKey": "3|2027-01-14|PO-108"
+   },
+   "evidence": {
+    "provenance": "VTT_SOURCE",
+    "validation": "imported",
+    "source": "ARK_NordicLCA_Office_Concrete_BuildingPermit_Revit.ifc V1",
+    "detail": null,
+    "refs": "ARK_NordicLCA_Office_Concrete_BuildingPermit_Revit.ifc V1; 11 GlobalIds",
+    "updated": "2026-12-08T06:25:07.303Z"
+   },
+   "model": {
+    "kind": "procurement",
+    "globalIds": [
+     "3uBXAQvPD3k86E$UfkjsP_",
+     "0UP3u1jcLAoucZnULlRfqF",
+     "3b5igDsaz8QfE8XXKRc1OW",
+     "3b5igDsaz8QfE8XXKRc76d",
+     "3b5igDsaz8QfE8XXKRc70t",
+     "0_1BZVDc5BxwJSwnsVxdgk",
+     "0bQS_OnubCwgB6t56S$9h0",
+     "0bQS_OnubCwgB6t56S$APG",
+     "0l2i5go5f7p9C_zZcIImKY",
+     "0l2i5go5f7p9C_zZcIInQi",
+     "1RkZR3e5n1Yeq0KGU6fAeF"
+    ],
+    "model": null,
+    "revisions": []
+   },
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": "Level_05",
+    "checkResult": null
+   },
+   "role": {
+    "id": "project-manager",
+    "relevance": "overdue mandatory prerequisite of an upcoming activity",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "View root blocker",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft recovery request",
+      "kind": "draft",
+      "draftType": "recovery"
+     },
+     {
+      "label": "Draft escalation",
+      "kind": "draft",
+      "draftType": "escalation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-activity-ACT-123",
+   "projectId": "riverside-vtt",
+   "sourceKind": "activity",
+   "sourceId": "ACT-123",
+   "type": "activity_readiness",
+   "title": "Level_05 electrical first fix",
+   "status": "AT_RISK",
+   "due": "2027-01-20",
+   "overdue": false,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "Electrical package manager",
+    "basis": "register field",
+    "evidence": []
+   },
+   "receivers": [],
+   "accountable": [],
+   "activities": [
+    {
+     "id": "ACT-123",
+     "name": "Level_05 electrical first fix",
+     "start": "2027-01-20",
+     "status": "AT_RISK"
+    }
+   ],
+   "upstream": [],
+   "downstream": [],
+   "priority": {
+    "tier": 3,
+    "reasons": [
+     "1 prerequisite(s) at risk",
+     "starts 2027-01-20"
+    ],
+    "sortKey": "3|2027-01-20|ACT-123"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "readiness assessment",
+    "source": "Construction look-ahead",
+    "detail": "1 prerequisite is outstanding with a recovery path before the required date.",
+    "refs": null,
+    "updated": "2026-12-08T06:25:07.297Z"
+   },
+   "model": null,
+   "fields": {
+    "blockers": 0,
+    "risks": 1,
+    "unknown": 0,
+    "team": "Electrical",
+    "storey": "Level_05",
+    "requiredAction": "Hold Electrical to the promised date 2027-01-15 for DEL-053."
+   },
+   "role": {
+    "id": "project-manager",
+    "relevance": "upcoming activity needing intervention",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate activity",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft recovery request",
+      "kind": "draft",
+      "draftType": "recovery"
+     },
+     {
+      "label": "Draft escalation",
+      "kind": "draft",
+      "draftType": "escalation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-activity-ACT-116",
+   "projectId": "riverside-vtt",
+   "sourceKind": "activity",
+   "sourceId": "ACT-116",
+   "type": "activity_readiness",
+   "title": "Level_05 air handling units (technical room TEKN.IV)",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "due": "2027-01-07",
+   "overdue": false,
+   "disciplines": [
+    "Mechanical"
+   ],
+   "responsible": {
+    "role": "Mechanical package manager",
+    "basis": "register field",
+    "evidence": []
+   },
+   "receivers": [],
+   "accountable": [],
+   "activities": [
+    {
+     "id": "ACT-116",
+     "name": "Level_05 air handling units (technical room TEKN.IV)",
+     "start": "2027-01-07",
+     "status": "INSUFFICIENT_EVIDENCE"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-121",
+     "kind": "activity",
+     "title": "Level_05 ventilation ductwork",
+     "status": null,
+     "done": false,
+     "link": "successor"
+    }
+   ],
+   "priority": {
+    "tier": 4,
+    "reasons": [
+     "evidence is insufficient to confirm readiness",
+     "starts 2027-01-07"
+    ],
+    "sortKey": "4|2027-01-07|ACT-116"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "readiness assessment",
+    "source": "Construction look-ahead",
+    "detail": "1 prerequisite has no evidence; unknown is not passed.",
+    "refs": null,
+    "updated": "2026-12-08T06:25:07.303Z"
+   },
+   "model": null,
+   "fields": {
+    "blockers": 0,
+    "risks": 1,
+    "unknown": 1,
+    "team": "Mechanical (HVAC)",
+    "storey": "Level_05",
+    "requiredAction": "Confirm expedited delivery or a recovery plan for PO-103 with Procurement lead."
+   },
+   "role": {
+    "id": "project-manager",
+    "relevance": "upcoming activity needing intervention",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate activity",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft recovery request",
+      "kind": "draft",
+      "draftType": "recovery"
+     },
+     {
+      "label": "Draft escalation",
+      "kind": "draft",
+      "draftType": "escalation"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-activity-ACT-121",
+   "projectId": "riverside-vtt",
+   "sourceKind": "activity",
+   "sourceId": "ACT-121",
+   "type": "activity_readiness",
+   "title": "Level_05 ventilation ductwork",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "due": "2027-01-18",
+   "overdue": false,
+   "disciplines": [
+    "Mechanical"
+   ],
+   "responsible": {
+    "role": "Mechanical package manager",
+    "basis": "register field",
+    "evidence": []
+   },
+   "receivers": [],
+   "accountable": [],
+   "activities": [
+    {
+     "id": "ACT-121",
+     "name": "Level_05 ventilation ductwork",
+     "start": "2027-01-18",
+     "status": "INSUFFICIENT_EVIDENCE"
+    }
+   ],
+   "upstream": [],
+   "downstream": [],
+   "priority": {
+    "tier": 4,
+    "reasons": [
+     "evidence is insufficient to confirm readiness",
+     "starts 2027-01-18"
+    ],
+    "sortKey": "4|2027-01-18|ACT-121"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "readiness assessment",
+    "source": "Construction look-ahead",
+    "detail": "1 prerequisite has no evidence; unknown is not passed.",
+    "refs": null,
+    "updated": "2026-12-08T06:25:07.300Z"
+   },
+   "model": null,
+   "fields": {
+    "blockers": 0,
+    "risks": 0,
+    "unknown": 1,
+    "team": "Mechanical (HVAC)",
+    "storey": "Level_05",
+    "requiredAction": "Track recovery of predecessor ACT-116 (Mechanical (HVAC))."
+   },
+   "role": {
+    "id": "project-manager",
+    "relevance": "upcoming activity needing intervention",
+    "mine": true,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate activity",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft recovery request",
+      "kind": "draft",
+      "draftType": "recovery"
+     },
+     {
+      "label": "Draft escalation",
+      "kind": "draft",
+      "draftType": "escalation"
+     }
+    ]
+   }
+  }
+ ],
+ "waiting": {
+  "forOthers": [
+   {
+    "via": "documented exchange",
+    "item": "WI-deliverable-DEL-025",
+    "required": "Electrical IFC model (whole building), accepted for installation",
+    "provider": "Electrical BIM lead",
+    "providerBasis": "documented",
+    "contact": {
+     "role": "Electrical BIM lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 08",
+       "personId": "P-008",
+       "email": "contact08@riverside.example",
+       "simulated": true,
+       "relationId": "830d7d6b51151cc4",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 9"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    },
+    "requiredBy": "2026-12-15",
+    "status": "Submitted",
+    "affected": [],
+    "impact": [
+     "ACT-125",
+     "ACT-105",
+     "ACT-118",
+     "ACT-105",
+     "ACT-118",
+     "ACT-125",
+     "ACT-110"
+    ],
+    "validation": "documented",
+    "operational": "applicability awaiting engineering confirmation",
+    "action": "Draft information request"
+   }
+  ],
+  "forMe": [],
+  "note": null
+ },
+ "provenance": {
+  "LIVE_ACC": 1,
+  "SIMULATED_WORKFLOW": 12,
+  "VTT_SOURCE": 4,
+  "VTT_DOCUMENT": 1
+ },
+ "canEdit": true
+}

@@ -1,0 +1,7 @@
+PO / item ID,Item,Supplier,Status,Submittal,Required on site,Forecast delivery,Delivered on,Responsible (role)
+PO-101,Level 2 electrical distribution panels,Panel supplier (fictional),In production,Approved,2026-12-15,2026-12-18,,Procurement lead
+PO-102,Level 2 cable tray and fixings,Containment supplier (fictional),Delivered,Approved,2026-12-14,,2026-12-08,Procurement lead
+PO-103,Roof air handling unit,AHU supplier (fictional),Delivered,Approved,2027-01-07,,2026-12-10,Procurement lead
+PO-104,Level 3 duct sections and fire dampers,Ductwork supplier (fictional),Ordered,Pending,2027-01-06,2027-01-15,,Procurement lead
+PO-105,Level 2 sprinkler pipe and fittings,Fire protection supplier (fictional),Delivered,Approved,2026-12-16,,2026-12-09,Procurement lead
+PO-108,Level 5 glazing units,Glazing supplier (fictional),In transit,Approved,2027-01-14,2027-01-12,,Procurement lead

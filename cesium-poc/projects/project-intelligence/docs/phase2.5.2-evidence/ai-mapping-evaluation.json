@@ -1,0 +1,490 @@
+[
+  {
+    "file": "HC-Electrical-Load-Schedule.csv",
+    "table": "HC-Electrical-Load-Schedule.csv",
+    "ms": 8200,
+    "status": 200,
+    "category": null,
+    "rejected": [],
+    "columns": [
+      {
+        "column": "Circuit",
+        "unit": null,
+        "deterministic": "(unmapped)",
+        "ai": null,
+        "aiConfidence": "medium",
+        "aiReason": "Circuit references (C1, C2...) identify electrical circuits, not equipment. No catalogue property fits, and the Equipment Tag column is the better identifier.",
+        "alternatives": [
+          "identifier"
+        ]
+      },
+      {
+        "column": "Equipment Tag",
+        "unit": null,
+        "deterministic": "identifier",
+        "ai": "identifier",
+        "aiConfidence": "high",
+        "aiReason": "The Equipment Tag column holds equipment references (AHU 01, P 01), so it is the identifier column.",
+        "alternatives": []
+      },
+      {
+        "column": "Description",
+        "unit": null,
+        "deterministic": "description",
+        "ai": "description",
+        "aiConfidence": "high",
+        "aiReason": "The header and the free-text samples match the description property.",
+        "alternatives": []
+      },
+      {
+        "column": "Supply Voltage",
+        "unit": "V",
+        "deterministic": "voltage",
+        "ai": "voltage",
+        "aiConfidence": "high",
+        "aiReason": "Supply Voltage in V matches the supply voltage property.",
+        "alternatives": []
+      },
+      {
+        "column": "Phase",
+        "unit": null,
+        "deterministic": "phase",
+        "ai": "phase",
+        "aiConfidence": "high",
+        "aiReason": "Phase values of 1 and 3 match the phases property.",
+        "alternatives": []
+      },
+      {
+        "column": "FLC",
+        "unit": "A",
+        "deterministic": "current",
+        "ai": "current",
+        "aiConfidence": "high",
+        "aiReason": "FLC (full load current) in A matches the current dimension. One sample value ('abc') is invalid and needs checking.",
+        "alternatives": []
+      },
+      {
+        "column": "Input Power",
+        "unit": "kW",
+        "deterministic": "electrical_input_power",
+        "ai": "electrical_input_power",
+        "aiConfidence": "high",
+        "aiReason": "The header explicitly says Input Power and the unit is kW, so it is electrical input power and not motor output power.",
+        "alternatives": [
+          "motor_output_power"
+        ]
+      },
+      {
+        "column": "Fed From",
+        "unit": null,
+        "deterministic": "(unmapped)",
+        "ai": null,
+        "aiConfidence": "medium",
+        "aiReason": "Fed From names the upstream distribution board (DB-M1). This is a source panel, and no catalogue property fits. It is not the equipment's location.",
+        "alternatives": [
+          "system",
+          "location"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "HC-Mechanical-Equipment-Schedule.xlsx",
+    "table": "Air Handling Units",
+    "ms": 5046,
+    "status": 200,
+    "category": "air_handling_unit",
+    "rejected": [],
+    "columns": [
+      {
+        "column": "Unit Ref",
+        "unit": null,
+        "deterministic": "identifier",
+        "ai": "identifier",
+        "aiConfidence": "high",
+        "aiReason": "'Unit Ref' holds equipment tags (AHU-01 etc.).",
+        "alternatives": []
+      },
+      {
+        "column": "Location",
+        "unit": null,
+        "deterministic": "location",
+        "ai": "location",
+        "aiConfidence": "high",
+        "aiReason": "Header and samples are installation locations.",
+        "alternatives": []
+      },
+      {
+        "column": "Supply Air – Airflow",
+        "unit": "l/s",
+        "deterministic": "airflow",
+        "ai": "airflow",
+        "aiConfidence": "high",
+        "aiReason": "Supply airflow. The l/s unit is a flow dimension and can be converted to the catalogue unit m3/s.",
+        "alternatives": []
+      },
+      {
+        "column": "Supply Air – ESP",
+        "unit": "Pa",
+        "deterministic": "external_static_pressure",
+        "ai": "external_static_pressure",
+        "aiConfidence": "high",
+        "aiReason": "ESP = external static pressure, given in Pa.",
+        "alternatives": []
+      },
+      {
+        "column": "Fan Motor – Motor Output",
+        "unit": "kW",
+        "deterministic": "motor_output_power",
+        "ai": "motor_output_power",
+        "aiConfidence": "high",
+        "aiReason": "Header explicitly states fan motor output, in kW.",
+        "alternatives": []
+      },
+      {
+        "column": "Make",
+        "unit": null,
+        "deterministic": "manufacturer",
+        "ai": "manufacturer",
+        "aiConfidence": "high",
+        "aiReason": "'Make' means manufacturer, not supplier.",
+        "alternatives": [
+          "supplier"
+        ]
+      },
+      {
+        "column": "Model",
+        "unit": null,
+        "deterministic": "model_number",
+        "ai": "model_number",
+        "aiConfidence": "high",
+        "aiReason": "Header and samples are model codes.",
+        "alternatives": []
+      },
+      {
+        "column": "Weight",
+        "unit": "kg",
+        "deterministic": "weight",
+        "ai": "weight",
+        "aiConfidence": "high",
+        "aiReason": "Weight in kg. Some values are placeholders (TBC).",
+        "alternatives": []
+      }
+    ]
+  },
+  {
+    "file": "HC-Mechanical-Equipment-Schedule.xlsx",
+    "table": "Pumps",
+    "ms": 7899,
+    "status": 200,
+    "category": "pump",
+    "rejected": [],
+    "columns": [
+      {
+        "column": "Tag Number",
+        "unit": null,
+        "deterministic": "identifier",
+        "ai": "identifier",
+        "aiConfidence": "high",
+        "aiReason": "'Tag Number' holds equipment tags (P-01, P-02).",
+        "alternatives": []
+      },
+      {
+        "column": "Duty",
+        "unit": null,
+        "deterministic": "description",
+        "ai": "system",
+        "aiConfidence": "medium",
+        "aiReason": "'Duty' values (LTHW primary/secondary) name the system or circuit the pump serves. They could also be read as a free-text description.",
+        "alternatives": [
+          "description"
+        ]
+      },
+      {
+        "column": "Flow Rate",
+        "unit": "l/min",
+        "deterministic": "water_flow",
+        "ai": "water_flow",
+        "aiConfidence": "high",
+        "aiReason": "Flow rate of a pump in l/min matches the water flow dimension. l/min converts to l/s.",
+        "alternatives": []
+      },
+      {
+        "column": "Head",
+        "unit": "kPa",
+        "deterministic": "pump_head",
+        "ai": "pump_head",
+        "aiConfidence": "high",
+        "aiReason": "'Head' in kPa on a pump schedule is the pump head.",
+        "alternatives": [
+          "pressure"
+        ]
+      },
+      {
+        "column": "Motor Rating",
+        "unit": "kW",
+        "deterministic": "motor_output_power",
+        "ai": "motor_output_power",
+        "aiConfidence": "medium",
+        "aiReason": "The header names the motor, and a motor 'rating' in kW is conventionally the nameplate shaft output power. The header does not explicitly say output versus input, so this needs engineer confirmation.",
+        "alternatives": [
+          "electrical_input_power"
+        ]
+      },
+      {
+        "column": "Make",
+        "unit": null,
+        "deterministic": "manufacturer",
+        "ai": "manufacturer",
+        "aiConfidence": "high",
+        "aiReason": "'Make' means manufacturer.",
+        "alternatives": []
+      },
+      {
+        "column": "Supplier",
+        "unit": null,
+        "deterministic": "supplier",
+        "ai": "supplier",
+        "aiConfidence": "high",
+        "aiReason": "The header explicitly says Supplier, which is distinct from the manufacturer.",
+        "alternatives": []
+      },
+      {
+        "column": "Weight",
+        "unit": "kg",
+        "deterministic": "weight",
+        "ai": "weight",
+        "aiConfidence": "high",
+        "aiReason": "Weight in kg matches the mass dimension.",
+        "alternatives": []
+      }
+    ]
+  },
+  {
+    "file": "HC-Mechanical-Equipment-Schedule.xlsx",
+    "table": "Extract fans",
+    "ms": 4201,
+    "status": 200,
+    "category": "fan",
+    "rejected": [],
+    "columns": [
+      {
+        "column": "Ref",
+        "unit": null,
+        "deterministic": "identifier",
+        "ai": "identifier",
+        "aiConfidence": "high",
+        "aiReason": "'Ref' holds equipment tags such as EF-01.",
+        "alternatives": []
+      },
+      {
+        "column": "Air Volume",
+        "unit": "m³/h",
+        "deterministic": "airflow",
+        "ai": "airflow",
+        "aiConfidence": "high",
+        "aiReason": "'Air Volume' in m³/h is a volumetric airflow rate. It matches the airflow dimension (flow) and only needs a unit conversion to m3/s.",
+        "alternatives": []
+      },
+      {
+        "column": "Power",
+        "unit": "kW",
+        "deterministic": "(ambiguous)",
+        "ai": null,
+        "aiConfidence": "low",
+        "aiReason": "'Power' in kW does not say whether it is motor output power or electrical input power. For a fan, 0.55 kW is a typical motor rating, which suggests motor output, but the header is ambiguous, so the engineer should confirm.",
+        "alternatives": [
+          "motor_output_power",
+          "electrical_input_power"
+        ]
+      },
+      {
+        "column": "Make",
+        "unit": null,
+        "deterministic": "manufacturer",
+        "ai": "manufacturer",
+        "aiConfidence": "high",
+        "aiReason": "'Make' means the manufacturer (sample: VentCo). It does not refer to the supplier.",
+        "alternatives": []
+      }
+    ]
+  },
+  {
+    "file": "HC-Mechanical-Equipment-Schedule.xlsx",
+    "table": "Fan coil units",
+    "ms": 4632,
+    "status": 200,
+    "category": "fan_coil_unit",
+    "rejected": [],
+    "columns": [
+      {
+        "column": "Ref",
+        "unit": null,
+        "deterministic": "identifier",
+        "ai": "identifier",
+        "aiConfidence": "high",
+        "aiReason": "'Ref' column holds equipment tags (FCU-01, FCU-02).",
+        "alternatives": []
+      },
+      {
+        "column": "Air Volume",
+        "unit": "m³/h",
+        "deterministic": "airflow",
+        "ai": "airflow",
+        "aiConfidence": "high",
+        "aiReason": "'Air Volume' in m³/h is a volumetric air flow rate. It matches the airflow property (flow dimension); the values need conversion from m³/h to m3/s.",
+        "alternatives": []
+      },
+      {
+        "column": "Cooling Capacity",
+        "unit": "kW",
+        "deterministic": "cooling_capacity",
+        "ai": "cooling_capacity",
+        "aiConfidence": "high",
+        "aiReason": "The header explicitly says 'Cooling Capacity' and the unit is kW.",
+        "alternatives": []
+      },
+      {
+        "column": "Heating Capacity",
+        "unit": "kW",
+        "deterministic": "heating_capacity",
+        "ai": "heating_capacity",
+        "aiConfidence": "high",
+        "aiReason": "The header explicitly says 'Heating Capacity' and the unit is kW.",
+        "alternatives": []
+      },
+      {
+        "column": "ESP",
+        "unit": "Pa",
+        "deterministic": "external_static_pressure",
+        "ai": "external_static_pressure",
+        "aiConfidence": "high",
+        "aiReason": "ESP is the standard abbreviation for external static pressure, and the unit is Pa.",
+        "alternatives": []
+      },
+      {
+        "column": "Make",
+        "unit": null,
+        "deterministic": "manufacturer",
+        "ai": "manufacturer",
+        "aiConfidence": "medium",
+        "aiReason": "'Make' usually means the manufacturer/brand. It could be misused for the supplier, but the sample value 'CoilCo' looks like a brand.",
+        "alternatives": [
+          "supplier"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "HC-Plant-Equipment-Schedule.pdf",
+    "table": "Air handling units design data",
+    "ms": 4696,
+    "status": 200,
+    "category": "air_handling_unit",
+    "rejected": [],
+    "columns": [
+      {
+        "column": "Equipment ID",
+        "unit": null,
+        "deterministic": "identifier",
+        "ai": "identifier",
+        "aiConfidence": "high",
+        "aiReason": "Holds equipment tags (AHU-01, AHU-02, AHU-03), so this is the identifier column.",
+        "alternatives": []
+      },
+      {
+        "column": "Description",
+        "unit": null,
+        "deterministic": "description",
+        "ai": "description",
+        "aiConfidence": "high",
+        "aiReason": "The header and the free-text samples are descriptions of each unit.",
+        "alternatives": []
+      },
+      {
+        "column": "Design Airflow",
+        "unit": "m³/h",
+        "deterministic": "airflow",
+        "ai": "airflow",
+        "aiConfidence": "high",
+        "aiReason": "Design airflow is a flow dimension. The column is in m³/h and the catalogue uses m3/s, so the values need unit conversion, but the dimension matches.",
+        "alternatives": []
+      },
+      {
+        "column": "Electrical Input",
+        "unit": "kW",
+        "deterministic": "electrical_input_power",
+        "ai": "electrical_input_power",
+        "aiConfidence": "high",
+        "aiReason": "The header explicitly says 'Electrical Input' and the unit is kW (power dimension). This distinguishes it from motor output power and from heating or cooling capacity. One row has no value.",
+        "alternatives": []
+      },
+      {
+        "column": "Supply Voltage",
+        "unit": "V",
+        "deterministic": "voltage",
+        "ai": "voltage",
+        "aiConfidence": "high",
+        "aiReason": "Supply voltage in V matches the voltage property. Only one sample value is present.",
+        "alternatives": []
+      }
+    ]
+  },
+  {
+    "file": "HC-Plant-Equipment-Schedule.pdf",
+    "table": "Pumps",
+    "ms": 4021,
+    "status": 200,
+    "category": "pump",
+    "rejected": [],
+    "columns": [
+      {
+        "column": "Equipment ID",
+        "unit": null,
+        "deterministic": "identifier",
+        "ai": "identifier",
+        "aiConfidence": "high",
+        "aiReason": "Header 'Equipment ID' with tag-style values (P-01, P-02) is the equipment identifier.",
+        "alternatives": []
+      },
+      {
+        "column": "Description",
+        "unit": null,
+        "deterministic": "description",
+        "ai": "description",
+        "aiConfidence": "medium",
+        "aiReason": "Free-text description. The values ('LTHW primary/secondary') also indicate the system and circuit role, so 'system' is a possible alternative.",
+        "alternatives": [
+          "system"
+        ]
+      },
+      {
+        "column": "Design Flow",
+        "unit": "l/s",
+        "deterministic": "water_flow",
+        "ai": "water_flow",
+        "aiConfidence": "high",
+        "aiReason": "Design flow in l/s on a pump schedule matches the water flow dimension and unit.",
+        "alternatives": []
+      },
+      {
+        "column": "Electrical Input",
+        "unit": "kW",
+        "deterministic": "electrical_input_power",
+        "ai": "electrical_input_power",
+        "aiConfidence": "high",
+        "aiReason": "Header explicitly says 'Electrical Input' in kW, so this is electrical input power and not motor output power.",
+        "alternatives": []
+      },
+      {
+        "column": "Supply Voltage",
+        "unit": "V",
+        "deterministic": "voltage",
+        "ai": "voltage",
+        "aiConfidence": "high",
+        "aiReason": "Supply voltage in V.",
+        "alternatives": []
+      }
+    ]
+  }
+]

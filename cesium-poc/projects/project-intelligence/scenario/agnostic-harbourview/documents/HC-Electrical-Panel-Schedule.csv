@@ -1,0 +1,4 @@
+Panel ID,Rating (A),Fed From,Room,Asset Tag
+DB-G1,100,MSB,G.02,EL-0001
+DB-G2,63,MSB,G.02,EL-0001
+DB-F1,63,DB-G1,F.01,

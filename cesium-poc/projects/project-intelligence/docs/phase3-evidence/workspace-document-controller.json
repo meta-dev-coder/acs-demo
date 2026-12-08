@@ -1,0 +1,2822 @@
+{
+ "project": {
+  "id": "riverside-vtt",
+  "name": "Riverside · VTT-reconciled",
+  "kind": "demo",
+  "disclosure": "Riverside · VTT-reconciled runs on the actual VTT NordicLCA Office Concrete BuildingPermit dataset in ACC. The building, its components, documents, model checks and geometric findings are actual; construction dates, owners, purchase orders, approvals and review decisions are simulated and marked as such, field by field."
+ },
+ "role": {
+  "id": "document-controller",
+  "label": "Document Controller",
+  "question": "Which documents are authorised for their intended use?",
+  "painPoint": "Revision confusion",
+  "service": "Managed CDE and document control",
+  "deliverable": "Controlled release and acknowledgement register",
+  "decision": "Confirm authorised revision for intended use; chase missing acknowledgement",
+  "home": "models"
+ },
+ "discipline": null,
+ "disciplines": [
+  "Architecture",
+  "Electrical",
+  "Fire",
+  "Mechanical",
+  "Plumbing",
+  "Structural"
+ ],
+ "persona": {
+  "roles": [
+   "Document controller"
+  ],
+  "options": [
+   "Document controller"
+  ],
+  "people": [
+   {
+    "role": "Document controller",
+    "contact": {
+     "role": "Document controller",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 07",
+       "personId": "P-007",
+       "email": "contact07@riverside.example",
+       "simulated": true,
+       "relationId": "bf79481d9e9271ab",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 8"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   }
+  ],
+  "basis": "role names in the project's documents and registers"
+ },
+ "assessment": {
+  "mode": "scenario",
+  "assessmentDate": "2026-12-12",
+  "windowStart": "2026-12-12",
+  "windowEnd": "2027-01-22",
+  "period": "6w",
+  "periodLabel": "Next 6 weeks",
+  "timezone": "Europe/London",
+  "localToday": "2026-12-08",
+  "filters": {}
+ },
+ "summary": {
+  "activities": 25,
+  "PASSES": 13,
+  "AT_RISK": 6,
+  "BLOCKED": 4,
+  "INSUFFICIENT_EVIDENCE": 2
+ },
+ "kpis": [
+  {
+   "id": "awaiting",
+   "label": "Documents awaiting review",
+   "value": 4,
+   "ids": [
+    "WI-review-RV-021",
+    "WI-review-RV-022",
+    "WI-review-RV-027",
+    "WI-review-RV-032"
+   ]
+  },
+  {
+   "id": "overdue",
+   "label": "Overdue reviews",
+   "value": 0,
+   "ids": []
+  },
+  {
+   "id": "submissions",
+   "label": "Outstanding submissions",
+   "value": 17,
+   "ids": [
+    "WI-deliverable-DEL-025",
+    "WI-deliverable-DEL-071",
+    "WI-deliverable-DEL-072",
+    "WI-deliverable-DEL-073",
+    "WI-deliverable-DEL-074",
+    "WI-deliverable-DEL-075",
+    "WI-deliverable-DEL-076",
+    "WI-deliverable-DEL-077",
+    "WI-deliverable-DEL-078",
+    "WI-deliverable-DEL-079",
+    "WI-deliverable-DEL-080",
+    "WI-deliverable-DEL-021",
+    "WI-deliverable-DEL-022",
+    "WI-deliverable-DEL-027",
+    "WI-deliverable-DEL-026",
+    "WI-deliverable-DEL-053",
+    "WI-deliverable-DEL-032"
+   ]
+  },
+  {
+   "id": "ack",
+   "label": "Acknowledgements missing",
+   "value": 2,
+   "ids": [
+    "WI-review-RV-021",
+    "WI-review-RV-022"
+   ]
+  },
+  {
+   "id": "returned",
+   "label": "Returned or rejected",
+   "value": 0,
+   "ids": []
+  }
+ ],
+ "items": [
+  {
+   "id": "WI-deliverable-DEL-025",
+   "projectId": "riverside-vtt",
+   "sourceKind": "deliverable",
+   "sourceId": "DEL-025",
+   "type": "deliverable",
+   "title": "Electrical IFC model (whole building), accepted for installation",
+   "status": "Submitted",
+   "deliveryState": "submitted",
+   "due": "2026-12-08",
+   "overdue": true,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "Electrical BIM lead",
+    "basis": "documented",
+    "evidence": [
+     {
+      "document": "Riverside_Project_Governance_P01.docx",
+      "location": "Design interface matrix › table 1, row 6",
+      "excerpt": "Interface: IF-005; Provider record: DEL-025; Receiver record: ACT-105; Provider role: Electrical BIM lead; Receiver role: Electrical package manager",
+      "method": "table:interface-matrix"
+     },
+     {
+      "document": "RIV-Design-Interface-Matrix.csv",
+      "location": "CSV, row 6",
+      "excerpt": "Interface ID: IF-005; Provider record: DEL-025; Receiver record: ACT-105; Provider role: Electrical BIM lead; Receiver role: Electrical package manager; Provider required date: 2026-12-15; Information exchange: Accepted model",
+      "method": "table:interface-matrix"
+     }
+    ],
+    "contact": {
+     "role": "Electrical BIM lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 08",
+       "personId": "P-008",
+       "email": "contact08@riverside.example",
+       "simulated": true,
+       "relationId": "830d7d6b51151cc4",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 9"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [
+    {
+     "role": "Electrical package manager",
+     "status": "documented",
+     "requiredBy": "2026-12-15",
+     "exchange": "Accepted model"
+    }
+   ],
+   "accountable": [
+    "Electrical design lead"
+   ],
+   "procedure": {
+    "trigger": "Missing deliverable",
+    "firstContact": "Responsible owner; if blank, Information manager for routing",
+    "escalation": "Information manager",
+    "when": "Contractual date missed",
+    "source": "Missing deliverable"
+   },
+   "activities": [
+    {
+     "id": "ACT-125",
+     "name": "Basement main switchboard and distribution boards",
+     "start": "2026-12-15",
+     "status": "BLOCKED",
+     "gate": "Mandatory",
+     "classification": "blocker",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    },
+    {
+     "id": "ACT-105",
+     "name": "Level_02 electrical installation (distribution boards and lighting)",
+     "start": "2026-12-16",
+     "status": "BLOCKED",
+     "gate": "Mandatory",
+     "classification": "blocker",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    },
+    {
+     "id": "ACT-118",
+     "name": "Level_04 electrical first fix",
+     "start": "2027-01-12",
+     "status": "BLOCKED",
+     "gate": "Mandatory",
+     "classification": "blocker",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [
+    {
+     "id": "DI-003",
+     "kind": "designInput",
+     "title": "Electrical equipment selection (distribution board ratings)",
+     "status": "Incomplete",
+     "done": false,
+     "owner": "Electrical design engineer",
+     "depth": 1,
+     "link": "documented",
+     "linkLabel": "Equipment selection"
+    },
+    {
+     "id": "DI-002",
+     "kind": "designInput",
+     "title": "Electrical load calculation",
+     "status": "Incomplete",
+     "done": false,
+     "owner": "Electrical design engineer",
+     "depth": 2,
+     "link": "awaiting engineering confirmation",
+     "linkLabel": "Load calculation"
+    },
+    {
+     "id": "DI-001",
+     "kind": "designInput",
+     "title": "HVAC device electrical input power (HVAC 1100 device schedule)",
+     "status": "Incomplete",
+     "done": false,
+     "owner": "Mechanical design lead",
+     "depth": 3,
+     "link": "awaiting engineering confirmation",
+     "linkLabel": "Confirmed equipment ratings"
+    }
+   ],
+   "downstream": [
+    {
+     "id": "ACT-105",
+     "kind": "activity",
+     "title": "Level_02 electrical installation (distribution boards and lighting)",
+     "status": null,
+     "done": false,
+     "owner": "Electrical package manager",
+     "depth": 1,
+     "link": "documented",
+     "linkLabel": "Accepted model"
+    },
+    {
+     "id": "ACT-118",
+     "kind": "activity",
+     "title": "Level_04 electrical first fix",
+     "status": null,
+     "done": false,
+     "owner": "Electrical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Mandatory"
+    },
+    {
+     "id": "ACT-125",
+     "kind": "activity",
+     "title": "Basement main switchboard and distribution boards",
+     "status": null,
+     "done": false,
+     "owner": "Electrical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Mandatory"
+    },
+    {
+     "id": "ACT-110",
+     "kind": "activity",
+     "title": "Level_02 ceiling closure",
+     "status": null,
+     "done": false,
+     "owner": "Interiors package manager",
+     "depth": 2,
+     "link": "documented",
+     "linkLabel": "Predecessor exposure"
+    }
+   ],
+   "unconfirmedLinks": true,
+   "priority": {
+    "tier": 1,
+    "reasons": [
+     "blocks ACT-125 (Mandatory, starts 2026-12-15), ACT-105 (Mandatory, starts 2026-12-16), ACT-118 (Mandatory, starts 2027-01-12)",
+     "overdue by 4 days (due 2026-12-08)"
+    ],
+    "sortKey": "1|2026-12-08|DEL-025"
+   },
+   "evidence": {
+    "provenance": "LIVE_ACC",
+    "validation": "imported",
+    "source": "02_MIDP.csv",
+    "detail": null,
+    "refs": "ACC ELE_NordicLCA_Office_Concrete_BuildingPermit.ifc V1 (urn:adsk.wipprod:dm.lineage:nNLTTAkKRDiCY_JaSkj2Gg)",
+    "updated": "2026-12-08T06:25:07.297Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": [
+     "DI-003"
+    ],
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": "Electrical BIM team",
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "document-controller",
+    "relevance": "outstanding submission",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate deliverable",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft resubmission request",
+      "kind": "draft",
+      "draftType": "resubmission"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-review-RV-021",
+   "projectId": "riverside-vtt",
+   "sourceKind": "review",
+   "sourceId": "RV-021",
+   "type": "document_review",
+   "title": "Level_02 electrical layout",
+   "status": "Pending approval",
+   "deliveryState": null,
+   "due": "2026-12-12",
+   "overdue": false,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "Electrical design lead",
+    "basis": "documented",
+    "evidence": [
+     {
+      "document": "RIV-Responsibility-Matrix.csv",
+      "location": "CSV, row 5",
+      "excerpt": "Record IDs: RV-021; Responsible: Electrical design lead; Accountable: Electrical design lead; Consulted: Document controller; Informed: Electrical package manager",
+      "method": "table:responsibility-matrix"
+     },
+     {
+      "document": "Riverside_Project_Governance_P01.docx",
+      "location": "Detailed responsibility matrix › table 1, row 5",
+      "excerpt": "Record(s): RV-021; R: Electrical design lead; A: Electrical design lead; C: Document controller; I: Electrical package manager",
+      "method": "table:responsibility-matrix"
+     }
+    ],
+    "contact": {
+     "role": "Electrical design lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 11",
+       "personId": "P-011",
+       "email": "contact11@riverside.example",
+       "simulated": true,
+       "relationId": "46ba2dddf7b1ec1d",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 12"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [
+    "Electrical design lead"
+   ],
+   "procedure": {
+    "trigger": "Pending technical approval",
+    "firstContact": "Reviewer role in review register",
+    "escalation": "Design manager",
+    "when": "Release date threatened",
+    "source": "Pending technical approval"
+   },
+   "activities": [
+    {
+     "id": "ACT-105",
+     "name": "Level_02 electrical installation (distribution boards and lighting)",
+     "start": "2026-12-16",
+     "status": "BLOCKED",
+     "gate": "Mandatory",
+     "classification": "blocker",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-105",
+     "kind": "activity",
+     "title": "Level_02 electrical installation (distribution boards and lighting)",
+     "status": null,
+     "done": false,
+     "owner": "Electrical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Mandatory: Layout approved for construction (simulated approval)"
+    },
+    {
+     "id": "ACT-110",
+     "kind": "activity",
+     "title": "Level_02 ceiling closure",
+     "status": null,
+     "done": false,
+     "owner": "Interiors package manager",
+     "depth": 2,
+     "link": "documented",
+     "linkLabel": "Predecessor exposure"
+    }
+   ],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 1,
+    "reasons": [
+     "blocks ACT-105 (Mandatory, starts 2026-12-16)",
+     "due 2026-12-12 (on the assessment date)"
+    ],
+    "sortKey": "1|2026-12-12|RV-021"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "simulated workflow record",
+    "source": "03_Document_Review_Register.csv",
+    "detail": null,
+    "refs": "Simulated review of an expected drawing; ACC review and approval data is not accessible (capability audit: Docs reviews refused for app access).",
+    "updated": "2026-12-08T06:25:07.300Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": "ELE-L02-001",
+    "revision": "P03",
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": "No",
+    "team": null,
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "document-controller",
+    "relevance": "acknowledgement missing",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "View review responsibility",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft review reminder",
+      "kind": "draft",
+      "draftType": "review_reminder"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-review-RV-022",
+   "projectId": "riverside-vtt",
+   "sourceKind": "review",
+   "sourceId": "RV-022",
+   "type": "document_review",
+   "title": "Level_02 single-line diagram",
+   "status": "Pending approval",
+   "deliveryState": null,
+   "due": "2026-12-12",
+   "overdue": false,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "Electrical engineer of record",
+    "basis": "documented",
+    "evidence": [
+     {
+      "document": "RIV-Responsibility-Matrix.csv",
+      "location": "CSV, row 6",
+      "excerpt": "Record IDs: RV-022; Responsible: Electrical engineer of record; Accountable: Electrical engineer of record; Consulted: Document controller; Informed: Electrical package manager",
+      "method": "table:responsibility-matrix"
+     },
+     {
+      "document": "Riverside_Project_Governance_P01.docx",
+      "location": "Detailed responsibility matrix › table 1, row 6",
+      "excerpt": "Record(s): RV-022; R: Electrical engineer of record; A: Electrical engineer of record; C: Document controller; I: Electrical package manager",
+      "method": "table:responsibility-matrix"
+     }
+    ],
+    "contact": {
+     "role": "Electrical engineer of record",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 12",
+       "personId": "P-012",
+       "email": "contact12@riverside.example",
+       "simulated": true,
+       "relationId": "fecc9de8c1b3ef87",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 13"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [
+    "Electrical engineer of record"
+   ],
+   "procedure": {
+    "trigger": "Pending technical approval",
+    "firstContact": "Reviewer role in review register",
+    "escalation": "Design manager",
+    "when": "Release date threatened",
+    "source": "Pending technical approval"
+   },
+   "activities": [
+    {
+     "id": "ACT-105",
+     "name": "Level_02 electrical installation (distribution boards and lighting)",
+     "start": "2026-12-16",
+     "status": "BLOCKED",
+     "gate": "Mandatory",
+     "classification": "blocker",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-105",
+     "kind": "activity",
+     "title": "Level_02 electrical installation (distribution boards and lighting)",
+     "status": null,
+     "done": false,
+     "owner": "Electrical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Mandatory: Single-line diagram approved (simulated approval)"
+    },
+    {
+     "id": "ACT-110",
+     "kind": "activity",
+     "title": "Level_02 ceiling closure",
+     "status": null,
+     "done": false,
+     "owner": "Interiors package manager",
+     "depth": 2,
+     "link": "documented",
+     "linkLabel": "Predecessor exposure"
+    }
+   ],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 1,
+    "reasons": [
+     "blocks ACT-105 (Mandatory, starts 2026-12-16)",
+     "due 2026-12-12 (on the assessment date)"
+    ],
+    "sortKey": "1|2026-12-12|RV-022"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "simulated workflow record",
+    "source": "03_Document_Review_Register.csv",
+    "detail": null,
+    "refs": "Simulated review of an expected drawing; ACC review and approval data is not accessible (capability audit: Docs reviews refused for app access).",
+    "updated": "2026-12-08T06:25:07.300Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": "ELE-L02-002",
+    "revision": "P02",
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": "No",
+    "team": null,
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "document-controller",
+    "relevance": "acknowledgement missing",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "View review responsibility",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft review reminder",
+      "kind": "draft",
+      "draftType": "review_reminder"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-deliverable-DEL-071",
+   "projectId": "riverside-vtt",
+   "sourceKind": "deliverable",
+   "sourceId": "DEL-071",
+   "type": "deliverable",
+   "title": "HVAC device schedule (HVAC 1100)",
+   "status": "Unknown",
+   "deliveryState": "authorisation_unknown",
+   "due": "2026-12-01",
+   "overdue": true,
+   "disciplines": [
+    "Mechanical"
+   ],
+   "responsible": {
+    "role": "Mechanical design lead",
+    "basis": "imported",
+    "evidence": [
+     {
+      "document": "Original_02_MIDP.csv",
+      "location": "CSV, row 27",
+      "excerpt": "Deliverable ID: DEL-071; Deliverable: HVAC device schedule; Discipline: HVAC; Type: Schedule; Intended use: Construction; Contractual due date: 2026-12-04; Site need date: 2027-01-06; Acceptance status: Unknown; Responsible team: Mechanical (HVAC); Responsible owner (role): Mechanical design lead; Expected ACC file name: Office_concrete_HVAC_Device Schedule_20240611.pdf",
+      "method": "table:delivery-plan"
+     },
+     {
+      "document": "TIDP-HVAC.csv",
+      "location": "CSV, row 7",
+      "excerpt": "Deliverable ID: DEL-071; Deliverable: HVAC device schedule; Discipline: HVAC; Type: Schedule; Intended use: Construction; Contractual due date: 2026-12-04; Site need date: 2027-01-06; Acceptance status: Unknown; Responsible team: Mechanical (HVAC); Responsible owner (role): Mechanical design lead; Expected ACC file name: Office_concrete_HVAC_Device Schedule_20240611.pdf",
+      "method": "table:delivery-plan"
+     }
+    ],
+    "contact": {
+     "role": "Mechanical design lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 22",
+       "personId": "P-022",
+       "email": "contact22@riverside.example",
+       "simulated": true,
+       "relationId": "8ad8d658bb04a9f8",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 23"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Missing deliverable",
+    "firstContact": "Responsible owner; if blank, Information manager for routing",
+    "escalation": "Information manager",
+    "when": "Contractual date missed",
+    "source": "Missing deliverable"
+   },
+   "activities": [
+    {
+     "id": "ACT-116",
+     "name": "Level_05 air handling units (technical room TEKN.IV)",
+     "start": "2027-01-07",
+     "status": "INSUFFICIENT_EVIDENCE",
+     "gate": "Mandatory",
+     "classification": "unknown",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-116",
+     "kind": "activity",
+     "title": "Level_05 air handling units (technical room TEKN.IV)",
+     "status": null,
+     "done": false,
+     "owner": "Mechanical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Mandatory: Device schedule authorised for procurement and installation"
+    },
+    {
+     "id": "ACT-121",
+     "kind": "activity",
+     "title": "Level_05 ventilation ductwork",
+     "status": null,
+     "done": false,
+     "owner": "Mechanical package manager",
+     "depth": 2,
+     "link": "register",
+     "linkLabel": "predecessor"
+    }
+   ],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 2,
+    "reasons": [
+     "overdue by 11 days (due 2026-12-01)",
+     "puts ACT-116 at risk"
+    ],
+    "sortKey": "2|2026-12-01|DEL-071"
+   },
+   "evidence": {
+    "provenance": "LIVE_ACC",
+    "validation": "imported",
+    "source": "02_MIDP.csv",
+    "detail": null,
+    "refs": "ACC Office_concrete_HVAC_Device Schedule_20240611.pdf V1 (urn:adsk.wipprod:dm.lineage:IBJ_Ci_bRMafNLdYnKh2cA)",
+    "updated": "2026-12-08T06:25:07.297Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": "HVAC",
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "document-controller",
+    "relevance": "outstanding submission",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate deliverable",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft resubmission request",
+      "kind": "draft",
+      "draftType": "resubmission"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-deliverable-DEL-072",
+   "projectId": "riverside-vtt",
+   "sourceKind": "deliverable",
+   "sourceId": "DEL-072",
+   "type": "deliverable",
+   "title": "Architecture BIM specification",
+   "status": "Unknown",
+   "deliveryState": "authorisation_unknown",
+   "due": "2026-12-01",
+   "overdue": true,
+   "disciplines": [
+    "Architecture"
+   ],
+   "responsible": {
+    "role": "BIM manager",
+    "basis": "imported",
+    "evidence": [
+     {
+      "document": "Original_02_MIDP.csv",
+      "location": "CSV, row 28",
+      "excerpt": "Deliverable ID: DEL-072; Deliverable: Architecture BIM specification; Discipline: Architecture; Type: Specification; Intended use: Construction; Contractual due date: 2026-11-15; Site need date: 2026-12-14; Acceptance status: Unknown; Responsible team: Architecture; Responsible owner (role): BIM manager; Expected ACC file name: BIM_Specification_ARK_NordicLCA_Office_Concrete_BuildingPermit.pdf",
+      "method": "table:delivery-plan"
+     },
+     {
+      "document": "TIDP-Architecture.csv",
+      "location": "CSV, row 10",
+      "excerpt": "Deliverable ID: DEL-072; Deliverable: Architecture BIM specification; Discipline: Architecture; Type: Specification; Intended use: Construction; Contractual due date: 2026-11-15; Site need date: 2026-12-14; Acceptance status: Unknown; Responsible team: Architecture; Responsible owner (role): BIM manager; Expected ACC file name: BIM_Specification_ARK_NordicLCA_Office_Concrete_BuildingPermit.pdf",
+      "method": "table:delivery-plan"
+     }
+    ],
+    "contact": {
+     "role": "BIM manager",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 04",
+       "personId": "P-004",
+       "email": "contact04@riverside.example",
+       "simulated": true,
+       "relationId": "33f2a6b162f8f398",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 5"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Missing deliverable",
+    "firstContact": "Responsible owner; if blank, Information manager for routing",
+    "escalation": "Information manager",
+    "when": "Contractual date missed",
+    "source": "Missing deliverable"
+   },
+   "activities": [],
+   "upstream": [],
+   "downstream": [],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 2,
+    "reasons": [
+     "overdue by 11 days (due 2026-12-01)"
+    ],
+    "sortKey": "2|2026-12-01|DEL-072"
+   },
+   "evidence": {
+    "provenance": "LIVE_ACC",
+    "validation": "imported",
+    "source": "02_MIDP.csv",
+    "detail": null,
+    "refs": "ACC BIM_Specification_ARK_NordicLCA_Office_Concrete_BuildingPermit.pdf V1 (urn:adsk.wipprod:dm.lineage:NrZClplbRtaTvg14FvoLfg)",
+    "updated": "2026-12-08T06:25:07.297Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": "Architecture",
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "document-controller",
+    "relevance": "outstanding submission",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate deliverable",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft resubmission request",
+      "kind": "draft",
+      "draftType": "resubmission"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-deliverable-DEL-073",
+   "projectId": "riverside-vtt",
+   "sourceKind": "deliverable",
+   "sourceId": "DEL-073",
+   "type": "deliverable",
+   "title": "Structural BIM specification",
+   "status": "Unknown",
+   "deliveryState": "authorisation_unknown",
+   "due": "2026-12-01",
+   "overdue": true,
+   "disciplines": [
+    "Structural"
+   ],
+   "responsible": {
+    "role": "BIM manager",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "02_MIDP.csv",
+      "location": "DEL-073 › Owner",
+      "excerpt": "Owner: BIM manager",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "BIM manager",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 04",
+       "personId": "P-004",
+       "email": "contact04@riverside.example",
+       "simulated": true,
+       "relationId": "33f2a6b162f8f398",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 5"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Missing deliverable",
+    "firstContact": "Responsible owner; if blank, Information manager for routing",
+    "escalation": "Information manager",
+    "when": "Contractual date missed",
+    "source": "Missing deliverable"
+   },
+   "activities": [],
+   "upstream": [],
+   "downstream": [],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 2,
+    "reasons": [
+     "overdue by 11 days (due 2026-12-01)"
+    ],
+    "sortKey": "2|2026-12-01|DEL-073"
+   },
+   "evidence": {
+    "provenance": "LIVE_ACC",
+    "validation": "imported",
+    "source": "02_MIDP.csv",
+    "detail": null,
+    "refs": "ACC BIM_Specification_STRUC_NordicLCA_Office_Concrete_BuildingPermit.pdf V1 (urn:adsk.wipprod:dm.lineage:QDUvAn7IQbi3eVXAlw-C9g)",
+    "updated": "2026-12-08T06:25:07.297Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": "Structural",
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "document-controller",
+    "relevance": "outstanding submission",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate deliverable",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft resubmission request",
+      "kind": "draft",
+      "draftType": "resubmission"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-deliverable-DEL-074",
+   "projectId": "riverside-vtt",
+   "sourceKind": "deliverable",
+   "sourceId": "DEL-074",
+   "type": "deliverable",
+   "title": "Electrical BIM specification",
+   "status": "Unknown",
+   "deliveryState": "authorisation_unknown",
+   "due": "2026-12-01",
+   "overdue": true,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "BIM manager",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "02_MIDP.csv",
+      "location": "DEL-074 › Owner",
+      "excerpt": "Owner: BIM manager",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "BIM manager",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 04",
+       "personId": "P-004",
+       "email": "contact04@riverside.example",
+       "simulated": true,
+       "relationId": "33f2a6b162f8f398",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 5"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Missing deliverable",
+    "firstContact": "Responsible owner; if blank, Information manager for routing",
+    "escalation": "Information manager",
+    "when": "Contractual date missed",
+    "source": "Missing deliverable"
+   },
+   "activities": [],
+   "upstream": [],
+   "downstream": [],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 2,
+    "reasons": [
+     "overdue by 11 days (due 2026-12-01)"
+    ],
+    "sortKey": "2|2026-12-01|DEL-074"
+   },
+   "evidence": {
+    "provenance": "LIVE_ACC",
+    "validation": "imported",
+    "source": "02_MIDP.csv",
+    "detail": null,
+    "refs": "ACC ELE_NordicLCA_Office_Concrete_BuildingPermit_BIM_Specification.pdf V1 (urn:adsk.wipprod:dm.lineage:7-5LxQWxSPqUdaCiXw7yWw)",
+    "updated": "2026-12-08T06:25:07.297Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": "Electrical",
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "document-controller",
+    "relevance": "outstanding submission",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate deliverable",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft resubmission request",
+      "kind": "draft",
+      "draftType": "resubmission"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-deliverable-DEL-075",
+   "projectId": "riverside-vtt",
+   "sourceKind": "deliverable",
+   "sourceId": "DEL-075",
+   "type": "deliverable",
+   "title": "HVAC BIM specification",
+   "status": "Unknown",
+   "deliveryState": "authorisation_unknown",
+   "due": "2026-12-01",
+   "overdue": true,
+   "disciplines": [
+    "Mechanical"
+   ],
+   "responsible": {
+    "role": "BIM manager",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "02_MIDP.csv",
+      "location": "DEL-075 › Owner",
+      "excerpt": "Owner: BIM manager",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "BIM manager",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 04",
+       "personId": "P-004",
+       "email": "contact04@riverside.example",
+       "simulated": true,
+       "relationId": "33f2a6b162f8f398",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 5"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Missing deliverable",
+    "firstContact": "Responsible owner; if blank, Information manager for routing",
+    "escalation": "Information manager",
+    "when": "Contractual date missed",
+    "source": "Missing deliverable"
+   },
+   "activities": [],
+   "upstream": [],
+   "downstream": [],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 2,
+    "reasons": [
+     "overdue by 11 days (due 2026-12-01)"
+    ],
+    "sortKey": "2|2026-12-01|DEL-075"
+   },
+   "evidence": {
+    "provenance": "LIVE_ACC",
+    "validation": "imported",
+    "source": "02_MIDP.csv",
+    "detail": null,
+    "refs": "ACC HVAC_NordicLCA_Office_Concrete_BuildingPermit_BIM_Specification.pdf V2 (urn:adsk.wipprod:dm.lineage:whDgPXG5R6u1qLKI2sn4XQ)",
+    "updated": "2026-12-08T06:25:07.297Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": "HVAC",
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "document-controller",
+    "relevance": "outstanding submission",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate deliverable",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft resubmission request",
+      "kind": "draft",
+      "draftType": "resubmission"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-deliverable-DEL-076",
+   "projectId": "riverside-vtt",
+   "sourceKind": "deliverable",
+   "sourceId": "DEL-076",
+   "type": "deliverable",
+   "title": "Ventilation network components (Ventilation 1300)",
+   "status": "Unknown",
+   "deliveryState": "authorisation_unknown",
+   "due": "2026-12-01",
+   "overdue": true,
+   "disciplines": [
+    "Mechanical"
+   ],
+   "responsible": {
+    "role": "Mechanical design lead",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "02_MIDP.csv",
+      "location": "DEL-076 › Owner",
+      "excerpt": "Owner: Mechanical design lead",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "Mechanical design lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 22",
+       "personId": "P-022",
+       "email": "contact22@riverside.example",
+       "simulated": true,
+       "relationId": "8ad8d658bb04a9f8",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 23"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Missing deliverable",
+    "firstContact": "Responsible owner; if blank, Information manager for routing",
+    "escalation": "Information manager",
+    "when": "Contractual date missed",
+    "source": "Missing deliverable"
+   },
+   "activities": [],
+   "upstream": [],
+   "downstream": [],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 2,
+    "reasons": [
+     "overdue by 11 days (due 2026-12-01)"
+    ],
+    "sortKey": "2|2026-12-01|DEL-076"
+   },
+   "evidence": {
+    "provenance": "LIVE_ACC",
+    "validation": "imported",
+    "source": "02_MIDP.csv",
+    "detail": null,
+    "refs": "ACC Office_concrete_Ventilation_Network components_20240611.pdf V1 (urn:adsk.wipprod:dm.lineage:WbERcFF1SbCMbPR2Zw-BXA)",
+    "updated": "2026-12-08T06:25:07.297Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": "HVAC",
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "document-controller",
+    "relevance": "outstanding submission",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate deliverable",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft resubmission request",
+      "kind": "draft",
+      "draftType": "resubmission"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-deliverable-DEL-077",
+   "projectId": "riverside-vtt",
+   "sourceKind": "deliverable",
+   "sourceId": "DEL-077",
+   "type": "deliverable",
+   "title": "Domestic water network components (Domestic Water 1200)",
+   "status": "Unknown",
+   "deliveryState": "authorisation_unknown",
+   "due": "2026-12-01",
+   "overdue": true,
+   "disciplines": [
+    "Plumbing"
+   ],
+   "responsible": {
+    "role": "Plumbing design lead",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "02_MIDP.csv",
+      "location": "DEL-077 › Owner",
+      "excerpt": "Owner: Plumbing design lead",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "Plumbing design lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 25",
+       "personId": "P-025",
+       "email": "contact25@riverside.example",
+       "simulated": true,
+       "relationId": "1ca6ee7ffdda7f1c",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 26"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Missing deliverable",
+    "firstContact": "Responsible owner; if blank, Information manager for routing",
+    "escalation": "Information manager",
+    "when": "Contractual date missed",
+    "source": "Missing deliverable"
+   },
+   "activities": [],
+   "upstream": [],
+   "downstream": [],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 2,
+    "reasons": [
+     "overdue by 11 days (due 2026-12-01)"
+    ],
+    "sortKey": "2|2026-12-01|DEL-077"
+   },
+   "evidence": {
+    "provenance": "LIVE_ACC",
+    "validation": "imported",
+    "source": "02_MIDP.csv",
+    "detail": null,
+    "refs": "ACC Office_concrete_Domestic Water_Network components_20240611.pdf V1 (urn:adsk.wipprod:dm.lineage:EPCHqa1NSSKShmW6hRhPXg)",
+    "updated": "2026-12-08T06:25:07.297Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": "Plumbing",
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "document-controller",
+    "relevance": "outstanding submission",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate deliverable",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft resubmission request",
+      "kind": "draft",
+      "draftType": "resubmission"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-deliverable-DEL-078",
+   "projectId": "riverside-vtt",
+   "sourceKind": "deliverable",
+   "sourceId": "DEL-078",
+   "type": "deliverable",
+   "title": "HVAC materials by systems (HVAC 1400)",
+   "status": "Unknown",
+   "deliveryState": "authorisation_unknown",
+   "due": "2026-12-01",
+   "overdue": true,
+   "disciplines": [
+    "Mechanical"
+   ],
+   "responsible": {
+    "role": "Mechanical design lead",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "02_MIDP.csv",
+      "location": "DEL-078 › Owner",
+      "excerpt": "Owner: Mechanical design lead",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "Mechanical design lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 22",
+       "personId": "P-022",
+       "email": "contact22@riverside.example",
+       "simulated": true,
+       "relationId": "8ad8d658bb04a9f8",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 23"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Missing deliverable",
+    "firstContact": "Responsible owner; if blank, Information manager for routing",
+    "escalation": "Information manager",
+    "when": "Contractual date missed",
+    "source": "Missing deliverable"
+   },
+   "activities": [],
+   "upstream": [],
+   "downstream": [],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 2,
+    "reasons": [
+     "overdue by 11 days (due 2026-12-01)"
+    ],
+    "sortKey": "2|2026-12-01|DEL-078"
+   },
+   "evidence": {
+    "provenance": "LIVE_ACC",
+    "validation": "imported",
+    "source": "02_MIDP.csv",
+    "detail": null,
+    "refs": "ACC Office_concrete_HVAC_Materials by systems_20240611.pdf V1 (urn:adsk.wipprod:dm.lineage:F4_LAjkdRMWilxMtKo2uPg)",
+    "updated": "2026-12-08T06:25:07.297Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": "HVAC",
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "document-controller",
+    "relevance": "outstanding submission",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate deliverable",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft resubmission request",
+      "kind": "draft",
+      "draftType": "resubmission"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-deliverable-DEL-079",
+   "projectId": "riverside-vtt",
+   "sourceKind": "deliverable",
+   "sourceId": "DEL-079",
+   "type": "deliverable",
+   "title": "Materials and products workbook (ARK)",
+   "status": "Unknown",
+   "deliveryState": "authorisation_unknown",
+   "due": "2026-12-01",
+   "overdue": true,
+   "disciplines": [
+    "Architecture"
+   ],
+   "responsible": {
+    "role": "Architecture design lead",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "02_MIDP.csv",
+      "location": "DEL-079 › Owner",
+      "excerpt": "Owner: Architecture design lead",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "Architecture design lead",
+     "status": "not_established",
+     "people": [],
+     "pendingChange": [],
+     "note": "Contact not established: no document assigns a person to this role."
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Missing deliverable",
+    "firstContact": "Responsible owner; if blank, Information manager for routing",
+    "escalation": "Information manager",
+    "when": "Contractual date missed",
+    "source": "Missing deliverable"
+   },
+   "activities": [],
+   "upstream": [],
+   "downstream": [],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 2,
+    "reasons": [
+     "overdue by 11 days (due 2026-12-01)"
+    ],
+    "sortKey": "2|2026-12-01|DEL-079"
+   },
+   "evidence": {
+    "provenance": "LIVE_ACC",
+    "validation": "imported",
+    "source": "02_MIDP.csv",
+    "detail": null,
+    "refs": "ACC Materials_Office_Concrete_BuildingPermit.xlsx V1 (urn:adsk.wipprod:dm.lineage:FUS4HH4CRIKYI4ec_2eAkg)",
+    "updated": "2026-12-08T06:25:07.297Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": "Architecture",
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "document-controller",
+    "relevance": "outstanding submission",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate deliverable",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft resubmission request",
+      "kind": "draft",
+      "draftType": "resubmission"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-deliverable-DEL-080",
+   "projectId": "riverside-vtt",
+   "sourceKind": "deliverable",
+   "sourceId": "DEL-080",
+   "type": "deliverable",
+   "title": "MEP standardisation guide",
+   "status": "Unknown",
+   "deliveryState": "authorisation_unknown",
+   "due": "2026-12-01",
+   "overdue": true,
+   "disciplines": [
+    "Mechanical"
+   ],
+   "responsible": {
+    "role": "BIM manager",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "02_MIDP.csv",
+      "location": "DEL-080 › Owner",
+      "excerpt": "Owner: BIM manager",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "BIM manager",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 04",
+       "personId": "P-004",
+       "email": "contact04@riverside.example",
+       "simulated": true,
+       "relationId": "33f2a6b162f8f398",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 5"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Missing deliverable",
+    "firstContact": "Responsible owner; if blank, Information manager for routing",
+    "escalation": "Information manager",
+    "when": "Contractual date missed",
+    "source": "Missing deliverable"
+   },
+   "activities": [],
+   "upstream": [],
+   "downstream": [],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 2,
+    "reasons": [
+     "overdue by 11 days (due 2026-12-01)"
+    ],
+    "sortKey": "2|2026-12-01|DEL-080"
+   },
+   "evidence": {
+    "provenance": "LIVE_ACC",
+    "validation": "imported",
+    "source": "02_MIDP.csv",
+    "detail": null,
+    "refs": "ACC 0_MEP_standardization_2024.pdf V1 (urn:adsk.wipprod:dm.lineage:z_OgT6tPTF-6-FuaWGIMcg)",
+    "updated": "2026-12-08T06:25:07.297Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": "HVAC",
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "document-controller",
+    "relevance": "outstanding submission",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate deliverable",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft resubmission request",
+      "kind": "draft",
+      "draftType": "resubmission"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-deliverable-DEL-021",
+   "projectId": "riverside-vtt",
+   "sourceKind": "deliverable",
+   "sourceId": "DEL-021",
+   "type": "deliverable",
+   "title": "Level_02 electrical layout",
+   "status": "Submitted",
+   "deliveryState": "under_review",
+   "due": "2026-12-05",
+   "overdue": true,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "Electrical design lead",
+    "basis": "imported",
+    "evidence": [
+     {
+      "document": "Original_02_MIDP.csv",
+      "location": "CSV, row 7",
+      "excerpt": "Deliverable ID: DEL-021; Deliverable: Level 2 electrical layout; Discipline: Electrical; Type: Drawing; Document number: ELE-L02-001; Required revision: P03; Intended use: Construction; Contractual due date: 2026-12-05; Site need date: 2026-12-12; Acceptance status: Submitted; Responsible team: Electrical; Responsible owner (role): Electrical design lead; Expected ACC file name: ELE-L02-001_P03.pdf",
+      "method": "table:delivery-plan"
+     },
+     {
+      "document": "TIDP-Electrical.csv",
+      "location": "CSV, row 3",
+      "excerpt": "Deliverable ID: DEL-021; Deliverable: Level 2 electrical layout; Discipline: Electrical; Type: Drawing; Document number: ELE-L02-001; Required revision: P03; Intended use: Construction; Contractual due date: 2026-12-05; Site need date: 2026-12-12; Acceptance status: Submitted; Responsible team: Electrical; Responsible owner (role): Electrical design lead; Expected ACC file name: ELE-L02-001_P03.pdf",
+      "method": "table:delivery-plan"
+     }
+    ],
+    "contact": {
+     "role": "Electrical design lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 11",
+       "personId": "P-011",
+       "email": "contact11@riverside.example",
+       "simulated": true,
+       "relationId": "46ba2dddf7b1ec1d",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 12"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Missing deliverable",
+    "firstContact": "Responsible owner; if blank, Information manager for routing",
+    "escalation": "Information manager",
+    "when": "Contractual date missed",
+    "source": "Missing deliverable"
+   },
+   "activities": [],
+   "upstream": [],
+   "downstream": [],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 2,
+    "reasons": [
+     "overdue by 7 days (due 2026-12-05)"
+    ],
+    "sortKey": "2|2026-12-05|DEL-021"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "simulated workflow record",
+    "source": "02_MIDP.csv",
+    "detail": null,
+    "refs": "No ACC file: 2D drawings are not part of the VTT dataset",
+    "updated": "2026-12-08T06:25:07.297Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": "ELE-L02-001",
+    "revision": null,
+    "requiredRevision": "P03",
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": "Electrical",
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "document-controller",
+    "relevance": "outstanding submission",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate deliverable",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft resubmission request",
+      "kind": "draft",
+      "draftType": "resubmission"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-deliverable-DEL-022",
+   "projectId": "riverside-vtt",
+   "sourceKind": "deliverable",
+   "sourceId": "DEL-022",
+   "type": "deliverable",
+   "title": "Level_02 single-line diagram",
+   "status": "Submitted",
+   "deliveryState": "under_review",
+   "due": "2026-12-05",
+   "overdue": true,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "Electrical design lead",
+    "basis": "imported",
+    "evidence": [
+     {
+      "document": "Original_02_MIDP.csv",
+      "location": "CSV, row 8",
+      "excerpt": "Deliverable ID: DEL-022; Deliverable: Level 2 single-line diagram; Discipline: Electrical; Type: Drawing; Document number: ELE-L02-002; Required revision: P02; Intended use: Construction; Contractual due date: 2026-12-05; Site need date: 2026-12-12; Acceptance status: Submitted; Responsible team: Electrical; Responsible owner (role): Electrical design lead; Expected ACC file name: ELE-L02-002_P02.pdf",
+      "method": "table:delivery-plan"
+     },
+     {
+      "document": "TIDP-Electrical.csv",
+      "location": "CSV, row 4",
+      "excerpt": "Deliverable ID: DEL-022; Deliverable: Level 2 single-line diagram; Discipline: Electrical; Type: Drawing; Document number: ELE-L02-002; Required revision: P02; Intended use: Construction; Contractual due date: 2026-12-05; Site need date: 2026-12-12; Acceptance status: Submitted; Responsible team: Electrical; Responsible owner (role): Electrical design lead; Expected ACC file name: ELE-L02-002_P02.pdf",
+      "method": "table:delivery-plan"
+     }
+    ],
+    "contact": {
+     "role": "Electrical design lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 11",
+       "personId": "P-011",
+       "email": "contact11@riverside.example",
+       "simulated": true,
+       "relationId": "46ba2dddf7b1ec1d",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 12"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Missing deliverable",
+    "firstContact": "Responsible owner; if blank, Information manager for routing",
+    "escalation": "Information manager",
+    "when": "Contractual date missed",
+    "source": "Missing deliverable"
+   },
+   "activities": [],
+   "upstream": [],
+   "downstream": [],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 2,
+    "reasons": [
+     "overdue by 7 days (due 2026-12-05)"
+    ],
+    "sortKey": "2|2026-12-05|DEL-022"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "simulated workflow record",
+    "source": "02_MIDP.csv",
+    "detail": null,
+    "refs": "No ACC file: 2D drawings are not part of the VTT dataset",
+    "updated": "2026-12-08T06:25:07.297Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": "ELE-L02-002",
+    "revision": null,
+    "requiredRevision": "P02",
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": "Electrical",
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "document-controller",
+    "relevance": "outstanding submission",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate deliverable",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft resubmission request",
+      "kind": "draft",
+      "draftType": "resubmission"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-deliverable-DEL-027",
+   "projectId": "riverside-vtt",
+   "sourceKind": "deliverable",
+   "sourceId": "DEL-027",
+   "type": "deliverable",
+   "title": "Level_02 HVAC layout",
+   "status": "Submitted",
+   "deliveryState": "under_review",
+   "due": "2026-12-05",
+   "overdue": true,
+   "disciplines": [
+    "Mechanical"
+   ],
+   "responsible": {
+    "role": "Mechanical design lead",
+    "basis": "imported",
+    "evidence": [
+     {
+      "document": "Original_02_MIDP.csv",
+      "location": "CSV, row 13",
+      "excerpt": "Deliverable ID: DEL-027; Deliverable: Level 2 HVAC layout; Discipline: HVAC; Type: Drawing; Document number: HVAC-L02-001; Required revision: P03; Intended use: Construction; Contractual due date: 2026-12-05; Site need date: 2026-12-17; Acceptance status: Submitted; Responsible team: Mechanical (HVAC); Responsible owner (role): Mechanical design lead",
+      "method": "table:delivery-plan"
+     },
+     {
+      "document": "TIDP-HVAC.csv",
+      "location": "CSV, row 3",
+      "excerpt": "Deliverable ID: DEL-027; Deliverable: Level 2 HVAC layout; Discipline: HVAC; Type: Drawing; Document number: HVAC-L02-001; Required revision: P03; Intended use: Construction; Contractual due date: 2026-12-05; Site need date: 2026-12-17; Acceptance status: Submitted; Responsible team: Mechanical (HVAC); Responsible owner (role): Mechanical design lead",
+      "method": "table:delivery-plan"
+     }
+    ],
+    "contact": {
+     "role": "Mechanical design lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 22",
+       "personId": "P-022",
+       "email": "contact22@riverside.example",
+       "simulated": true,
+       "relationId": "8ad8d658bb04a9f8",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 23"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Missing deliverable",
+    "firstContact": "Responsible owner; if blank, Information manager for routing",
+    "escalation": "Information manager",
+    "when": "Contractual date missed",
+    "source": "Missing deliverable"
+   },
+   "activities": [],
+   "upstream": [],
+   "downstream": [],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 2,
+    "reasons": [
+     "overdue by 7 days (due 2026-12-05)"
+    ],
+    "sortKey": "2|2026-12-05|DEL-027"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "simulated workflow record",
+    "source": "02_MIDP.csv",
+    "detail": null,
+    "refs": "No ACC file: 2D drawings are not part of the VTT dataset",
+    "updated": "2026-12-08T06:25:07.297Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": "HVAC-L02-001",
+    "revision": null,
+    "requiredRevision": "P03",
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": "Mechanical (HVAC)",
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "document-controller",
+    "relevance": "outstanding submission",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate deliverable",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft resubmission request",
+      "kind": "draft",
+      "draftType": "resubmission"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-deliverable-DEL-026",
+   "projectId": "riverside-vtt",
+   "sourceKind": "deliverable",
+   "sourceId": "DEL-026",
+   "type": "deliverable",
+   "title": "HVAC IFC model (whole building), accepted for installation",
+   "status": "Submitted",
+   "deliveryState": "submitted",
+   "due": "2026-12-08",
+   "overdue": true,
+   "disciplines": [
+    "Mechanical"
+   ],
+   "responsible": {
+    "role": "HVAC BIM lead",
+    "basis": "imported",
+    "evidence": [
+     {
+      "document": "Original_02_MIDP.csv",
+      "location": "CSV, row 12",
+      "excerpt": "Deliverable ID: DEL-026; Deliverable: Level 2 HVAC model update; Discipline: HVAC; Type: Model; Intended use: Coordination and installation; Contractual due date: 2026-12-08; Site need date: 2026-12-17; Promised recovery date: 2026-12-14; Acceptance status: Submitted; Responsible team: HVAC BIM team; Responsible owner (role): HVAC BIM lead",
+      "method": "table:delivery-plan"
+     },
+     {
+      "document": "TIDP-HVAC.csv",
+      "location": "CSV, row 2",
+      "excerpt": "Deliverable ID: DEL-026; Deliverable: Level 2 HVAC model update; Discipline: HVAC; Type: Model; Intended use: Coordination and installation; Contractual due date: 2026-12-08; Site need date: 2026-12-17; Promised recovery date: 2026-12-14; Acceptance status: Submitted; Responsible team: HVAC BIM team; Responsible owner (role): HVAC BIM lead",
+      "method": "table:delivery-plan"
+     }
+    ],
+    "contact": {
+     "role": "HVAC BIM lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 19",
+       "personId": "P-019",
+       "email": "contact19@riverside.example",
+       "simulated": true,
+       "relationId": "20afa9af975e392b",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 20"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Missing deliverable",
+    "firstContact": "Responsible owner; if blank, Information manager for routing",
+    "escalation": "Information manager",
+    "when": "Contractual date missed",
+    "source": "Missing deliverable"
+   },
+   "activities": [
+    {
+     "id": "ACT-106",
+     "name": "Level_02 ventilation ductwork and cooled beams",
+     "start": "2026-12-17",
+     "status": "AT_RISK",
+     "gate": "Mandatory",
+     "classification": "risk",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    },
+    {
+     "id": "ACT-115",
+     "name": "Level_03 ventilation ductwork",
+     "start": "2027-01-06",
+     "status": "BLOCKED",
+     "gate": "Mandatory",
+     "classification": "risk",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-106",
+     "kind": "activity",
+     "title": "Level_02 ventilation ductwork and cooled beams",
+     "status": null,
+     "done": false,
+     "owner": "Mechanical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Mandatory"
+    },
+    {
+     "id": "ACT-115",
+     "kind": "activity",
+     "title": "Level_03 ventilation ductwork",
+     "status": null,
+     "done": false,
+     "owner": "Mechanical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Mandatory"
+    },
+    {
+     "id": "ACT-110",
+     "kind": "activity",
+     "title": "Level_02 ceiling closure",
+     "status": null,
+     "done": false,
+     "owner": "Interiors package manager",
+     "depth": 2,
+     "link": "documented",
+     "linkLabel": "Predecessor exposure"
+    }
+   ],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 2,
+    "reasons": [
+     "overdue by 4 days (due 2026-12-08)",
+     "puts ACT-106, ACT-115 at risk"
+    ],
+    "sortKey": "2|2026-12-08|DEL-026"
+   },
+   "evidence": {
+    "provenance": "LIVE_ACC",
+    "validation": "imported",
+    "source": "02_MIDP.csv",
+    "detail": null,
+    "refs": "ACC HVAC_NordicLCA_Office_Concrete_BuildingPermit.ifc V1 (urn:adsk.wipprod:dm.lineage:c2d5IFA6TkO7Z2oQUdC1AA)",
+    "updated": "2026-12-08T06:25:07.297Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": null,
+    "revision": null,
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": "HVAC BIM team",
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "document-controller",
+    "relevance": "outstanding submission",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate deliverable",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft resubmission request",
+      "kind": "draft",
+      "draftType": "resubmission"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-review-RV-027",
+   "projectId": "riverside-vtt",
+   "sourceKind": "review",
+   "sourceId": "RV-027",
+   "type": "document_review",
+   "title": "Level_02 HVAC layout",
+   "status": "Pending approval",
+   "deliveryState": null,
+   "due": "2026-12-16",
+   "overdue": false,
+   "disciplines": [
+    "Mechanical"
+   ],
+   "responsible": {
+    "role": "Mechanical design lead",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "03_Document_Review_Register.csv",
+      "location": "RV-027 › Owner",
+      "excerpt": "Owner: Mechanical design lead",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "Mechanical design lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 22",
+       "personId": "P-022",
+       "email": "contact22@riverside.example",
+       "simulated": true,
+       "relationId": "8ad8d658bb04a9f8",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 23"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Pending technical approval",
+    "firstContact": "Reviewer role in review register",
+    "escalation": "Design manager",
+    "when": "Release date threatened",
+    "source": "Pending technical approval"
+   },
+   "activities": [
+    {
+     "id": "ACT-106",
+     "name": "Level_02 ventilation ductwork and cooled beams",
+     "start": "2026-12-17",
+     "status": "AT_RISK",
+     "gate": "Mandatory",
+     "classification": "risk",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-106",
+     "kind": "activity",
+     "title": "Level_02 ventilation ductwork and cooled beams",
+     "status": null,
+     "done": false,
+     "owner": "Mechanical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Mandatory"
+    },
+    {
+     "id": "ACT-110",
+     "kind": "activity",
+     "title": "Level_02 ceiling closure",
+     "status": null,
+     "done": false,
+     "owner": "Interiors package manager",
+     "depth": 2,
+     "link": "documented",
+     "linkLabel": "Predecessor exposure"
+    }
+   ],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 3,
+    "reasons": [
+     "puts ACT-106 at risk",
+     "due 2026-12-16 (in 4 days)"
+    ],
+    "sortKey": "3|2026-12-16|RV-027"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "simulated workflow record",
+    "source": "03_Document_Review_Register.csv",
+    "detail": null,
+    "refs": "Simulated review of an expected drawing; ACC review and approval data is not accessible (capability audit: Docs reviews refused for app access).",
+    "updated": "2026-12-08T06:25:07.300Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": "HVAC-L02-001",
+    "revision": "P03",
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "document-controller",
+    "relevance": "review routing",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "View review responsibility",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft review reminder",
+      "kind": "draft",
+      "draftType": "review_reminder"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-review-RV-032",
+   "projectId": "riverside-vtt",
+   "sourceKind": "review",
+   "sourceId": "RV-032",
+   "type": "document_review",
+   "title": "Level_03 electrical layout",
+   "status": "Pending approval",
+   "deliveryState": null,
+   "due": "2027-01-02",
+   "overdue": false,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "Electrical design lead",
+    "basis": "register field",
+    "evidence": [
+     {
+      "document": "03_Document_Review_Register.csv",
+      "location": "RV-032 › Owner",
+      "excerpt": "Owner: Electrical design lead",
+      "method": "register"
+     }
+    ],
+    "contact": {
+     "role": "Electrical design lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 11",
+       "personId": "P-011",
+       "email": "contact11@riverside.example",
+       "simulated": true,
+       "relationId": "46ba2dddf7b1ec1d",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 12"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Pending technical approval",
+    "firstContact": "Reviewer role in review register",
+    "escalation": "Design manager",
+    "when": "Release date threatened",
+    "source": "Pending technical approval"
+   },
+   "activities": [
+    {
+     "id": "ACT-113",
+     "name": "Level_03 electrical first fix",
+     "start": "2027-01-04",
+     "status": "AT_RISK",
+     "gate": "Mandatory",
+     "classification": "risk",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [],
+   "downstream": [
+    {
+     "id": "ACT-113",
+     "kind": "activity",
+     "title": "Level_03 electrical first fix",
+     "status": null,
+     "done": false,
+     "owner": "Electrical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Mandatory"
+    }
+   ],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 3,
+    "reasons": [
+     "puts ACT-113 at risk",
+     "due 2027-01-02 (in 21 days)"
+    ],
+    "sortKey": "3|2027-01-02|RV-032"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "simulated workflow record",
+    "source": "03_Document_Review_Register.csv",
+    "detail": null,
+    "refs": "Simulated review of an expected drawing; ACC review and approval data is not accessible (capability audit: Docs reviews refused for app access).",
+    "updated": "2026-12-08T06:25:07.300Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": "ELE-L03-001",
+    "revision": "P02",
+    "requiredRevision": null,
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": null,
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "document-controller",
+    "relevance": "review routing",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "View review responsibility",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft review reminder",
+      "kind": "draft",
+      "draftType": "review_reminder"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-deliverable-DEL-053",
+   "projectId": "riverside-vtt",
+   "sourceKind": "deliverable",
+   "sourceId": "DEL-053",
+   "type": "deliverable",
+   "title": "Level_05 electrical layout",
+   "status": "Not submitted",
+   "deliveryState": "expected",
+   "due": "2027-01-08",
+   "overdue": false,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "Electrical design lead",
+    "basis": "imported",
+    "evidence": [
+     {
+      "document": "Original_02_MIDP.csv",
+      "location": "CSV, row 25",
+      "excerpt": "Deliverable ID: DEL-053; Deliverable: Level 5 electrical layout; Discipline: Electrical; Type: Drawing; Document number: ELE-L05-001; Required revision: P01; Intended use: Construction; Contractual due date: 2027-01-08; Site need date: 2027-01-20; Promised recovery date: 2027-01-15; Acceptance status: Not submitted; Responsible team: Electrical; Responsible owner (role): Electrical design lead; Depends on (design inputs): DI-005",
+      "method": "table:delivery-plan"
+     },
+     {
+      "document": "TIDP-Electrical.csv",
+      "location": "CSV, row 8",
+      "excerpt": "Deliverable ID: DEL-053; Deliverable: Level 5 electrical layout; Discipline: Electrical; Type: Drawing; Document number: ELE-L05-001; Required revision: P01; Intended use: Construction; Contractual due date: 2027-01-08; Site need date: 2027-01-20; Promised recovery date: 2027-01-15; Acceptance status: Not submitted; Responsible team: Electrical; Responsible owner (role): Electrical design lead; Depends on (design inputs): DI-005",
+      "method": "table:delivery-plan"
+     }
+    ],
+    "contact": {
+     "role": "Electrical design lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 11",
+       "personId": "P-011",
+       "email": "contact11@riverside.example",
+       "simulated": true,
+       "relationId": "46ba2dddf7b1ec1d",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 12"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Missing deliverable",
+    "firstContact": "Responsible owner; if blank, Information manager for routing",
+    "escalation": "Information manager",
+    "when": "Contractual date missed",
+    "source": "Missing deliverable"
+   },
+   "activities": [
+    {
+     "id": "ACT-123",
+     "name": "Level_05 electrical first fix",
+     "start": "2027-01-20",
+     "status": "AT_RISK",
+     "gate": "Mandatory",
+     "classification": "risk",
+     "mappingSource": "SIMULATED_WORKFLOW"
+    }
+   ],
+   "upstream": [
+    {
+     "id": "DI-005",
+     "kind": "designInput",
+     "title": "Level_05 lighting calculation",
+     "status": "Pending approval",
+     "done": false,
+     "owner": "Electrical design engineer",
+     "depth": 1,
+     "link": "documented",
+     "linkLabel": "Lighting calculation"
+    }
+   ],
+   "downstream": [
+    {
+     "id": "ACT-123",
+     "kind": "activity",
+     "title": "Level_05 electrical first fix",
+     "status": null,
+     "done": false,
+     "owner": "Electrical package manager",
+     "depth": 1,
+     "link": "register",
+     "linkLabel": "Mandatory"
+    }
+   ],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 3,
+    "reasons": [
+     "puts ACT-123 at risk",
+     "due 2027-01-08 (in 27 days)"
+    ],
+    "sortKey": "3|2027-01-08|DEL-053"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "simulated workflow record",
+    "source": "02_MIDP.csv",
+    "detail": null,
+    "refs": "No ACC file: 2D drawings are not part of the VTT dataset",
+    "updated": "2026-12-08T06:25:07.297Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": "ELE-L05-001",
+    "revision": null,
+    "requiredRevision": "P01",
+    "waitingFor": null,
+    "dependsOn": [
+     "DI-005"
+    ],
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": "Electrical",
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "document-controller",
+    "relevance": "outstanding submission",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate deliverable",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft resubmission request",
+      "kind": "draft",
+      "draftType": "resubmission"
+     }
+    ]
+   }
+  },
+  {
+   "id": "WI-deliverable-DEL-032",
+   "projectId": "riverside-vtt",
+   "sourceKind": "deliverable",
+   "sourceId": "DEL-032",
+   "type": "deliverable",
+   "title": "Level_03 electrical layout",
+   "status": "Submitted",
+   "deliveryState": "under_review",
+   "due": "2026-12-18",
+   "overdue": false,
+   "disciplines": [
+    "Electrical"
+   ],
+   "responsible": {
+    "role": "Electrical design lead",
+    "basis": "imported",
+    "evidence": [
+     {
+      "document": "Original_02_MIDP.csv",
+      "location": "CSV, row 16",
+      "excerpt": "Deliverable ID: DEL-032; Deliverable: Level 3 electrical layout; Discipline: Electrical; Type: Drawing; Document number: ELE-L03-001; Required revision: P02; Intended use: Construction; Contractual due date: 2026-12-18; Site need date: 2027-01-04; Acceptance status: Submitted; Responsible team: Electrical; Responsible owner (role): Electrical design lead",
+      "method": "table:delivery-plan"
+     },
+     {
+      "document": "TIDP-Electrical.csv",
+      "location": "CSV, row 6",
+      "excerpt": "Deliverable ID: DEL-032; Deliverable: Level 3 electrical layout; Discipline: Electrical; Type: Drawing; Document number: ELE-L03-001; Required revision: P02; Intended use: Construction; Contractual due date: 2026-12-18; Site need date: 2027-01-04; Acceptance status: Submitted; Responsible team: Electrical; Responsible owner (role): Electrical design lead",
+      "method": "table:delivery-plan"
+     }
+    ],
+    "contact": {
+     "role": "Electrical design lead",
+     "status": "assigned",
+     "people": [
+      {
+       "name": "Demo contact 11",
+       "personId": "P-011",
+       "email": "contact11@riverside.example",
+       "simulated": true,
+       "relationId": "46ba2dddf7b1ec1d",
+       "sources": [
+        "RIV-Contact-Directory.csv · CSV, row 12"
+       ]
+      }
+     ],
+     "pendingChange": [],
+     "note": null
+    }
+   },
+   "receivers": [],
+   "accountable": [],
+   "procedure": {
+    "trigger": "Missing deliverable",
+    "firstContact": "Responsible owner; if blank, Information manager for routing",
+    "escalation": "Information manager",
+    "when": "Contractual date missed",
+    "source": "Missing deliverable"
+   },
+   "activities": [],
+   "upstream": [],
+   "downstream": [],
+   "unconfirmedLinks": false,
+   "priority": {
+    "tier": 4,
+    "reasons": [
+     "due 2026-12-18 (in 6 days)"
+    ],
+    "sortKey": "4|2026-12-18|DEL-032"
+   },
+   "evidence": {
+    "provenance": "SIMULATED_WORKFLOW",
+    "validation": "simulated workflow record",
+    "source": "02_MIDP.csv",
+    "detail": null,
+    "refs": "No ACC file: 2D drawings are not part of the VTT dataset",
+    "updated": "2026-12-08T06:25:07.297Z"
+   },
+   "model": null,
+   "fields": {
+    "severity": null,
+    "evidenceStatus": null,
+    "requirementId": null,
+    "documentNumber": "ELE-L03-001",
+    "revision": null,
+    "requiredRevision": "P02",
+    "waitingFor": null,
+    "dependsOn": null,
+    "dependencyBasis": null,
+    "approver": null,
+    "acknowledgement": null,
+    "team": "Electrical",
+    "storey": null,
+    "checkResult": null
+   },
+   "role": {
+    "id": "document-controller",
+    "relevance": "outstanding submission",
+    "mine": false,
+    "receiving": false,
+    "actions": [
+     {
+      "label": "Investigate deliverable",
+      "kind": "navigate"
+     },
+     {
+      "label": "Draft resubmission request",
+      "kind": "draft",
+      "draftType": "resubmission"
+     }
+    ]
+   }
+  }
+ ],
+ "waiting": {
+  "forOthers": [],
+  "forMe": [],
+  "note": null
+ },
+ "provenance": {
+  "LIVE_ACC": 12,
+  "SIMULATED_WORKFLOW": 9
+ },
+ "canEdit": true
+}

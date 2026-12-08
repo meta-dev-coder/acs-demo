@@ -1,0 +1,7 @@
+Deliverable ID,Deliverable,Discipline,Type,Document number,Required revision,Intended use,Contractual due date,Site need date,Promised recovery date,Acceptance status,Accepted on,Accepted by (role),Responsible team,Responsible owner (role),Expected ACC file name,Depends on (design inputs)
+DEL-026,Level 2 HVAC model update,HVAC,Model,,,Coordination and installation,2026-12-08,2026-12-17,2026-12-14,Submitted,,,HVAC BIM team,HVAC BIM lead,,
+DEL-027,Level 2 HVAC layout,HVAC,Drawing,HVAC-L02-001,P03,Construction,2026-12-05,2026-12-17,,Submitted,,,Mechanical (HVAC),Mechanical design lead,,
+DEL-033,Level 3 HVAC ductwork model,HVAC,Model,,,Coordination and installation,2026-12-10,2027-01-06,,Accepted,2026-12-11,Information manager,HVAC BIM team,,,
+DEL-052,Level 5 HVAC layout,HVAC,Drawing,HVAC-L05-001,P02,Construction,2026-12-08,2027-01-18,,Accepted,2026-12-10,Information manager,Mechanical (HVAC),,,
+DEL-061,Roof plant layout,HVAC,Drawing,HVAC-RF-001,P02,Construction,2026-12-01,2027-01-07,,Accepted,2026-12-04,Information manager,Mechanical (HVAC),,,
+DEL-071,HVAC device schedule,HVAC,Schedule,,,Construction,2026-12-04,2027-01-06,,Unknown,,,Mechanical (HVAC),Mechanical design lead,Office_concrete_HVAC_Device Schedule_20240611.pdf,

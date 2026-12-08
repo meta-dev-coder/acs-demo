@@ -1,0 +1,6 @@
+Task ID,Task,Model,Level / zone,Status,Waiting for (IDs),Assignee (role),Due date,Required model revision,Export / validation result
+MT-011,Level 2 electrical equipment modelling,ELE,Level 2,Waiting for input,DI-003,Electrical BIM modeller,2026-12-14,P03,
+MT-012,Level 2 cable tray reroute for CL-042,ELE,Level 2,Waiting for input,CL-042,Electrical BIM modeller,2026-12-14,P03,
+MT-013,Level 1 lighting modelling,ELE,Level 1,Ready,,Electrical BIM modeller,2026-12-18,P03,
+MT-014,Level 3 electrical model update for review comments,ELE,Level 3,In progress,RV-032,Electrical BIM modeller,2026-12-28,P03,
+MT-015,Level 4 penetration fire-rating parameters,ELE,Level 4,Waiting for input,AF-007,Electrical BIM modeller,2027-01-08,P03,

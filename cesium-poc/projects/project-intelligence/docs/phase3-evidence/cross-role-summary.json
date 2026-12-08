@@ -1,0 +1,385 @@
+{
+ "project-manager": {
+  "persona": [
+   "Construction manager",
+   "Electrical package manager",
+   "Façade package manager",
+   "Finishes package manager",
+   "Fire protection package manager",
+   "Interiors package manager",
+   "Mechanical package manager",
+   "Plumbing package manager",
+   "Project manager",
+   "Responsible package manager"
+  ],
+  "kpis": {
+   "Activities needing intervention": 12,
+   "Blocked activities": 4,
+   "Activities at risk": 6,
+   "Overdue mandatory prerequisites": 1,
+   "Insufficient evidence": 2
+  },
+  "items": 18,
+  "top5": [
+   "DEL-025 · tier 1 · blocks ACT-125 (Mandatory, starts 2026-12-15), ACT-105 (Mandatory, starts 2026-12-16), ACT-118 (Mandatory, starts 2027-01-12)",
+   "ACT-125 · tier 1 · 2 mandatory prerequisite(s) not met",
+   "PO-101 · tier 1 · blocks ACT-105 (Mandatory, starts 2026-12-16)",
+   "PO-106 · tier 1 · blocks ACT-125 (Mandatory, starts 2026-12-15)",
+   "ACT-105 · tier 1 · 6 mandatory prerequisite(s) not met"
+  ],
+  "waitingForOthers": [
+   "WI-deliverable-DEL-025 from Electrical BIM lead (documented exchange)"
+  ],
+  "othersWaitingOnMe": [],
+  "summary": {
+   "activities": 25,
+   "PASSES": 13,
+   "AT_RISK": 6,
+   "BLOCKED": 4,
+   "INSUFFICIENT_EVIDENCE": 2
+  }
+ },
+ "bim-manager": {
+  "persona": [
+   "BIM manager"
+  ],
+  "kpis": {
+   "Open model findings": 10,
+   "Correction requested": 10,
+   "Manual review": 0,
+   "Models with open findings": 5,
+   "Information-quality gaps": 0
+  },
+  "items": 12,
+  "top5": [
+   "DEL-025 · tier 1 · blocks ACT-125 (Mandatory, starts 2026-12-15), ACT-105 (Mandatory, starts 2026-12-16), ACT-118 (Mandatory, starts 2027-01-12)",
+   "DEL-026 · tier 2 · overdue by 4 days (due 2026-12-08)",
+   "AF-108 · tier 3 · puts ACT-125, ACT-105 at risk",
+   "AF-110 · tier 3 · puts ACT-115 at risk",
+   "AF-104 · tier 4 · due 2026-12-14 (in 2 days)"
+  ],
+  "waitingForOthers": [],
+  "othersWaitingOnMe": [],
+  "summary": {
+   "activities": 25,
+   "PASSES": 13,
+   "AT_RISK": 6,
+   "BLOCKED": 4,
+   "INSUFFICIENT_EVIDENCE": 2
+  }
+ },
+ "information-manager": {
+  "persona": [
+   "Information manager"
+  ],
+  "kpis": {
+   "Deliverables outstanding": 17,
+   "Overdue deliverables": 15,
+   "Pending information exchanges": 4,
+   "Deliverables with insufficient evidence": 10,
+   "Governance items to review": 5
+  },
+  "items": 26,
+  "top5": [
+   "DEL-025 · tier 1 · blocks ACT-125 (Mandatory, starts 2026-12-15), ACT-105 (Mandatory, starts 2026-12-16), ACT-118 (Mandatory, starts 2027-01-12)",
+   "DEL-071 · tier 2 · overdue by 11 days (due 2026-12-01)",
+   "DEL-072 · tier 2 · overdue by 11 days (due 2026-12-01)",
+   "DEL-073 · tier 2 · overdue by 11 days (due 2026-12-01)",
+   "DEL-074 · tier 2 · overdue by 11 days (due 2026-12-01)"
+  ],
+  "waitingForOthers": [],
+  "othersWaitingOnMe": [],
+  "summary": {
+   "activities": 25,
+   "PASSES": 13,
+   "AT_RISK": 6,
+   "BLOCKED": 4,
+   "INSUFFICIENT_EVIDENCE": 2
+  }
+ },
+ "bim-coordinator": {
+  "persona": [
+   "BIM coordinator (SuperDNA)"
+  ],
+  "kpis": {
+   "Open coordination issues": 6,
+   "Computed, unreviewed": 6,
+   "Verified unresolved clashes": 0,
+   "Linked to upcoming activities": 6,
+   "Awaiting resolution evidence": 0
+  },
+  "items": 7,
+  "top5": [
+   "CL-042 · tier 1 · blocks ACT-105 (Mandatory, starts 2026-12-16)",
+   "CL-043 · tier 1 · blocks ACT-105 (Mandatory, starts 2026-12-16)",
+   "CL-044 · tier 3 · puts ACT-105 at risk",
+   "CL-046 · tier 3 · puts ACT-105 at risk",
+   "CL-047 · tier 3 · puts ACT-108 at risk"
+  ],
+  "waitingForOthers": [],
+  "othersWaitingOnMe": [],
+  "summary": {
+   "activities": 25,
+   "PASSES": 13,
+   "AT_RISK": 6,
+   "BLOCKED": 4,
+   "INSUFFICIENT_EVIDENCE": 2
+  }
+ },
+ "document-controller": {
+  "persona": [
+   "Document controller"
+  ],
+  "kpis": {
+   "Documents awaiting review": 4,
+   "Overdue reviews": 0,
+   "Outstanding submissions": 17,
+   "Acknowledgements missing": 2,
+   "Returned or rejected": 0
+  },
+  "items": 21,
+  "top5": [
+   "DEL-025 · tier 1 · blocks ACT-125 (Mandatory, starts 2026-12-15), ACT-105 (Mandatory, starts 2026-12-16), ACT-118 (Mandatory, starts 2027-01-12)",
+   "RV-021 · tier 1 · blocks ACT-105 (Mandatory, starts 2026-12-16)",
+   "RV-022 · tier 1 · blocks ACT-105 (Mandatory, starts 2026-12-16)",
+   "DEL-071 · tier 2 · overdue by 11 days (due 2026-12-01)",
+   "DEL-072 · tier 2 · overdue by 11 days (due 2026-12-01)"
+  ],
+  "waitingForOthers": [],
+  "othersWaitingOnMe": [],
+  "summary": {
+   "activities": 25,
+   "PASSES": 13,
+   "AT_RISK": 6,
+   "BLOCKED": 4,
+   "INSUFFICIENT_EVIDENCE": 2
+  }
+ },
+ "design-engineer-electrical": {
+  "persona": [
+   "Electrical design engineer",
+   "Electrical design lead",
+   "Electrical engineer of record"
+  ],
+  "kpis": {
+   "My responsibilities": 6,
+   "Inputs I am waiting for": 1,
+   "Overdue inputs": 3,
+   "Deliverables waiting on inputs": 2,
+   "Technical reviews pending": 3
+  },
+  "items": 7,
+  "top5": [
+   "RV-021 · tier 1 · blocks ACT-105 (Mandatory, starts 2026-12-16)",
+   "RV-022 · tier 1 · blocks ACT-105 (Mandatory, starts 2026-12-16)",
+   "DI-001 · tier 2 · overdue by 11 days (due 2026-12-01)",
+   "DI-002 · tier 2 · overdue by 8 days (due 2026-12-04)",
+   "DI-003 · tier 2 · overdue by 4 days (due 2026-12-08)"
+  ],
+  "waitingForOthers": [
+   "WI-designInput-DI-001 from Mechanical design lead (documented exchange)"
+  ],
+  "othersWaitingOnMe": [
+   "WI-designInput-DI-002 → Electrical design engineer, DI-003 Electrical equipment selection (distribution board ratings), MT-011 Provide nominal current for the Level_02 distribution boards (RKE01 × 4)",
+   "WI-designInput-DI-003 → Electrical BIM modeller, Electrical BIM lead, MT-011 Provide nominal current for the Level_02 distribution boards (RKE01 × 4)",
+   "WI-designInput-DI-005 → Electrical design lead, DEL-053 Level_05 electrical layout"
+  ],
+  "summary": {
+   "activities": 25,
+   "PASSES": 13,
+   "AT_RISK": 6,
+   "BLOCKED": 4,
+   "INSUFFICIENT_EVIDENCE": 2
+  }
+ },
+ "design-engineer-mechanical": {
+  "persona": [
+   "Mechanical design lead"
+  ],
+  "kpis": {
+   "My responsibilities": 2,
+   "Inputs I am waiting for": 0,
+   "Overdue inputs": 1,
+   "Deliverables waiting on inputs": 1,
+   "Technical reviews pending": 1
+  },
+  "items": 2,
+  "top5": [
+   "DI-001 · tier 2 · overdue by 11 days (due 2026-12-01)",
+   "RV-027 · tier 3 · puts ACT-106 at risk"
+  ],
+  "waitingForOthers": [],
+  "othersWaitingOnMe": [
+   "WI-designInput-DI-001 → Electrical design engineer, DI-002 Electrical load calculation, DI-003 Electrical equipment selection (distribution board ratings)"
+  ],
+  "summary": {
+   "activities": 25,
+   "PASSES": 13,
+   "AT_RISK": 6,
+   "BLOCKED": 4,
+   "INSUFFICIENT_EVIDENCE": 2
+  }
+ },
+ "bim-modeller-electrical": {
+  "persona": [
+   "ELE BIM modeller",
+   "Electrical BIM lead",
+   "Electrical BIM modeller"
+  ],
+  "kpis": {
+   "Assigned modelling tasks": 4,
+   "Model corrections": 3,
+   "Waiting for information": 2,
+   "Unassigned model findings": 0,
+   "Tasks ready to proceed": 2
+  },
+  "items": 7,
+  "top5": [
+   "AF-108 · tier 3 · puts ACT-125, ACT-105 at risk",
+   "AF-104 · tier 4 · due 2026-12-14 (in 2 days)",
+   "MT-011 · tier 4 · due 2026-12-14 (in 2 days)",
+   "MT-012 · tier 4 · due 2026-12-14 (in 2 days)",
+   "MT-013 · tier 4 · due 2026-12-14 (in 2 days)"
+  ],
+  "waitingForOthers": [
+   "WI-designInput-DI-003 from Electrical design engineer (documented exchange)"
+  ],
+  "othersWaitingOnMe": [
+   "WI-deliverable-DEL-025 → Electrical package manager"
+  ],
+  "summary": {
+   "activities": 25,
+   "PASSES": 13,
+   "AT_RISK": 6,
+   "BLOCKED": 4,
+   "INSUFFICIENT_EVIDENCE": 2
+  }
+ },
+ "_crossRole": {
+  "distinctItems": 67,
+  "itemsInSeveralPerspectives": 29,
+  "factsIdenticalAcrossPerspectives": true,
+  "examples": {
+   "WI-deliverable-DEL-025": [
+    "project-manager",
+    "bim-manager",
+    "information-manager",
+    "document-controller"
+   ],
+   "WI-deliverable-DEL-026": [
+    "bim-manager",
+    "information-manager",
+    "document-controller"
+   ],
+   "WI-auditFinding-AF-108": [
+    "bim-manager",
+    "bim-modeller-electrical"
+   ],
+   "WI-auditFinding-AF-104": [
+    "bim-manager",
+    "bim-modeller-electrical"
+   ],
+   "WI-auditFinding-AF-109": [
+    "bim-manager",
+    "bim-modeller-electrical"
+   ],
+   "WI-deliverable-DEL-071": [
+    "information-manager",
+    "document-controller"
+   ],
+   "WI-deliverable-DEL-072": [
+    "information-manager",
+    "document-controller"
+   ],
+   "WI-deliverable-DEL-073": [
+    "information-manager",
+    "document-controller"
+   ],
+   "WI-deliverable-DEL-074": [
+    "information-manager",
+    "document-controller"
+   ],
+   "WI-deliverable-DEL-075": [
+    "information-manager",
+    "document-controller"
+   ],
+   "WI-deliverable-DEL-076": [
+    "information-manager",
+    "document-controller"
+   ],
+   "WI-deliverable-DEL-077": [
+    "information-manager",
+    "document-controller"
+   ],
+   "WI-deliverable-DEL-078": [
+    "information-manager",
+    "document-controller"
+   ],
+   "WI-deliverable-DEL-079": [
+    "information-manager",
+    "document-controller"
+   ],
+   "WI-deliverable-DEL-080": [
+    "information-manager",
+    "document-controller"
+   ],
+   "WI-designInput-DI-001": [
+    "information-manager",
+    "design-engineer-electrical",
+    "design-engineer-mechanical"
+   ],
+   "WI-designInput-DI-002": [
+    "information-manager",
+    "design-engineer-electrical"
+   ],
+   "WI-deliverable-DEL-021": [
+    "information-manager",
+    "document-controller"
+   ],
+   "WI-deliverable-DEL-022": [
+    "information-manager",
+    "document-controller"
+   ],
+   "WI-deliverable-DEL-027": [
+    "information-manager",
+    "document-controller"
+   ],
+   "WI-designInput-DI-003": [
+    "information-manager",
+    "design-engineer-electrical"
+   ],
+   "WI-deliverable-DEL-053": [
+    "information-manager",
+    "document-controller"
+   ],
+   "WI-deliverable-DEL-032": [
+    "information-manager",
+    "document-controller"
+   ],
+   "WI-designInput-DI-005": [
+    "information-manager",
+    "design-engineer-electrical"
+   ],
+   "WI-modellingTask-MT-012": [
+    "bim-coordinator",
+    "bim-modeller-electrical"
+   ],
+   "WI-review-RV-021": [
+    "document-controller",
+    "design-engineer-electrical"
+   ],
+   "WI-review-RV-022": [
+    "document-controller",
+    "design-engineer-electrical"
+   ],
+   "WI-review-RV-027": [
+    "document-controller",
+    "design-engineer-mechanical"
+   ],
+   "WI-review-RV-032": [
+    "document-controller",
+    "design-engineer-electrical"
+   ]
+  }
+ }
+}

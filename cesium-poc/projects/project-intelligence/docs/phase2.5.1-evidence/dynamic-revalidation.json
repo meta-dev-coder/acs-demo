@@ -1,0 +1,210 @@
+{
+  "newVersion": {
+    "schema": "pi-rule/1",
+    "title": "Electrical panels must have a unique asset identifier in the format EL-NNNN",
+    "requirementId": "RQ-460883e5da",
+    "severity": "mandatory",
+    "scope": {
+      "models": [
+        "MEP"
+      ],
+      "disciplines": [
+        "MEP / Building Services"
+      ]
+    },
+    "select": {
+      "entities": [
+        "IfcElectricDistributionBoard"
+      ],
+      "unknownCondition": "insufficient"
+    },
+    "checks": [
+      {
+        "target": {
+          "kind": "mapping",
+          "mapping": "asset_identifier"
+        },
+        "operator": "not_empty",
+        "missing": "fail"
+      },
+      {
+        "target": {
+          "kind": "mapping",
+          "mapping": "asset_identifier"
+        },
+        "operator": "unique",
+        "missing": "fail",
+        "uniqueScope": "project"
+      },
+      {
+        "target": {
+          "kind": "mapping",
+          "mapping": "asset_identifier"
+        },
+        "operator": "pattern",
+        "missing": "fail",
+        "pattern": "^EL-[0-9]{4}$"
+      }
+    ],
+    "clarifications": [],
+    "notes": null,
+    "origin": "ai:claude-opus-5-5",
+    "id": "RL-003",
+    "version": 2,
+    "status": "draft",
+    "createdBy": "APS app access (no named user) (local administrator session)",
+    "createdAt": "2026-12-08T04:28:40.096Z",
+    "decidedBy": null,
+    "decidedAt": null,
+    "note": null
+  },
+  "preview": {
+    "runId": "RUN-mxe78roo-360e88",
+    "ruleId": "RL-003",
+    "ruleVersion": 2,
+    "ruleTitle": "Electrical panels must have a unique asset identifier in the format EL-NNNN",
+    "ruleStatus": "draft",
+    "cacheKey": "f4e6cc33571c79fd062d53358e7100dd",
+    "authoritative": false,
+    "status": "pass",
+    "totals": {
+      "applicable": 4,
+      "passed": 4,
+      "failed": 0,
+      "insufficient": 0,
+      "notApplicable": 0,
+      "errors": 0
+    },
+    "perModel": [
+      {
+        "code": "MEP",
+        "discipline": "MEP / Building Services",
+        "versionId": "urn:mock:b.mock-harbourview-rq:01%20WIP%2FBuilding%20Services%2FHC-MEP-RQ.ifc?version=2",
+        "versionNumber": 2,
+        "metadata": "v1",
+        "selected": 4,
+        "applicable": 4,
+        "passed": 4,
+        "failed": 0,
+        "insufficient": 0,
+        "notApplicable": 0,
+        "errors": 0,
+        "status": "pass"
+      }
+    ],
+    "metadataMissing": [],
+    "requirement": {
+      "id": "RQ-460883e5da",
+      "text": "Every electrical panel must have a unique asset identifier in the format EL-NNNN.",
+      "fileName": "HC-BIM-Requirements.docx",
+      "location": "2 Model information requirements › paragraph 2",
+      "restricted": false
+    },
+    "executedBy": "APS app access (no named user) (local administrator session)",
+    "durationMs": 2,
+    "heapDeltaMb": 0.2,
+    "elementsScanned": 35
+  },
+  "approval": {
+    "schema": "pi-rule/1",
+    "title": "Electrical panels must have a unique asset identifier in the format EL-NNNN",
+    "requirementId": "RQ-460883e5da",
+    "severity": "mandatory",
+    "scope": {
+      "models": [
+        "MEP"
+      ],
+      "disciplines": [
+        "MEP / Building Services"
+      ]
+    },
+    "select": {
+      "entities": [
+        "IfcElectricDistributionBoard"
+      ],
+      "unknownCondition": "insufficient"
+    },
+    "checks": [
+      {
+        "target": {
+          "kind": "mapping",
+          "mapping": "asset_identifier"
+        },
+        "operator": "not_empty",
+        "missing": "fail"
+      },
+      {
+        "target": {
+          "kind": "mapping",
+          "mapping": "asset_identifier"
+        },
+        "operator": "unique",
+        "missing": "fail",
+        "uniqueScope": "project"
+      },
+      {
+        "target": {
+          "kind": "mapping",
+          "mapping": "asset_identifier"
+        },
+        "operator": "pattern",
+        "missing": "fail",
+        "pattern": "^EL-[0-9]{4}$"
+      }
+    ],
+    "clarifications": [],
+    "notes": null,
+    "origin": "ai:claude-opus-5-5",
+    "id": "RL-003",
+    "version": 2,
+    "status": "approved",
+    "createdBy": "APS app access (no named user) (local administrator session)",
+    "createdAt": "2026-12-08T04:28:40.096Z",
+    "decidedBy": "APS app access (no named user) (local administrator session)",
+    "decidedAt": "2026-12-08T04:28:40.110Z",
+    "note": "Approved by the authorised test operator for the fictional Harbourview Clinic Phase 2.5.1 acceptance test. This approval is for demonstration and software validation only and does not constitute professional engineering approval."
+  },
+  "versions": [
+    "v2:approved",
+    "v1:superseded"
+  ],
+  "run": [
+    {
+      "runId": "RUN-mxe78rp0-55e067",
+      "ruleId": "RL-003",
+      "ruleVersion": 2,
+      "status": "pass",
+      "totals": {
+        "applicable": 4,
+        "passed": 4,
+        "failed": 0,
+        "insufficient": 0,
+        "notApplicable": 0,
+        "errors": 0
+      },
+      "cached": false,
+      "durationMs": 0,
+      "metadataMissing": []
+    }
+  ],
+  "result": {
+    "rule": {
+      "id": "RL-003",
+      "version": 2,
+      "title": "Electrical panels must have a unique asset identifier in the format EL-NNNN",
+      "status": "approved",
+      "requirementId": "RQ-460883e5da",
+      "severity": "mandatory"
+    },
+    "stale": [],
+    "totals": {
+      "applicable": 4,
+      "passed": 4,
+      "failed": 0,
+      "insufficient": 0,
+      "notApplicable": 0,
+      "errors": 0
+    },
+    "runId": "RUN-mxe78rp0-55e067"
+  }
+}

@@ -1,0 +1,517 @@
+{
+ "riverside-vtt": {
+  "project-manager": {
+   "persona": {
+    "roles": [
+     "Construction manager",
+     "Electrical package manager",
+     "Façade package manager",
+     "Finishes package manager",
+     "Fire protection package manager",
+     "Interiors package manager",
+     "Mechanical package manager",
+     "Plumbing package manager",
+     "Project manager",
+     "Responsible package manager"
+    ],
+    "mapping": "suggested"
+   },
+   "kpis": {
+    "Upcoming activities": 25,
+    "Activities needing intervention": 12,
+    "Blocked activities": 4,
+    "Activities at risk": 6,
+    "Insufficient evidence": 2
+   },
+   "items": 18,
+   "top": [
+    "DEL-025 · Blocks work · blocks ACT-125 (Mandatory, starts 2026-12-15), ACT-105 (Mandatory, starts 2026-12-16), ACT-118 (Mandatory, starts 2027-01-12)",
+    "ACT-125 · Blocked · 2 mandatory prerequisite(s) not met",
+    "PO-101 · Blocks work · blocks ACT-105 (Mandatory, starts 2026-12-16)",
+    "PO-106 · Blocks work · blocks ACT-125 (Mandatory, starts 2026-12-15)",
+    "ACT-105 · Blocked · 6 mandatory prerequisite(s) not met"
+   ],
+   "superseded": []
+  },
+  "bim-manager": {
+   "persona": {
+    "roles": [
+     "BIM manager"
+    ],
+    "mapping": "suggested"
+   },
+   "kpis": {
+    "Open model findings": 10,
+    "Corrections requested": 5,
+    "Manual reviews": 0,
+    "Models with findings": 4,
+    "Outstanding model deliveries": 2
+   },
+   "items": 12,
+   "top": [
+    "DEL-025 · Blocks work · blocks ACT-125 (Mandatory, starts 2026-12-15), ACT-105 (Mandatory, starts 2026-12-16), ACT-118 (Mandatory, starts 2027-01-12)",
+    "DEL-026 · Overdue 4 days · overdue by 4 days (due 2026-12-08)",
+    "AF-108 · At risk · puts ACT-125, ACT-105 at risk",
+    "AF-110 · At risk · puts ACT-115 at risk",
+    "AF-104 · Due soon · due 2026-12-14 (in 2 days)"
+   ],
+   "superseded": []
+  },
+  "information-manager": {
+   "persona": {
+    "roles": [
+     "Information manager"
+    ],
+    "mapping": "suggested"
+   },
+   "kpis": {
+    "Outstanding deliverables": 17,
+    "Overdue deliverables": 15,
+    "Pending information exchanges": 4,
+    "Insufficient evidence": 10,
+    "Governance items to review": 5
+   },
+   "items": 26,
+   "top": [
+    "DEL-025 · Blocks work · blocks ACT-125 (Mandatory, starts 2026-12-15), ACT-105 (Mandatory, starts 2026-12-16), ACT-118 (Mandatory, starts 2027-01-12)",
+    "DEL-071 · Overdue 11 days · overdue by 11 days (due 2026-12-01)",
+    "DEL-072 · Overdue 11 days · overdue by 11 days (due 2026-12-01)",
+    "DEL-073 · Overdue 11 days · overdue by 11 days (due 2026-12-01)",
+    "DEL-074 · Overdue 11 days · overdue by 11 days (due 2026-12-01)"
+   ],
+   "superseded": []
+  },
+  "bim-coordinator": {
+   "persona": {
+    "roles": [
+     "BIM coordinator (SuperDNA)"
+    ],
+    "mapping": "suggested"
+   },
+   "kpis": {
+    "Open coordination issues": 6,
+    "Awaiting review": 6,
+    "Confirmed unresolved clashes": 0,
+    "Linked to upcoming activities": 6,
+    "Awaiting resolution verification": 0
+   },
+   "items": 7,
+   "top": [
+    "CL-042 · Blocked — review outstanding · mandatory coordination review outstanding for ACT-105 (Mandatory, starts 2026-12-16); the intersection is not confirmed as a physical clash",
+    "CL-043 · Blocked — review outstanding · mandatory coordination review outstanding for ACT-105 (Mandatory, starts 2026-12-16); the intersection is not confirmed as a physical clash",
+    "CL-044 · At risk · puts ACT-105 at risk",
+    "CL-046 · At risk · puts ACT-105 at risk",
+    "CL-047 · At risk · puts ACT-108 at risk"
+   ],
+   "superseded": []
+  },
+  "document-controller": {
+   "persona": {
+    "roles": [
+     "Document controller"
+    ],
+    "mapping": "suggested"
+   },
+   "kpis": {
+    "Documents awaiting review": 4,
+    "Overdue reviews": 0,
+    "Outstanding submissions": 1,
+    "Acknowledgements missing": 2,
+    "Returned or rejected": 0
+   },
+   "items": 21,
+   "top": [
+    "DEL-025 · Blocks work · blocks ACT-125 (Mandatory, starts 2026-12-15), ACT-105 (Mandatory, starts 2026-12-16), ACT-118 (Mandatory, starts 2027-01-12)",
+    "RV-021 · Blocks work · blocks ACT-105 (Mandatory, starts 2026-12-16)",
+    "RV-022 · Blocks work · blocks ACT-105 (Mandatory, starts 2026-12-16)",
+    "DEL-071 · Overdue 11 days · overdue by 11 days (due 2026-12-01)",
+    "DEL-072 · Overdue 11 days · overdue by 11 days (due 2026-12-01)"
+   ],
+   "superseded": []
+  },
+  "design-engineer": {
+   "persona": {
+    "roles": [
+     "Electrical design engineer",
+     "Electrical design lead",
+     "Electrical engineer of record"
+    ],
+    "mapping": "suggested"
+   },
+   "kpis": {
+    "My responsibilities": 10,
+    "Inputs I am waiting for": 1,
+    "Overdue inputs": 3,
+    "Deliverables waiting on inputs": 2,
+    "Technical reviews pending": 3
+   },
+   "items": 16,
+   "top": [
+    "RV-021 · Blocks work · blocks ACT-105 (Mandatory, starts 2026-12-16)",
+    "RV-022 · Blocks work · blocks ACT-105 (Mandatory, starts 2026-12-16)",
+    "CL-042 · Blocked — review outstanding · mandatory coordination review outstanding for ACT-105 (Mandatory, starts 2026-12-16); the intersection is not confirmed as a physical clash",
+    "CL-043 · Blocked — review outstanding · mandatory coordination review outstanding for ACT-105 (Mandatory, starts 2026-12-16); the intersection is not confirmed as a physical clash",
+    "DI-001 · Overdue 11 days · overdue by 11 days (due 2026-12-01)"
+   ],
+   "superseded": []
+  },
+  "bim-modeller": {
+   "persona": {
+    "roles": [
+     "ELE BIM modeller",
+     "Electrical BIM lead",
+     "Electrical BIM modeller"
+    ],
+    "mapping": "suggested"
+   },
+   "kpis": {
+    "Assigned modelling tasks": 4,
+    "Model corrections": 3,
+    "Waiting for information": 2,
+    "Unassigned model findings": 0,
+    "Tasks ready to proceed": 2
+   },
+   "items": 7,
+   "top": [
+    "AF-108 · At risk · puts ACT-125, ACT-105 at risk",
+    "AF-104 · Due soon · due 2026-12-14 (in 2 days)",
+    "MT-011 · Due soon · due 2026-12-14 (in 2 days)",
+    "MT-012 · Due soon · due 2026-12-14 (in 2 days)",
+    "MT-013 · Due soon · due 2026-12-14 (in 2 days)"
+   ],
+   "superseded": []
+  },
+  "_summary": {
+   "activities": 25,
+   "PASSES": 13,
+   "AT_RISK": 6,
+   "BLOCKED": 4,
+   "INSUFFICIENT_EVIDENCE": 2
+  },
+  "_registers": {
+   "issues-risks": {
+    "Blocked activities": 4,
+    "At-risk activities": 6,
+    "Blocking prerequisites": 8,
+    "Risk prerequisites": 11,
+    "Coordination exposure": 6
+   },
+   "coordination": {
+    "Open findings": 6,
+    "Awaiting review": 6,
+    "Confirmed actionable": 0,
+    "Intentional": 0,
+    "Awaiting verification": 0
+   },
+   "issue-resolution": {
+    "Open findings": 6,
+    "Awaiting review": 6,
+    "Confirmed actionable": 0,
+    "Intentional": 0,
+    "Awaiting verification": 0
+   },
+   "model-quality": {
+    "Open findings": 10,
+    "Corrections requested": 5,
+    "Affecting upcoming work": 2,
+    "Information-quality gaps": 0,
+    "Superseded": 0
+   },
+   "exchanges": {
+    "Pending exchanges": 4,
+    "Overdue": 3,
+    "Dependencies awaiting confirmation": 3,
+    "Provider contact not established": 0
+   },
+   "design-inputs": {
+    "Pending exchanges": 4,
+    "Overdue": 3,
+    "Dependencies awaiting confirmation": 3,
+    "Provider contact not established": 0
+   },
+   "submissions": {
+    "Reviews in progress": 4,
+    "Submissions outstanding": 1,
+    "Overdue": 15,
+    "Acknowledgements missing": 2
+   },
+   "modelling-tasks": {
+    "Modelling tasks": 6,
+    "Waiting for information": 2,
+    "Due in the period": 6
+   },
+   "model-corrections": {
+    "Findings": 10,
+    "With affected elements": 10,
+    "Not assigned to a modeller": 10
+   }
+  },
+  "_validationQueue": {
+   "aiSuggested": 14,
+   "memberships": 16,
+   "aliases": 5,
+   "resolvedByAlias": 0,
+   "inferred": 2,
+   "conflicts": 0,
+   "ambiguous": 0,
+   "missingContacts": 1,
+   "outdated": 30,
+   "versionChanges": 0,
+   "audit": 10
+  }
+ },
+ "riverside": {
+  "project-manager": {
+   "persona": {
+    "roles": [
+     "Electrical package manager",
+     "Façade package manager",
+     "Finishes package manager",
+     "Fire protection package manager",
+     "Interiors package manager",
+     "Mechanical package manager",
+     "Plumbing package manager"
+    ],
+    "mapping": "suggested"
+   },
+   "kpis": {
+    "Upcoming activities": 24,
+    "Activities needing intervention": 8,
+    "Blocked activities": 3,
+    "Activities at risk": 5,
+    "Insufficient evidence": 0
+   },
+   "items": 12,
+   "top": [
+    "DEL-025 · Blocks work · blocks ACT-105 (Mandatory, starts 2026-12-15)",
+    "ACT-105 · Blocked · 7 mandatory prerequisite(s) not met",
+    "PO-101 · Blocks work · blocks ACT-105 (Mandatory, starts 2026-12-15)",
+    "ACT-115 · Blocked · 1 mandatory prerequisite(s) not met",
+    "PO-104 · Blocks work · blocks ACT-115 (Mandatory, starts 2027-01-06)"
+   ],
+   "superseded": []
+  },
+  "bim-manager": {
+   "persona": {
+    "roles": [
+     "BIM manager"
+    ],
+    "mapping": "suggested"
+   },
+   "kpis": {
+    "Open model findings": 0,
+    "Corrections requested": 0,
+    "Manual reviews": 0,
+    "Models with findings": 0,
+    "Outstanding model deliveries": 2
+   },
+   "items": 5,
+   "top": [
+    "DEL-025 · Blocks work · blocks ACT-105 (Mandatory, starts 2026-12-15)",
+    "DEL-026 · Overdue 4 days · overdue by 4 days (due 2026-12-08)",
+    "AF-007 · Superseded · superseded by a later reconciliation: not current evidence",
+    "AF-005 · Superseded · superseded by a later reconciliation: not current evidence",
+    "AF-008 · Superseded · superseded by a later reconciliation: not current evidence"
+   ],
+   "superseded": [
+    "AF-007",
+    "AF-005",
+    "AF-008"
+   ]
+  },
+  "information-manager": {
+   "persona": {
+    "roles": [
+     "Information manager"
+    ],
+    "mapping": "suggested"
+   },
+   "kpis": {
+    "Outstanding deliverables": 9,
+    "Overdue deliverables": 7,
+    "Pending information exchanges": 4,
+    "Insufficient evidence": 0,
+    "Governance items to review": 0
+   },
+   "items": 13,
+   "top": [
+    "DEL-025 · Blocks work · blocks ACT-105 (Mandatory, starts 2026-12-15)",
+    "DEL-072 · Overdue 27 days · overdue by 27 days (due 2026-11-15)",
+    "DI-001 · Overdue 11 days · overdue by 11 days (due 2026-12-01)",
+    "DEL-071 · Overdue 8 days · overdue by 8 days (due 2026-12-04)",
+    "DI-002 · Overdue 8 days · overdue by 8 days (due 2026-12-04)"
+   ],
+   "superseded": []
+  },
+  "bim-coordinator": {
+   "persona": {
+    "roles": [
+     "BIM coordinator (SuperDNA)"
+    ],
+    "mapping": "suggested"
+   },
+   "kpis": {
+    "Open coordination issues": 0,
+    "Awaiting review": 0,
+    "Confirmed unresolved clashes": 0,
+    "Linked to upcoming activities": 0,
+    "Awaiting resolution verification": 0
+   },
+   "items": 5,
+   "top": [
+    "MT-012 · Due soon · due 2026-12-14 (in 2 days)",
+    "CL-042 · Superseded · superseded by a later reconciliation: not current evidence",
+    "CL-043 · Superseded · superseded by a later reconciliation: not current evidence",
+    "CL-044 · Superseded · superseded by a later reconciliation: not current evidence",
+    "CL-045 · Superseded · superseded by a later reconciliation: not current evidence"
+   ],
+   "superseded": [
+    "CL-042",
+    "CL-043",
+    "CL-044",
+    "CL-045"
+   ]
+  },
+  "document-controller": {
+   "persona": {
+    "roles": [],
+    "mapping": "unmapped"
+   },
+   "kpis": {
+    "Documents awaiting review": 4,
+    "Overdue reviews": 0,
+    "Outstanding submissions": 4,
+    "Acknowledgements missing": 2,
+    "Returned or rejected": 0
+   },
+   "items": 13,
+   "top": [
+    "DEL-025 · Blocks work · blocks ACT-105 (Mandatory, starts 2026-12-15)",
+    "RV-021 · Blocks work · blocks ACT-105 (Mandatory, starts 2026-12-15)",
+    "RV-022 · Blocks work · blocks ACT-105 (Mandatory, starts 2026-12-15)",
+    "DEL-072 · Overdue 27 days · overdue by 27 days (due 2026-11-15)",
+    "DEL-071 · Overdue 8 days · overdue by 8 days (due 2026-12-04)"
+   ],
+   "superseded": []
+  },
+  "design-engineer": {
+   "persona": {
+    "roles": [
+     "Electrical design engineer",
+     "Electrical design lead",
+     "Electrical engineer of record"
+    ],
+    "mapping": "suggested"
+   },
+   "kpis": {
+    "My responsibilities": 10,
+    "Inputs I am waiting for": 0,
+    "Overdue inputs": 2,
+    "Deliverables waiting on inputs": 2,
+    "Technical reviews pending": 3
+   },
+   "items": 10,
+   "top": [
+    "RV-021 · Blocks work · blocks ACT-105 (Mandatory, starts 2026-12-15)",
+    "RV-022 · Blocks work · blocks ACT-105 (Mandatory, starts 2026-12-15)",
+    "DI-002 · Overdue 8 days · overdue by 8 days (due 2026-12-04)",
+    "DEL-021 · Overdue 7 days · overdue by 7 days (due 2026-12-05)",
+    "DEL-022 · Overdue 7 days · overdue by 7 days (due 2026-12-05)"
+   ],
+   "superseded": []
+  },
+  "bim-modeller": {
+   "persona": {
+    "roles": [
+     "Electrical BIM lead",
+     "Electrical BIM modeller"
+    ],
+    "mapping": "suggested"
+   },
+   "kpis": {
+    "Assigned modelling tasks": 5,
+    "Model corrections": 0,
+    "Waiting for information": 4,
+    "Unassigned model findings": 0,
+    "Tasks ready to proceed": 1
+   },
+   "items": 7,
+   "top": [
+    "MT-011 · Due soon · due 2026-12-14 (in 2 days)",
+    "MT-012 · Due soon · due 2026-12-14 (in 2 days)",
+    "MT-013 · Due soon · due 2026-12-18 (in 6 days)",
+    "MT-014 · Due soon · due 2026-12-28 (in 16 days)",
+    "MT-015 · Due soon · due 2027-01-08 (in 27 days)"
+   ],
+   "superseded": [
+    "AF-007",
+    "AF-005"
+   ]
+  },
+  "_summary": {
+   "activities": 24,
+   "PASSES": 16,
+   "AT_RISK": 5,
+   "BLOCKED": 3,
+   "INSUFFICIENT_EVIDENCE": 0
+  },
+  "_registers": {
+   "issues-risks": {
+    "Blocked activities": 3,
+    "At-risk activities": 5,
+    "Blocking prerequisites": 5,
+    "Risk prerequisites": 4,
+    "Coordination exposure": 0
+   },
+   "coordination": {
+    "Open findings": 0,
+    "Awaiting review": 0,
+    "Confirmed actionable": 0,
+    "Intentional": 0,
+    "Awaiting verification": 0
+   },
+   "issue-resolution": {
+    "Open findings": 0,
+    "Awaiting review": 0,
+    "Confirmed actionable": 0,
+    "Intentional": 0,
+    "Awaiting verification": 0
+   },
+   "model-quality": {
+    "Open findings": 0,
+    "Corrections requested": 0,
+    "Affecting upcoming work": 0,
+    "Information-quality gaps": 0,
+    "Superseded": 3
+   },
+   "exchanges": {
+    "Pending exchanges": 4,
+    "Overdue": 3,
+    "Dependencies awaiting confirmation": 0,
+    "Provider contact not established": 4
+   },
+   "design-inputs": {
+    "Pending exchanges": 4,
+    "Overdue": 3,
+    "Dependencies awaiting confirmation": 0,
+    "Provider contact not established": 4
+   },
+   "submissions": {
+    "Reviews in progress": 4,
+    "Submissions outstanding": 4,
+    "Overdue": 7,
+    "Acknowledgements missing": 2
+   },
+   "modelling-tasks": {
+    "Modelling tasks": 5,
+    "Waiting for information": 4,
+    "Due in the period": 5
+   },
+   "model-corrections": {
+    "Findings": 0,
+    "With affected elements": 0,
+    "Not assigned to a modeller": 0
+   }
+  }
+ }
+}

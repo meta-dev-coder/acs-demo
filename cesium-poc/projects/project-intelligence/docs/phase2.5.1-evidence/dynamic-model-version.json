@@ -1,0 +1,361 @@
+[
+  {
+    "step": "before",
+    "results": [
+      {
+        "rule": "RL-003",
+        "runId": "RUN-mxe6rzy6-1efeec",
+        "totals": {
+          "applicable": 4,
+          "passed": 1,
+          "failed": 3,
+          "insufficient": 0,
+          "notApplicable": 0,
+          "errors": 0
+        },
+        "stale": []
+      },
+      {
+        "rule": "RL-007",
+        "runId": "RUN-mxe6rzyb-dba970",
+        "totals": {
+          "applicable": 4,
+          "passed": 2,
+          "failed": 2,
+          "insufficient": 0,
+          "notApplicable": 0,
+          "errors": 0
+        },
+        "stale": []
+      },
+      {
+        "rule": "RL-008",
+        "runId": "RUN-mxe6rzyd-0e41fc",
+        "totals": {
+          "applicable": 3,
+          "passed": 2,
+          "failed": 1,
+          "insufficient": 0,
+          "notApplicable": 0,
+          "errors": 0
+        },
+        "stale": []
+      }
+    ]
+  },
+  {
+    "step": "publish MEP V2",
+    "mock": true,
+    "name": "HC-MEP-RQ.ifc",
+    "label": "V2",
+    "versionId": "urn:mock:b.mock-harbourview-rq:01%20WIP%2FBuilding%20Services%2FHC-MEP-RQ.ifc?version=2",
+    "versionNumber": 2,
+    "__status": 200
+  },
+  {
+    "step": "sync",
+    "status": {
+      "lastAttemptAt": "2026-12-08T04:27:37.441Z",
+      "lastSuccessfulAt": "2026-12-08T04:27:37.442Z",
+      "ok": true,
+      "durationMs": 1216,
+      "foldersWalked": 6,
+      "truncated": false,
+      "files": 5,
+      "error": null,
+      "throttled": 0
+    }
+  },
+  {
+    "step": "stale after the new MEP version",
+    "stale": [
+      {
+        "rule": "RL-002",
+        "stale": []
+      },
+      {
+        "rule": "RL-003",
+        "stale": []
+      },
+      {
+        "rule": "RL-004",
+        "stale": []
+      },
+      {
+        "rule": "RL-006",
+        "stale": []
+      },
+      {
+        "rule": "RL-007",
+        "stale": []
+      },
+      {
+        "rule": "RL-008",
+        "stale": []
+      }
+    ]
+  },
+  {
+    "step": "MEP registry",
+    "mep": {
+      "status": "found"
+    }
+  },
+  {
+    "step": "prepare MEP V2",
+    "state": "running",
+    "key": "c48562b90687ebfab217fd1c",
+    "phase": "downloading",
+    "startedAt": "2026-12-08T04:27:38.692Z",
+    "__status": 202
+  },
+  {
+    "step": "metadata state",
+    "models": [
+      {
+        "code": "ARC",
+        "key": "e5156b06228fd0a209c5143c",
+        "state": "ready",
+        "elementCount": 13,
+        "durationMs": 393,
+        "units": {
+          "LENGTHUNIT": "mm",
+          "POWERUNIT": "W",
+          "AREAUNIT": "m2"
+        }
+      },
+      {
+        "code": "STR",
+        "key": "11965cb5e0ffa4444a2c7c8e",
+        "state": "ready",
+        "elementCount": 9,
+        "durationMs": 400,
+        "units": {
+          "LENGTHUNIT": "mm",
+          "POWERUNIT": "W",
+          "AREAUNIT": "m2"
+        }
+      },
+      {
+        "code": "MEP",
+        "key": "c48562b90687ebfab217fd1c",
+        "state": "not_extracted"
+      }
+    ]
+  },
+  {
+    "step": "extract metadata",
+    "status": 202
+  },
+  {
+    "step": "metadata after",
+    "models": [
+      [
+        "ARC",
+        "ready"
+      ],
+      [
+        "STR",
+        "ready"
+      ],
+      [
+        "MEP",
+        "ready"
+      ]
+    ]
+  },
+  {
+    "step": "rerun",
+    "runs": [
+      {
+        "rule": "RL-002",
+        "status": "fail",
+        "cached": false,
+        "totals": {
+          "applicable": 4,
+          "passed": 2,
+          "failed": 2,
+          "insufficient": 0,
+          "notApplicable": 0,
+          "errors": 0
+        }
+      },
+      {
+        "rule": "RL-003",
+        "status": "pass",
+        "cached": false,
+        "totals": {
+          "applicable": 4,
+          "passed": 4,
+          "failed": 0,
+          "insufficient": 0,
+          "notApplicable": 0,
+          "errors": 0
+        }
+      },
+      {
+        "rule": "RL-004",
+        "status": "fail",
+        "cached": false,
+        "totals": {
+          "applicable": 4,
+          "passed": 1,
+          "failed": 2,
+          "insufficient": 1,
+          "notApplicable": 1,
+          "errors": 0
+        }
+      },
+      {
+        "rule": "RL-006",
+        "status": "fail",
+        "cached": false,
+        "totals": {
+          "applicable": 4,
+          "passed": 2,
+          "failed": 2,
+          "insufficient": 0,
+          "notApplicable": 0,
+          "errors": 0
+        }
+      },
+      {
+        "rule": "RL-007",
+        "status": "fail",
+        "cached": false,
+        "totals": {
+          "applicable": 4,
+          "passed": 2,
+          "failed": 2,
+          "insufficient": 0,
+          "notApplicable": 0,
+          "errors": 0
+        }
+      },
+      {
+        "rule": "RL-008",
+        "status": "pass",
+        "cached": false,
+        "totals": {
+          "applicable": 3,
+          "passed": 3,
+          "failed": 0,
+          "insufficient": 0,
+          "notApplicable": 0,
+          "errors": 0
+        }
+      }
+    ]
+  },
+  {
+    "step": "after RL-003",
+    "models": [
+      "MEP V2"
+    ],
+    "totals": {
+      "applicable": 4,
+      "passed": 4,
+      "failed": 0,
+      "insufficient": 0,
+      "notApplicable": 0,
+      "errors": 0
+    },
+    "stale": [],
+    "elements": [
+      "DB-01:pass:EL-0001 | EL-0001",
+      "DB-02:pass:EL-0002 | EL-0002",
+      "DB-03:pass:EL-0003 | EL-0003",
+      "DB-04:pass:EL-0004 | EL-0004"
+    ]
+  },
+  {
+    "step": "after RL-007",
+    "models": [
+      "MEP V2"
+    ],
+    "totals": {
+      "applicable": 4,
+      "passed": 2,
+      "failed": 2,
+      "insufficient": 0,
+      "notApplicable": 0,
+      "errors": 0
+    },
+    "stale": [],
+    "elements": [
+      "P-01:fail:",
+      "AHU-03:fail:",
+      "AHU-01:pass:Northwind Air",
+      "AHU-02:pass:Northwind Air"
+    ]
+  },
+  {
+    "step": "after RL-008",
+    "models": [
+      "MEP V2"
+    ],
+    "totals": {
+      "applicable": 3,
+      "passed": 3,
+      "failed": 0,
+      "insufficient": 0,
+      "notApplicable": 0,
+      "errors": 0
+    },
+    "stale": [],
+    "elements": [
+      "AHU-01:pass:5500 (IFCPOWERMEASURE) | 5500 W",
+      "AHU-02:pass:3 (IFCPOWERMEASURE) | 3 kW",
+      "AHU-03:pass:2200 (IFCPOWERMEASURE) | 2200 W"
+    ]
+  },
+  {
+    "step": "history (official runs)",
+    "runs": [
+      {
+        "rule": "RL-008",
+        "runId": "RUN-mxe77hwp-756a98",
+        "models": "MEP V2",
+        "failed": 0,
+        "passed": 3,
+        "change": {
+          "previousRun": "RUN-mxe6rzyd-0e41fc",
+          "failed": -1,
+          "passed": 1,
+          "models": "MEP V2",
+          "previousModels": "MEP V1"
+        }
+      },
+      {
+        "rule": "RL-003",
+        "runId": "RUN-mxe77hwd-487e92",
+        "models": "MEP V2",
+        "failed": 0,
+        "passed": 4,
+        "change": {
+          "previousRun": "RUN-mxe6rzy6-1efeec",
+          "failed": -3,
+          "passed": 3,
+          "models": "MEP V2",
+          "previousModels": "MEP V1"
+        }
+      },
+      {
+        "rule": "RL-008",
+        "runId": "RUN-mxe6rzyd-0e41fc",
+        "models": "MEP V1",
+        "failed": 1,
+        "passed": 2,
+        "change": null
+      },
+      {
+        "rule": "RL-003",
+        "runId": "RUN-mxe6rzy6-1efeec",
+        "models": "MEP V1",
+        "failed": 3,
+        "passed": 1,
+        "change": null
+      }
+    ]
+  }
+]

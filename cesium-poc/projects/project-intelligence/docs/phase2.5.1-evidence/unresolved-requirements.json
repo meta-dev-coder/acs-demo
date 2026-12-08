@@ -1,0 +1,67 @@
+{
+  "RL-001": {
+    "status": 409,
+    "code": "CLARIFICATION_REQUIRED",
+    "message": "Resolve the open questions first: The requirement says 'fire-rated door' but does not define how these doors are identified in the model. The draft selects doors where HC_DoorData.FireDoor = true. Please confirm this is the agreed indicator. FireRating itself is not used for selection because it is the property being checked. HC_DoorData.FireDoor is present on only 4 of the 5 IfcDoor elements in A"
+  },
+  "RL-005": {
+    "status": 409,
+    "code": "CLARIFICATION_REQUIRED",
+    "message": "Resolve the open questions first: The requirement applies only to fire-rated doors on escape routes. The catalogue has no property identifying whether a door is on an escape route, such as an escape-route flag, zone or space assignment. Without that data the draft would apply to all fire doors and would wrongly fail FD30 doors that  The draft identifies fire-rated doors using HC_DoorData.FireDoor "
+  },
+  "conflicts": [
+    {
+      "requirements": [
+        {
+          "id": "RQ-2fbfe5161a",
+          "value": "FD30",
+          "text": "Every fire-rated door shall be rated FD30.",
+          "fileName": "HC-Fire-Strategy-Requirements.xlsx",
+          "location": "worksheet \"Requirements\", row 2"
+        },
+        {
+          "id": "RQ-86ff573a09",
+          "value": "FD60",
+          "text": "Fire-rated doors shall be rated FD60 on escape routes.",
+          "fileName": "HC-Fire-Strategy-Requirements.xlsx",
+          "location": "worksheet \"Requirements\", row 3"
+        }
+      ],
+      "note": "Different values (FD30 vs FD60) stated for the same objects: not resolved automatically."
+    }
+  ],
+  "RQ-37c2ca8362": {
+    "text": "Fire dampers shall be accessible for inspection.",
+    "capability": "manual_review",
+    "basis": "Accessibility for inspection needs geometric/spatial analysis or engineering judgement of access clearances and panels. It cannot be checked with property-based operators, and the model provides no relevant data.",
+    "rules": []
+  },
+  "RQ-ffd9cd86d7": {
+    "text": "The structural design shall demonstrate the fire resistance of columns by calculation to BS EN 1992-1-2.",
+    "capability": "specialised_capability",
+    "basis": "Demonstrating column fire resistance by calculation to BS EN 1992-1-2 needs a structural fire engineering calculation and review of the design. This cannot be expressed as a model property check, and no fire rating property exists in the catalogue.",
+    "rules": []
+  },
+  "RQ-86ff573a09": {
+    "text": "Fire-rated doors shall be rated FD60 on escape routes.",
+    "capability": "requires_additional_model_data",
+    "basis": "from the AI draft (to be confirmed by review)",
+    "rules": [
+      {
+        "id": "RL-005",
+        "version": 1,
+        "status": "draft"
+      }
+    ]
+  },
+  "manualReview": [
+    {
+      "id": "RQ-37c2ca8362",
+      "capability": "manual_review"
+    },
+    {
+      "id": "RQ-ffd9cd86d7",
+      "capability": "specialised_capability"
+    }
+  ]
+}

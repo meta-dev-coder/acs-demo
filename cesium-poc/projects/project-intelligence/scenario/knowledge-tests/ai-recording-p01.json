@@ -1,0 +1,210 @@
+{
+ "version": 1,
+ "entries": {
+  "d7325f0807296a266853ab59108b3dee": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"relationships\":[{\"type\":\"maintains\",\"subject\":\"discipline design lead\",\"subjectType\":\"role\",\"object\":\"TIDP\",\"objectType\":\"record\",\"paragraph\":4,\"excerpt\":\"Each discipline lead maintains its TIDP\",\"confidence\":\"medium\"},{\"type\":\"consolidates\",\"subject\":\"Information manager\",\"subjectType\":\"role\",\"object\":\"MIDP\",\"objectType\":\"record\",\"paragraph\":4,\"excerpt\":\"the Information manager consolidates the MIDP\",\"confidence\":\"high\"},{\"type\":\"responsible_for\",\"subject\":\"Design manager\",\"subjectType\":\"role\",\"object\":\"cross-team interfaces\",\"objectType\":\"information\",\"paragraph\":4,\"excerpt\":\"The Design manager resolves cross-team interfaces\",\"confidence\":\"medium\"},{\"type\":\"maintains\",\"subject\":\"Document controller\",\"subjectType\":\"role\",\"object\":\"submissions\",\"objectType\":\"record\",\"paragraph\":4,\"excerpt\":\"The Document controller records submissions\",\"confidence\":\"medium\"},{\"type\":\"routes\",\"subject\":\"Document controller\",\"subjectType\":\"role\",\"object\":\"reviews\",\"objectType\":\"information\",\"paragraph\":4,\"excerpt\":\"routes reviews to designated technical reviewers\",\"confidence\":\"high\"},{\"type\":\"responsible_for\",\"subject\":\"BIM manager\",\"subjectType\":\"role\",\"object\":\"applicable checks\",\"objectType\":\"procedure\",\"paragraph\":5,\"excerpt\":\"BIM manager defines applicable checks\",\"confidence\":\"medium\"},{\"type\":\"coordinates\",\"subject\":\"BIM coordinator (SuperDNA)\",\"subjectType\":\"role\",\"object\":\"issues\",\"objectType\":\"information\",\"paragraph\":5,\"excerpt\":\"BIM coordinator coordinates issues\",\"confidence\":\"high\"},{\"type\":\"responsible_for\",\"subject\":\"discipline design lead\",\"subjectType\":\"role\",\"object\":\"technical corrections\",\"objectType\":\"information\",\"paragraph\":5,\"excerpt\":\"discipline leads own technical corrections\",\"confidence\":\"medium\"},{\"type\":\"requires\",\"subject\":\"Verified closure\",\"subjectType\":\"procedure\",\"object\":\"model version, element references and review evidence\",\"objectType\":\"information\",\"paragraph\":5,\"excerpt\":\"Verified closure requires model version, element references and review evidence\",\"confidence\":\"high\"},{\"type\":\"maintains\",\"subject\":\"Planner\",\"subjectType\":\"role\",\"object\":\"activity dates and dependencies\",\"objectType\":\"information\",\"paragraph\":6,\"excerpt\":\"Planner maintains activity dates and dependencies\",\"confidence\":\"high\"},{\"type\":\"responsible_for\",\"subject\":\"Responsible package manager\",\"subjectType\":\"role\",\"object\":\"installation prerequisites\",\"objectType\":\"information\",\"paragraph\":6,\"excerpt\":\"Package managers confirm installation prerequisites\",\"confidence\":\"medium\"},{\"type\":\"responsible_for\",\"subject\":\"Procurement lead\",\"subjectType\":\"role\",\"object\":\"delivery\",\"objectType\":\"information\",\"paragraph\":6,\"excerpt\":\"Procurement lead confirms delivery\",\"confidence\":\"medium\"},{\"type\":\"coordinates\",\"subject\":\"Project manager\",\"subjectType\":\"role\",\"object\":\"recovery\",\"objectType\":\"procedure\",\"paragraph\":6,\"excerpt\":\"Project manager coordinates recovery\",\"confidence\":\"high\"},{\"type\":\"requires\",\"subject\":\"AI-suggested links\",\"subjectType\":\"information\",\"object\":\"confirmation\",\"objectType\":\"procedure\",\"paragraph\":7,\"excerpt\":\"AI-suggested links require confirmation where ambiguous\",\"confidence\":\"medium\"}]}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 2297,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 2297,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 1162,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  "9b96a19a7be64c44b886db213dd4f995": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"relationships\":[]}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1853,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 1853,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 11,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  "9dda7c5d727f9fca0c74b3f5b977ce66": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"relationships\":[]}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1864,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 1864,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 11,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  "5f8b44828e27c3bc0a1cf9295d0223a2": {
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "CAQS6QgKEAgUGAI4AUIIdGhpbmtpbmcSDNgnw+2Bdr0ANjK6jRoMeuINeW85xX+HdJOdIjBMu8jqhgJxP0SDbkh8tBLrwWQyAPsOem3M1JIwyQZ5JLnpWzoEzQSGRIoU33Cr1WIqhghVFGzuYhy3cEcbc36Tl/MfFDSrqx7yMXYsJBeHdYZKYeU+79veS1ekO9QsKxEh4ImFsz92ll2lYVjNK1ms8WxAj2D3EYLzdK0JE7sRvepuagL8/LEk5Whiwt2e2K86sV0sXIPJHDsLK4ltZCExOXY0Ij2SAz9ygn10BWPHMFd+o9BcllYtSb45k112yygGZpZB3n4kAnL//KA+iyFVfFhZotJmrcN76rPeqKVjzLltcpo7C2d3iCRblWKByBbiyXV1IUjU9WvVWc3bWGaEdDBqtpcD1c2RcvRe+M2RcVGxJUQH1mWNWo3pX9i7dr6/0D8yiFl1QPWwg0ChAi4UYfIWSfxNJyDLsgGHQF9gZIv1AswJlcqOCry22aY9Nr/ywCA3v2Nvt6iGgcbjLyxZs6ClxGzA+7ggjagot4kAuppdWXSP6DPrZyE9GaJYMST3Cpnnslqw0iwCRDhlxAc/jDSJunaCk4+Pamj78Uf8abFKvZKWnxe+3iH9SFBAIiQL65m3em4MhS7ztI1f+KkEmipdxuOlkpXtCfqDwJkoW2Iia+2ESbg5M6WsU2zk4a6W4TUCjR925FiScrgckgTbzoO6/DwRVk4iq6yjVx+AShMLNO8A6X/uwOF+MlXTV/k+AH6wCMxgtaa8YprEfnnprMJiLeHt9x9a+5Kiz78zO/OpOSMK7v6Fwsh1SFH/I6zyFrSjp4BXlbhctfFTy82t8zp7rlU+Td94cq3v0icNI3h7GD7aXlIcS8IUTUbxTZyxDEFM/4Zbu/yVui633FwzdJ+sRl1GHMUl1Wms+Ix1Z5oPaX5m+/li2TC2w8DmAJi6iggT1dpd8iqk1LhWpSagSGGPs7sUkdYjeKh3Ni7PhwjetC+gpqgzJSW8hbEeLLEhz2JEinpFZG+MY9s1w0wwHmWQEHV/ubtxPWtX4jhmaWPLjZ65rlOvz99eie92KFxFA4xTSJWP1rmTzR/b6puzZjpF0gPbEjebD7OovIqK+ACuFD9Jzy7OznaigyNYC+iG8OD3t7OiRhcwPImEfzwcJlIiC5bltFLAfK6kOPYJAaSpQicd60XDB8aiFSG66VUz/7PeKwIiuSpHW16i6A+GwL5OYxYdsDxnggPH5JbSyuSEMqGii4c8CU/BBBr5IER7sNn/wW00iKzdDmy5lOlaBJ7esG2EM+xp3AgsMEHSMYBY7J/OhQTAyqdAW1OI6PxkTD7GzA4mz2yuUH5lP5L94nN+5TwrsgOaqdxGh2YMZD4+auRpqAE4uxg/Jmg34CDugNPrv5T/wCFqlZ2sz0AvjE2aMvRqlenN7qhmB9cn9tv2W+mdhitlHqzkTaHfUcUhcKa3eP3g9Mi1rD0aIBH7gdhWSISJBaoVGAE="
+    },
+    {
+     "type": "text",
+     "text": "{\"relationships\":[{\"type\":\"depends_on\",\"subject\":\"DEL-071\",\"subjectType\":\"record\",\"object\":\"HVAC device schedule\",\"objectType\":\"record\",\"paragraph\":2,\"excerpt\":\"DEL-071 references an HVAC device schedule\",\"confidence\":\"low\"}]}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1894,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 1894,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 287,
+    "output_tokens_details": {
+     "thinking_tokens": 190
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  "2f3381b3081f43ce126159e3409bbc76": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"relationships\":[]}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1847,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 1847,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 11,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  "b02cdb20bb574dfa9f419d2320d1b1ba": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"relationships\":[]}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1832,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 1832,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 11,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  "37b4e867fd142f173915696b07dc0082": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"relationships\":[{\"type\":\"consolidates\",\"subject\":\"Information manager\",\"subjectType\":\"role\",\"object\":\"MIDP\",\"objectType\":\"record\",\"paragraph\":2,\"excerpt\":\"The Information manager consolidates the MIDP.\",\"confidence\":\"high\"},{\"type\":\"reviews\",\"subject\":\"task team\",\"subjectType\":\"team\",\"object\":\"TIDP\",\"objectType\":\"record\",\"paragraph\":2,\"excerpt\":\"Each task team reviews its TIDP\",\"confidence\":\"high\"},{\"type\":\"routes\",\"subject\":\"Document controller\",\"subjectType\":\"role\",\"object\":\"RFI\",\"objectType\":\"record\",\"paragraph\":3,\"excerpt\":\"Document controller routes to provider\",\"confidence\":\"medium\"},{\"type\":\"reviews\",\"subject\":\"technical reviewer\",\"subjectType\":\"role\",\"object\":\"RFI response\",\"objectType\":\"information\",\"paragraph\":3,\"excerpt\":\"technical reviewer validates response\",\"confidence\":\"medium\"},{\"type\":\"maintains\",\"subject\":\"Information manager\",\"subjectType\":\"role\",\"object\":\"RFI evidence\",\"objectType\":\"information\",\"paragraph\":3,\"excerpt\":\"Information manager records evidence and updates the affected dependency\",\"confidence\":\"medium\"}]}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1982,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 1982,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 397,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  },
+  "edc31212a4c4f7628a6f8427bc1630b9": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"relationships\":[{\"type\":\"maintains\",\"subject\":\"MEP coordinator\",\"subjectType\":\"role\",\"object\":\"coordination issue list\",\"objectType\":\"record\",\"paragraph\":2,\"excerpt\":\"The MEP coordinator maintains the coordination issue list\",\"confidence\":\"high\"},{\"type\":\"reports_to\",\"subject\":\"MEP coordinator\",\"subjectType\":\"role\",\"object\":\"Mechanical supervisor\",\"objectType\":\"role\",\"paragraph\":2,\"excerpt\":\"reports to the Mechanical supervisor\",\"confidence\":\"high\"}]}"
+    }
+   ],
+   "stop_reason": "end_turn",
+   "usage": {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 1252,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 1252,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 184,
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  }
+ }
+}

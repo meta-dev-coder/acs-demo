@@ -1,0 +1,5 @@
+Issue ID,Title,Type,Technical severity,Disciplines,Level / zone,Status,Responsible (role),Target resolution date,Source tool,Source issue ID (BCF GUID),IFC element GUIDs,Source model revisions,Agreed correction,Revised model (file / version),Rerun clash test result,Verified by (role),Verified on,Evidence status
+CL-042,Cable tray vs supply air duct,Hard clash,High,Electrical / HVAC,Level 2,Open,BIM coordinator (SuperDNA),,Not yet imported — synthetic demonstration issue,,,,,,,,,Synthetic – unverified
+CL-043,Cable tray vs heating pipe,Hard clash,High,Electrical / HVAC,Level 2,Open,BIM coordinator (SuperDNA),,Not yet imported — synthetic demonstration issue,,,,,,,,,Synthetic – unverified
+CL-044,Cable tray vs concrete beam,Hard clash,Medium,Electrical / Structural,Level 2,Open,BIM coordinator (SuperDNA),,Not yet imported — synthetic demonstration issue,,,,,,,,,Synthetic – unverified
+CL-045,Supply duct vs sprinkler main,Clearance,Medium,HVAC / Fire Protection,Level 3,Correction agreed,BIM coordinator (SuperDNA),2027-01-02,Not yet imported — synthetic demonstration issue,,,,Lower sprinkler main 150 mm (to be verified),,,,,Synthetic – unverified

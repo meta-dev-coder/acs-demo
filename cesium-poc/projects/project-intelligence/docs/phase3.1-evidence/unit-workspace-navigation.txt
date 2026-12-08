@@ -1,0 +1,182 @@
+TAP version 13
+# (node:51477) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: all seven roles: primary and More entries in the specified order; My Workspace first; unavailable (Phase 5) entries never shown
+ok 1 - all seven roles: primary and More entries in the specified order; My Workspace first; unavailable (Phase 5) entries never shown
+  ---
+  duration_ms: 1.14525
+  type: 'test'
+  ...
+# Subtest: central configuration: every entry has a stable route, label, icon, screen; defaults and registers are real
+ok 2 - central configuration: every entry has a stable route, label, icon, screen; defaults and registers are real
+  ---
+  duration_ms: 0.438708
+  type: 'test'
+  ...
+# Subtest: administration needs server-reported rights; role preview hides it without changing them; Personal settings for everyone
+ok 3 - administration needs server-reported rights; role preview hides it without changing them; Personal settings for everyone
+  ---
+  duration_ms: 0.523875
+  type: 'test'
+  ...
+# Subtest: landing, role switching, unavailable entries and direct URLs resolve as specified
+ok 4 - landing, role switching, unavailable entries and direct URLs resolve as specified
+  ---
+  duration_ms: 0.182917
+  type: 'test'
+  ...
+# Subtest: disciplines: a workspace discipline is matched to the project's own value; lenses point at real entries
+ok 5 - disciplines: a workspace discipline is matched to the project's own value; lenses point at real entries
+  ---
+  duration_ms: 0.890792
+  type: 'test'
+  ...
+# Subtest: server: administration APIs refuse requests without configuration rights whatever role is claimed; shared screens still answer
+ok 6 - server: administration APIs refuse requests without configuration rights whatever role is claimed; shared screens still answer
+  ---
+  duration_ms: 311.558708
+  type: 'test'
+  ...
+# Subtest: server: ACC discovery and onboarding (Project setup) need configuration rights; the role header changes nothing
+ok 7 - server: ACC discovery and onboarding (Project setup) need configuration rights; the role header changes nothing
+  ---
+  duration_ms: 83.28425
+  type: 'test'
+  ...
+# (node:51478) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: priority is an ordered list of reasons: blocks an activity > overdue > puts at risk > due in the period > other; ids are stable
+ok 8 - priority is an ordered list of reasons: blocks an activity > overdue > puts at risk > due in the period > other; ids are stable
+  ---
+  duration_ms: 13.592583
+  type: 'test'
+  ...
+# Subtest: dynamic (pure): a resolved finding leaves, a moved deadline re-ranks, the period decides what is "due", a 1-day overdue is singular
+ok 9 - dynamic (pure): a resolved finding leaves, a moved deadline re-ranks, the period decides what is "due", a 1-day overdue is singular
+  ---
+  duration_ms: 0.907417
+  type: 'test'
+  ...
+# Subtest: responsibility: register owner without a contact is reported as such; no person is invented; unknown responsibility stays unknown
+ok 10 - responsibility: register owner without a contact is reported as such; no person is invented; unknown responsibility stays unknown
+  ---
+  duration_ms: 0.458625
+  type: 'test'
+  ...
+# Subtest: personas and disciplines come from the project's own role names; a project mapping overrides the defaults
+ok 11 - personas and disciplines come from the project's own role names; a project mapping overrides the defaults
+  ---
+  duration_ms: 0.692916
+  type: 'test'
+  ...
+# Subtest: KPIs: every count lists the items behind it; empty projects give zeros and an explained empty waiting view
+ok 12 - KPIs: every count lists the items behind it; empty projects give zeros and an explained empty waiting view
+  ---
+  duration_ms: 0.581958
+  type: 'test'
+  ...
+# Subtest: seven perspectives over ONE set of items: an item is identical in every role that shows it; every item has evidence and reasons
+ok 13 - seven perspectives over ONE set of items: an item is identical in every role that shows it; every item has evidence and reasons
+  ---
+  duration_ms: 384.24125
+  type: 'test'
+  ...
+# Subtest: cross-role scenario: the HVAC input is waited for by Electrical, provided by Mechanical, and shown as awaiting confirmation (never a confirmed blocker)
+ok 14 - cross-role scenario: the HVAC input is waited for by Electrical, provided by Mechanical, and shown as awaiting confirmation (never a confirmed blocker)
+  ---
+  duration_ms: 222.979458
+  type: 'test'
+  ...
+# Subtest: dynamic: new person, new deadline and new dependency in document versions change the workspace only after validation
+ok 15 - dynamic: new person, new deadline and new dependency in document versions change the workspace only after validation
+  ---
+  duration_ms: 372.955166
+  type: 'test'
+  ...
+# Subtest: missing contact: a role with no assigned person says so; the draft never invents a recipient
+ok 16 - missing contact: a role with no assigned person says so; the draft never invents a recipient
+  ---
+  duration_ms: 152.812958
+  type: 'test'
+  ...
+# Subtest: drafts: each type has its own recipient and wording, and is a draft only (no send route exists)
+ok 17 - drafts: each type has its own recipient and wording, and is a draft only (no send route exists)
+  ---
+  duration_ms: 180.124708
+  type: 'test'
+  ...
+# Subtest: permissions: the role is a perspective, not a right: remote users get no contacts and cannot edit whatever role or header they send
+ok 18 - permissions: the role is a perspective, not a right: remote users get no contacts and cannot edit whatever role or header they send
+  ---
+  duration_ms: 334.367708
+  type: 'test'
+  ...
+# Subtest: project independence and isolation: another project with its own terminology gets its own workspace; nothing crosses over
+ok 19 - project independence and isolation: another project with its own terminology gets its own workspace; nothing crosses over
+  ---
+  duration_ms: 145.595125
+  type: 'test'
+  ...
+# Subtest: Riverside · VTT: read-only; the look-ahead baseline is unchanged (25 activities: 13 pass, 6 at risk, 4 blocked, 2 insufficient evidence)
+ok 20 - Riverside · VTT: read-only; the look-ahead baseline is unchanged (25 activities: 13 pass, 6 at risk, 4 blocked, 2 insufficient evidence)
+  ---
+  duration_ms: 100.62325
+  type: 'test'
+  ...
+# Subtest: coordination status: geometry and review are separate; "unverified" is never "verified"; a generic Open is not a review
+ok 21 - coordination status: geometry and review are separate; "unverified" is never "verified"; a generic Open is not a review
+  ---
+  duration_ms: 0.378375
+  type: 'test'
+  ...
+# Subtest: an unreviewed finding that gates an activity is "Blocked — review outstanding", not a confirmed clash; readiness is not changed
+ok 22 - an unreviewed finding that gates an activity is "Blocked — review outstanding", not a confirmed clash; readiness is not changed
+  ---
+  duration_ms: 0.198666
+  type: 'test'
+  ...
+# Subtest: dates: a future required date is not "overdue"; a forecast after the need date is "Forecast late"; dates carry their meaning
+ok 23 - dates: a future required date is not "overdue"; a forecast after the need date is "Forecast late"; dates carry their meaning
+  ---
+  duration_ms: 0.191792
+  type: 'test'
+  ...
+# Subtest: titles do not claim what has not happened; the register text stays in the evidence
+ok 24 - titles do not claim what has not happened; the register text stays in the evidence
+  ---
+  duration_ms: 0.1325
+  type: 'test'
+  ...
+# Subtest: evidence currency: a later reconciliation marks records superseded or unverified; superseded records leave the KPIs but stay visible
+ok 25 - evidence currency: a later reconciliation marks records superseded or unverified; superseded records leave the KPIs but stay visible
+  ---
+  duration_ms: 0.493208
+  type: 'test'
+  ...
+# Subtest: registers: project-wide lists by type and discipline; record-type actions (submission vs resubmission); nothing assigned automatically
+ok 26 - registers: project-wide lists by type and discipline; record-type actions (submission vs resubmission); nothing assigned automatically
+  ---
+  duration_ms: 0.155375
+  type: 'test'
+  ...
+# Subtest: role mapping API: suggested → confirmed by an authorised person (with history); unknown roles refused; read-only without rights; isolated per project
+ok 27 - role mapping API: suggested → confirmed by an authorised person (with history); unknown roles refused; read-only without rights; isolated per project
+  ---
+  duration_ms: 195.953042
+  type: 'test'
+  ...
+# Subtest: registers through the API: each navigation register answers for every role, with its own KPIs; unknown register is 404
+ok 28 - registers through the API: each navigation register answers for every role, with its own KPIs; unknown register is 404
+  ---
+  duration_ms: 452.754833
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2838.142583

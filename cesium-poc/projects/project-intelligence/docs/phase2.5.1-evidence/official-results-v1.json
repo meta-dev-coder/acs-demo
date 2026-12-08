@@ -1,0 +1,493 @@
+{
+  "wallMs": 44,
+  "rules": [
+    {
+      "rule": "RL-002 v1",
+      "status": "approved",
+      "title": "Structural columns must be classified using Uniclass 2015",
+      "runId": "RUN-mxe6rzy3-34b950",
+      "authoritative": true,
+      "cached": false,
+      "at": "2026-12-08T04:15:37.659Z",
+      "durationMs": 1,
+      "totals": {
+        "applicable": 4,
+        "passed": 2,
+        "failed": 2,
+        "insufficient": 0,
+        "notApplicable": 0,
+        "errors": 0
+      },
+      "models": [
+        "STR V1 (urn:mock:b.mock-harbourview-rq:01%20WIP%2FStructure%2FHC-STR-RQ.ifc?version=1)"
+      ],
+      "requirement": {
+        "id": "RQ-4102ec0ffb",
+        "text": "All structural columns must have a material classification using Uniclass 2015.",
+        "source": "HC-BIM-Requirements.docx · 2 Model information requirements › paragraph 5"
+      },
+      "elements": [
+        {
+          "name": "C2",
+          "globalId": "1YhoF181ixJ9smaIOraAzT",
+          "model": "STR",
+          "ifcClass": "IfcColumn",
+          "result": "fail",
+          "expectedResult": "fail",
+          "actual": null,
+          "expected": "classification has a classification reference Uniclass 2015",
+          "reason": "no classification reference (a material name \"C32/40 concrete\" is not a classification)",
+          "source": null
+        },
+        {
+          "name": "C4",
+          "globalId": "11u3uJVF0$AHBLoDHVNYK0",
+          "model": "STR",
+          "ifcClass": "IfcColumn",
+          "result": "fail",
+          "expectedResult": "fail",
+          "actual": "OmniClass 23-13 35 11",
+          "expected": "classification has a classification reference Uniclass 2015",
+          "reason": "classified only as OmniClass 23-13 35 11",
+          "source": null
+        },
+        {
+          "name": "C1",
+          "globalId": "0Z0kZd_bOPFsXQ5e7ta1RN",
+          "model": "STR",
+          "ifcClass": "IfcColumn",
+          "result": "pass",
+          "expectedResult": "pass",
+          "actual": "Uniclass 2015 Pr_20_85_16_15",
+          "expected": "classification has a classification reference Uniclass 2015",
+          "reason": null,
+          "source": null
+        },
+        {
+          "name": "C3",
+          "globalId": "254r$NcHQCbB_m1M4GiyF5",
+          "model": "STR",
+          "ifcClass": "IfcColumn",
+          "result": "pass",
+          "expectedResult": "pass",
+          "actual": "Uniclass 2015 Pr_20_85_16_15",
+          "expected": "classification has a classification reference Uniclass 2015",
+          "reason": null,
+          "source": null
+        }
+      ],
+      "matchesFixture": true
+    },
+    {
+      "rule": "RL-003 v1",
+      "status": "approved",
+      "title": "Electrical panels must have a unique asset identifier",
+      "runId": "RUN-mxe6rzy6-1efeec",
+      "authoritative": true,
+      "cached": false,
+      "at": "2026-12-08T04:15:37.663Z",
+      "durationMs": 1,
+      "totals": {
+        "applicable": 4,
+        "passed": 1,
+        "failed": 3,
+        "insufficient": 0,
+        "notApplicable": 0,
+        "errors": 0
+      },
+      "models": [
+        "MEP V1 (urn:mock:b.mock-harbourview-rq:01%20WIP%2FBuilding%20Services%2FHC-MEP-RQ.ifc?version=1)"
+      ],
+      "requirement": {
+        "id": "RQ-460883e5da",
+        "text": "Every electrical panel must have a unique asset identifier.",
+        "source": "HC-BIM-Requirements.docx · 2 Model information requirements › paragraph 2"
+      },
+      "elements": [
+        {
+          "name": "DB-01",
+          "globalId": "3hZnaQd0_zMVQSjm4CREkQ",
+          "model": "MEP",
+          "ifcClass": "IfcElectricDistributionBoard",
+          "result": "fail",
+          "expectedResult": "fail",
+          "actual": "EL-0001 | EL-0001",
+          "expected": "mapping asset_identifier property is not empty AND mapping asset_identifier unique within a scope (unique per project)",
+          "reason": "duplicate: also on 1 other element(s)",
+          "source": "instance, instance"
+        },
+        {
+          "name": "DB-02",
+          "globalId": "24bSa_3hqJu_HCHZl_vT0Y",
+          "model": "MEP",
+          "ifcClass": "IfcElectricDistributionBoard",
+          "result": "fail",
+          "expectedResult": "fail",
+          "actual": "EL-0001 | EL-0001",
+          "expected": "mapping asset_identifier property is not empty AND mapping asset_identifier unique within a scope (unique per project)",
+          "reason": "duplicate: also on 1 other element(s)",
+          "source": "instance, instance"
+        },
+        {
+          "name": "DB-03",
+          "globalId": "2saTlaXuaZsZuXPF7BWTrq",
+          "model": "MEP",
+          "ifcClass": "IfcElectricDistributionBoard",
+          "result": "fail",
+          "expectedResult": "fail",
+          "actual": null,
+          "expected": "mapping asset_identifier property is not empty AND mapping asset_identifier unique within a scope (unique per project)",
+          "reason": "no value",
+          "source": "instance, instance"
+        },
+        {
+          "name": "DB-04",
+          "globalId": "0_fWe6ioU42_XiFsLaOcoo",
+          "model": "MEP",
+          "ifcClass": "IfcElectricDistributionBoard",
+          "result": "pass",
+          "expectedResult": "pass",
+          "actual": "EL-0004 | EL-0004",
+          "expected": "mapping asset_identifier property is not empty AND mapping asset_identifier unique within a scope (unique per project)",
+          "reason": null,
+          "source": "instance, instance"
+        }
+      ],
+      "matchesFixture": true
+    },
+    {
+      "rule": "RL-004 v1",
+      "status": "approved",
+      "title": "Fire-rated doors must have Pset_DoorCommon.FireRating recorded",
+      "runId": "RUN-mxe6rzy8-23baed",
+      "authoritative": true,
+      "cached": false,
+      "at": "2026-12-08T04:15:37.664Z",
+      "durationMs": 0,
+      "totals": {
+        "applicable": 4,
+        "passed": 1,
+        "failed": 2,
+        "insufficient": 1,
+        "notApplicable": 1,
+        "errors": 0
+      },
+      "models": [
+        "ARC V1 (urn:mock:b.mock-harbourview-rq:01%20WIP%2FArchitecture%2FHC-ARC-RQ.ifc?version=1)"
+      ],
+      "requirement": {
+        "id": "RQ-5a06c10329",
+        "text": "Every fire-rated door must have a fire resistance rating recorded in Pset_DoorCommon.FireRating.",
+        "source": "HC-BIM-Requirements.docx · 2 Model information requirements › paragraph 1"
+      },
+      "elements": [
+        {
+          "name": "D-02",
+          "globalId": "14NxdOBsDfeIwWOkNr$2a1",
+          "model": "ARC",
+          "ifcClass": "IfcDoor",
+          "result": "fail",
+          "expectedResult": "fail",
+          "actual": null,
+          "expected": "Pset_DoorCommon.FireRating property is not empty",
+          "reason": "empty value",
+          "source": "instance"
+        },
+        {
+          "name": "D-03",
+          "globalId": "0R19SskjlsmpL74PiIg9ee",
+          "model": "ARC",
+          "ifcClass": "IfcDoor",
+          "result": "fail",
+          "expectedResult": "fail",
+          "actual": null,
+          "expected": "Pset_DoorCommon.FireRating property is not empty",
+          "reason": "property missing",
+          "source": null
+        },
+        {
+          "name": "D-05",
+          "globalId": "17BaA82a4o2WW8wq0wGe9X",
+          "model": "ARC",
+          "ifcClass": "IfcDoor",
+          "result": "insufficient",
+          "expectedResult": "insufficient",
+          "actual": null,
+          "expected": null,
+          "reason": "applicability could not be determined: a property the conditions read is missing or not extracted",
+          "source": null
+        },
+        {
+          "name": "D-04",
+          "globalId": "34wTHp3OtZLwoXBmJ_5mD8",
+          "model": "ARC",
+          "ifcClass": "IfcDoor",
+          "result": "not_applicable",
+          "expectedResult": "not_applicable",
+          "actual": null,
+          "expected": null,
+          "reason": "applicability conditions not met",
+          "source": null
+        },
+        {
+          "name": "D-01",
+          "globalId": "2Yml_PqdgcW8ouc1zJCO4a",
+          "model": "ARC",
+          "ifcClass": "IfcDoor",
+          "result": "pass",
+          "expectedResult": "pass",
+          "actual": "FD60",
+          "expected": "Pset_DoorCommon.FireRating property is not empty",
+          "reason": null,
+          "source": "instance"
+        }
+      ],
+      "matchesFixture": true
+    },
+    {
+      "rule": "RL-006 v1",
+      "status": "approved",
+      "title": "All rooms must have a room number",
+      "runId": "RUN-mxe6rzya-6517e9",
+      "authoritative": true,
+      "cached": false,
+      "at": "2026-12-08T04:15:37.666Z",
+      "durationMs": 0,
+      "totals": {
+        "applicable": 4,
+        "passed": 2,
+        "failed": 2,
+        "insufficient": 0,
+        "notApplicable": 0,
+        "errors": 0
+      },
+      "models": [
+        "ARC V1 (urn:mock:b.mock-harbourview-rq:01%20WIP%2FArchitecture%2FHC-ARC-RQ.ifc?version=1)"
+      ],
+      "requirement": {
+        "id": "RQ-a4c978c467",
+        "text": "All rooms must have a room number.",
+        "source": "HC-BIM-Requirements.docx · 2 Model information requirements › paragraph 4"
+      },
+      "elements": [
+        {
+          "name": "G.03",
+          "globalId": "2bJD38Xlc4V22D1BSduRYw",
+          "model": "ARC",
+          "ifcClass": "IfcSpace",
+          "result": "fail",
+          "expectedResult": "fail",
+          "actual": null,
+          "expected": "mapping room_number property is not empty",
+          "reason": "empty value",
+          "source": "instance"
+        },
+        {
+          "name": "F.01",
+          "globalId": "0UYzVOnvevdc7A5CuBJ9Uq",
+          "model": "ARC",
+          "ifcClass": "IfcSpace",
+          "result": "fail",
+          "expectedResult": "fail",
+          "actual": null,
+          "expected": "mapping room_number property is not empty",
+          "reason": "property missing",
+          "source": null
+        },
+        {
+          "name": "G.01",
+          "globalId": "1XXnaKShj8$Jh8pOyPTZJ4",
+          "model": "ARC",
+          "ifcClass": "IfcSpace",
+          "result": "pass",
+          "expectedResult": "pass",
+          "actual": "G01",
+          "expected": "mapping room_number property is not empty",
+          "reason": null,
+          "source": "instance"
+        },
+        {
+          "name": "G.02",
+          "globalId": "1owfhbdcbD1B$eawCffeTi",
+          "model": "ARC",
+          "ifcClass": "IfcSpace",
+          "result": "pass",
+          "expectedResult": "pass",
+          "actual": "G02",
+          "expected": "mapping room_number property is not empty",
+          "reason": null,
+          "source": "instance"
+        }
+      ],
+      "matchesFixture": true
+    },
+    {
+      "rule": "RL-007 v1",
+      "status": "approved",
+      "title": "Mechanical equipment (air handling units and pumps) must have manufacturer information",
+      "runId": "RUN-mxe6rzyb-dba970",
+      "authoritative": true,
+      "cached": false,
+      "at": "2026-12-08T04:15:37.667Z",
+      "durationMs": 0,
+      "totals": {
+        "applicable": 4,
+        "passed": 2,
+        "failed": 2,
+        "insufficient": 0,
+        "notApplicable": 0,
+        "errors": 0
+      },
+      "models": [
+        "MEP V1 (urn:mock:b.mock-harbourview-rq:01%20WIP%2FBuilding%20Services%2FHC-MEP-RQ.ifc?version=1)"
+      ],
+      "requirement": {
+        "id": "RQ-efe3ec945b",
+        "text": "All mechanical equipment (air handling units and pumps) must have manufacturer information.",
+        "source": "HC-BIM-Requirements.docx · 2 Model information requirements › paragraph 3"
+      },
+      "elements": [
+        {
+          "name": "P-01",
+          "globalId": "3NvQ2_5Pxm$xXHh2wUaUgm",
+          "model": "MEP",
+          "ifcClass": "IfcPump",
+          "result": "fail",
+          "expectedResult": "fail",
+          "actual": null,
+          "expected": "Pset_ManufacturerTypeInformation.Manufacturer property is not empty",
+          "reason": "property missing",
+          "source": null
+        },
+        {
+          "name": "AHU-03",
+          "globalId": "0u5hAHo13z2v__RHxZAGZu",
+          "model": "MEP",
+          "ifcClass": "IfcUnitaryEquipment",
+          "result": "fail",
+          "expectedResult": "fail",
+          "actual": null,
+          "expected": "Pset_ManufacturerTypeInformation.Manufacturer property is not empty",
+          "reason": "property missing",
+          "source": null
+        },
+        {
+          "name": "AHU-01",
+          "globalId": "21nB0VzKYZnn2Gzp9JmaJR",
+          "model": "MEP",
+          "ifcClass": "IfcUnitaryEquipment",
+          "result": "pass",
+          "expectedResult": "pass",
+          "actual": "Northwind Air",
+          "expected": "Pset_ManufacturerTypeInformation.Manufacturer property is not empty",
+          "reason": null,
+          "source": "instance"
+        },
+        {
+          "name": "AHU-02",
+          "globalId": "01_i2PF_MSAIPZTfDjk2Rn",
+          "model": "MEP",
+          "ifcClass": "IfcUnitaryEquipment",
+          "result": "pass",
+          "expectedResult": "pass",
+          "actual": "Northwind Air",
+          "expected": "Pset_ManufacturerTypeInformation.Manufacturer property is not empty",
+          "reason": null,
+          "source": "type AHU type B"
+        }
+      ],
+      "matchesFixture": true
+    },
+    {
+      "rule": "RL-008 v1",
+      "status": "approved",
+      "title": "Air handling unit motor power at least 1 kW and stated with unit",
+      "runId": "RUN-mxe6rzyd-0e41fc",
+      "authoritative": true,
+      "cached": false,
+      "at": "2026-12-08T04:15:37.669Z",
+      "durationMs": 0,
+      "totals": {
+        "applicable": 3,
+        "passed": 2,
+        "failed": 1,
+        "insufficient": 0,
+        "notApplicable": 0,
+        "errors": 0
+      },
+      "models": [
+        "MEP V1 (urn:mock:b.mock-harbourview-rq:01%20WIP%2FBuilding%20Services%2FHC-MEP-RQ.ifc?version=1)"
+      ],
+      "requirement": {
+        "id": "RQ-4040dc1e3b",
+        "text": "Motor power of air handling units shall be at least 1 kW and stated with its unit.",
+        "source": "HC-BIM-Requirements.docx · 2 Model information requirements › paragraph 7"
+      },
+      "elements": [
+        {
+          "name": "AHU-03",
+          "globalId": "0u5hAHo13z2v__RHxZAGZu",
+          "model": "MEP",
+          "ifcClass": "IfcUnitaryEquipment",
+          "result": "fail",
+          "expectedResult": "fail",
+          "actual": "0 (IFCPOWERMEASURE) | 0 W",
+          "expected": "HC_Electrical.MotorPower (instance) has one of the property data types [IFCPOWERMEASURE] AND HC_Electrical.MotorPower (instance) greater than or equal to 1 kW",
+          "reason": "outside the accepted value",
+          "source": "instance, instance"
+        },
+        {
+          "name": "AHU-01",
+          "globalId": "21nB0VzKYZnn2Gzp9JmaJR",
+          "model": "MEP",
+          "ifcClass": "IfcUnitaryEquipment",
+          "result": "pass",
+          "expectedResult": "pass",
+          "actual": "5500 (IFCPOWERMEASURE) | 5500 W",
+          "expected": "HC_Electrical.MotorPower (instance) has one of the property data types [IFCPOWERMEASURE] AND HC_Electrical.MotorPower (instance) greater than or equal to 1 kW",
+          "reason": null,
+          "source": "instance, instance"
+        },
+        {
+          "name": "AHU-02",
+          "globalId": "01_i2PF_MSAIPZTfDjk2Rn",
+          "model": "MEP",
+          "ifcClass": "IfcUnitaryEquipment",
+          "result": "pass",
+          "expectedResult": "pass",
+          "actual": "3 (IFCPOWERMEASURE) | 3 kW",
+          "expected": "HC_Electrical.MotorPower (instance) has one of the property data types [IFCPOWERMEASURE] AND HC_Electrical.MotorPower (instance) greater than or equal to 1 kW",
+          "reason": null,
+          "source": "instance, instance"
+        }
+      ],
+      "matchesFixture": true
+    }
+  ],
+  "findings": [
+    {
+      "id": "VF-RL-002-STR",
+      "status": "Open"
+    },
+    {
+      "id": "VF-RL-003-MEP",
+      "status": "Open"
+    },
+    {
+      "id": "VF-RL-004-ARC",
+      "status": "Open"
+    },
+    {
+      "id": "VF-RL-006-ARC",
+      "status": "Open"
+    },
+    {
+      "id": "VF-RL-007-MEP",
+      "status": "Open"
+    },
+    {
+      "id": "VF-RL-008-MEP",
+      "status": "Open"
+    }
+  ]
+}
