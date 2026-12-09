@@ -1,0 +1,455 @@
+{
+ "01 ACT-105 1440": {
+  "window": [
+   1440,
+   900
+  ],
+  "pageScroll": 0,
+  "bodyScroll": 0,
+  "ia": {
+   "top": 261,
+   "bottom": 876,
+   "height": 615,
+   "width": 1332
+  },
+  "summary": {
+   "top": 262,
+   "bottom": 391,
+   "height": 129,
+   "width": 1012
+  },
+  "tabs": {
+   "top": 391,
+   "bottom": 429,
+   "height": 38,
+   "width": 1012
+  },
+  "body": {
+   "top": 429,
+   "bottom": 830,
+   "height": 401,
+   "width": 1012
+  },
+  "toolbar": {
+   "top": 439,
+   "bottom": 461,
+   "height": 22,
+   "width": 988
+  },
+  "viewer": {
+   "top": 467,
+   "bottom": 820,
+   "height": 353,
+   "width": 988
+  },
+  "footer": {
+   "top": 830,
+   "bottom": 875,
+   "height": 45,
+   "width": 1012
+  },
+  "canvas": {
+   "top": 467,
+   "bottom": 806,
+   "css": [
+    956,
+    339
+   ],
+   "px": [
+    956,
+    339
+   ]
+  },
+  "footerOverlapsCanvas": false,
+  "canvasBelowWindow": false,
+  "projected": {
+   "min": [
+    196,
+    75
+   ],
+   "max": [
+    823,
+    339
+   ],
+   "canvas": [
+    956,
+    339
+   ],
+   "inside": true
+  },
+  "banner": null,
+  "nomap": null
+ },
+ "02 ACT-115": {
+  "window": [
+   1440,
+   900
+  ],
+  "pageScroll": 0,
+  "bodyScroll": 0,
+  "ia": {
+   "top": 261,
+   "bottom": 876,
+   "height": 615,
+   "width": 1332
+  },
+  "summary": {
+   "top": 262,
+   "bottom": 391,
+   "height": 129,
+   "width": 1012
+  },
+  "tabs": {
+   "top": 391,
+   "bottom": 429,
+   "height": 38,
+   "width": 1012
+  },
+  "body": {
+   "top": 429,
+   "bottom": 830,
+   "height": 401,
+   "width": 1012
+  },
+  "toolbar": {
+   "top": 439,
+   "bottom": 461,
+   "height": 22,
+   "width": 988
+  },
+  "viewer": {
+   "top": 467,
+   "bottom": 820,
+   "height": 353,
+   "width": 988
+  },
+  "footer": {
+   "top": 830,
+   "bottom": 875,
+   "height": 45,
+   "width": 1012
+  },
+  "canvas": {
+   "top": 467,
+   "bottom": 806,
+   "css": [
+    956,
+    339
+   ],
+   "px": [
+    956,
+    339
+   ]
+  },
+  "footerOverlapsCanvas": false,
+  "canvasBelowWindow": false,
+  "projected": {
+   "min": [
+    196,
+    75
+   ],
+   "max": [
+    823,
+    339
+   ],
+   "canvas": [
+    956,
+    339
+   ],
+   "inside": true
+  },
+  "banner": null,
+  "nomap": null
+ },
+ "03 ACT-118": {
+  "window": [
+   1440,
+   900
+  ],
+  "pageScroll": 0,
+  "bodyScroll": 0,
+  "ia": {
+   "top": 261,
+   "bottom": 876,
+   "height": 615,
+   "width": 1332
+  },
+  "summary": {
+   "top": 262,
+   "bottom": 391,
+   "height": 129,
+   "width": 1012
+  },
+  "tabs": {
+   "top": 391,
+   "bottom": 429,
+   "height": 38,
+   "width": 1012
+  },
+  "body": {
+   "top": 429,
+   "bottom": 830,
+   "height": 401,
+   "width": 1012
+  },
+  "toolbar": {
+   "top": 439,
+   "bottom": 461,
+   "height": 22,
+   "width": 988
+  },
+  "viewer": {
+   "top": 467,
+   "bottom": 820,
+   "height": 353,
+   "width": 988
+  },
+  "footer": {
+   "top": 830,
+   "bottom": 875,
+   "height": 45,
+   "width": 1012
+  },
+  "canvas": {
+   "top": 467,
+   "bottom": 806,
+   "css": [
+    956,
+    339
+   ],
+   "px": [
+    956,
+    339
+   ]
+  },
+  "footerOverlapsCanvas": false,
+  "canvasBelowWindow": false,
+  "projected": {
+   "min": [
+    196,
+    75
+   ],
+   "max": [
+    823,
+    339
+   ],
+   "canvas": [
+    956,
+    339
+   ],
+   "inside": true
+  },
+  "banner": null,
+  "nomap": null
+ },
+ "05 activity": "ACT-101",
+ "05 ACT-101": {
+  "window": [
+   1440,
+   900
+  ],
+  "pageScroll": 0,
+  "bodyScroll": 0,
+  "ia": {
+   "top": 261,
+   "bottom": 876,
+   "height": 615,
+   "width": 1332
+  },
+  "summary": {
+   "top": 262,
+   "bottom": 391,
+   "height": 129,
+   "width": 1012
+  },
+  "tabs": {
+   "top": 391,
+   "bottom": 429,
+   "height": 38,
+   "width": 1012
+  },
+  "body": {
+   "top": 429,
+   "bottom": 830,
+   "height": 401,
+   "width": 1012
+  },
+  "toolbar": null,
+  "viewer": null,
+  "footer": {
+   "top": 830,
+   "bottom": 875,
+   "height": 45,
+   "width": 1012
+  },
+  "canvas": null,
+  "footerOverlapsCanvas": false,
+  "canvasBelowWindow": null,
+  "projected": null,
+  "banner": null,
+  "nomap": "Model mapping required — nothing highlighted.ACT-101 has no confirmed link to IF"
+ },
+ "04 mapped activity": null,
+ "ACT-105 1920x1080": {
+  "window": [
+   1920,
+   1080
+  ],
+  "pageScroll": 0,
+  "bodyScroll": 0,
+  "ia": {
+   "top": 261,
+   "bottom": 1056,
+   "height": 795,
+   "width": 1812
+  },
+  "summary": {
+   "top": 262,
+   "bottom": 391,
+   "height": 129,
+   "width": 1381
+  },
+  "tabs": {
+   "top": 391,
+   "bottom": 429,
+   "height": 38,
+   "width": 1381
+  },
+  "body": {
+   "top": 429,
+   "bottom": 1010,
+   "height": 581,
+   "width": 1381
+  },
+  "toolbar": {
+   "top": 439,
+   "bottom": 461,
+   "height": 22,
+   "width": 1357
+  },
+  "viewer": {
+   "top": 467,
+   "bottom": 1000,
+   "height": 533,
+   "width": 1357
+  },
+  "footer": {
+   "top": 1010,
+   "bottom": 1055,
+   "height": 45,
+   "width": 1381
+  },
+  "canvas": {
+   "top": 467,
+   "bottom": 986,
+   "css": [
+    1325,
+    519
+   ],
+   "px": [
+    1325,
+    519
+   ]
+  },
+  "footerOverlapsCanvas": false,
+  "canvasBelowWindow": false,
+  "projected": {
+   "min": [
+    246,
+    121
+   ],
+   "max": [
+    1181,
+    519
+   ],
+   "canvas": [
+    1325,
+    519
+   ],
+   "inside": true
+  },
+  "banner": null,
+  "nomap": null
+ },
+ "ACT-105 1366x768": {
+  "window": [
+   1366,
+   768
+  ],
+  "pageScroll": 0,
+  "bodyScroll": 9,
+  "ia": {
+   "top": 261,
+   "bottom": 744,
+   "height": 483,
+   "width": 1258
+  },
+  "summary": {
+   "top": 262,
+   "bottom": 391,
+   "height": 129,
+   "width": 955
+  },
+  "tabs": {
+   "top": 391,
+   "bottom": 429,
+   "height": 38,
+   "width": 955
+  },
+  "body": {
+   "top": 429,
+   "bottom": 698,
+   "height": 269,
+   "width": 955
+  },
+  "toolbar": {
+   "top": 439,
+   "bottom": 461,
+   "height": 22,
+   "width": 931
+  },
+  "viewer": {
+   "top": 467,
+   "bottom": 688,
+   "height": 221,
+   "width": 931
+  },
+  "footer": {
+   "top": 698,
+   "bottom": 743,
+   "height": 45,
+   "width": 955
+  },
+  "canvas": {
+   "top": 467,
+   "bottom": 707,
+   "css": [
+    899,
+    240
+   ],
+   "px": [
+    899,
+    240
+   ]
+  },
+  "footerOverlapsCanvas": true,
+  "canvasBelowWindow": false,
+  "projected": {
+   "min": [
+    231,
+    45
+   ],
+   "max": [
+    707,
+    240
+   ],
+   "canvas": [
+    899,
+    240
+   ],
+   "inside": true
+  },
+  "banner": null,
+  "nomap": null
+ }
+}

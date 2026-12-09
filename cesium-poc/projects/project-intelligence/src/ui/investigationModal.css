@@ -1,0 +1,84 @@
+/* The shared investigation modal: fixed header, tabs and footer; only the body scrolls; the workspace stays put. */
+html.im-locked, html.im-locked body { overflow: hidden; }
+.im-scrim { position: fixed; inset: 0; z-index: 65; background: rgba(11, 25, 45, .38); display: flex; align-items: center; justify-content: center; padding: 3vh 2vw; }
+.im-scrim[hidden] { display: none; }
+.im { width: min(78vw, 1200px); max-height: 85vh; height: 85vh; background: var(--pi-surface); border-radius: var(--pi-r-lg); box-shadow: var(--pi-shadow-pop); display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.im-head { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--pi-outline); }
+.im-head .ws-ic { flex: none; }
+.im-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.im-title b { font-size: 17px; font-weight: 650; color: var(--pi-navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.im-title .pi-small { margin-top: 1px; }
+.im-tabs { display: flex; gap: 2px; padding: 0 16px; border-bottom: 1px solid var(--pi-outline); }
+.im-tabs[hidden] { display: none; }
+.im-tabs button { border: 0; background: none; padding: 11px 12px 9px; font: 500 13.5px var(--pi-font); color: var(--pi-text-2); border-bottom: 2px solid transparent; cursor: pointer; }
+.im-tabs button[aria-selected="true"] { color: var(--pi-primary); border-bottom-color: var(--pi-primary); }
+.im-tabs button:hover { color: var(--pi-text); }
+.im-body { flex: 1; overflow: auto; padding: 18px 22px 24px; outline: none; overscroll-behavior: contain; }
+.im-foot { display: flex; align-items: center; gap: 10px; padding: 10px 20px; border-top: 1px solid var(--pi-outline); background: var(--pi-surface); }
+.im-nav { display: inline-flex; align-items: center; gap: 4px; margin-right: auto; }
+.im-nav .pi-icon-btn { font-size: 18px; width: 30px; height: 30px; }
+.im-acts { display: inline-flex; gap: 8px; }
+.im-menu { position: absolute; z-index: 2; min-width: 240px; background: var(--pi-surface); border: 1px solid var(--pi-outline); border-radius: var(--pi-r); box-shadow: var(--pi-shadow-pop); padding: 4px; display: flex; flex-direction: column; }
+.im-menu button { display: flex; gap: 8px; align-items: center; text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: var(--pi-r-sm); font: 13px var(--pi-font); color: var(--pi-text); cursor: pointer; }
+.im-menu button:hover, .im-menu button:focus { background: var(--pi-surface-2); outline: none; }
+
+/* tab content */
+.im-tab { font-size: 13.5px; }
+.im-summary { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.im-top { margin: 0 0 14px; padding-left: 18px; color: var(--pi-text); } .im-top li { margin: 3px 0; }
+.im-qa { grid-template-columns: 150px 1fr; }
+.im-next { display: flex; gap: 8px; align-items: flex-start; background: var(--pi-surface-2); border-radius: var(--pi-r-sm); padding: 10px 12px; margin-top: 12px; color: var(--pi-text); }
+.im-next b { margin-right: 6px; }
+.im-note { margin: 0 0 8px; }
+.im-table { font-size: 13px; }
+.im-row { cursor: pointer; } .im-row:hover { background: var(--pi-surface-2); } .im-row.open { background: var(--pi-primary-container); }
+.im-sub td { background: var(--pi-surface-2); padding: 8px 12px 12px; }
+.im-list { margin: 4px 0; padding-left: 18px; } .im-list li { margin: 4px 0; }
+
+/* the "Return to My Workspace" chip after a full investigation */
+.im-return { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 2px; background: var(--pi-navy); border-radius: 22px; box-shadow: var(--pi-shadow-pop); padding: 3px; }
+.im-return button { border: 0; background: none; color: #fff; font: 500 13px var(--pi-font); padding: 7px 12px; border-radius: 18px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.im-return button[data-ret] svg { transform: rotate(180deg); }
+.im-return button:hover { background: rgba(255, 255, 255, .12); }
+
+/* My Workspace: full width, readable table */
+.ws-main-full { grid-template-columns: 1fr !important; }
+.ws-table-full td { padding-top: 9px; padding-bottom: 9px; vertical-align: middle; }
+.ws-table-full .ws-td-item b { font-size: 13.5px; }
+.ws-sort { border: 0; background: none; font: inherit; color: inherit; padding: 0; cursor: pointer; }
+.ws-sort:hover { color: var(--pi-primary); }
+.ws-th-view, .ws-td-view { width: 1%; text-align: right; white-space: nowrap; }
+.ws-td-count { white-space: nowrap; }
+.ws-cnt { display: inline-block; font-size: 12.5px; margin-right: 10px; color: var(--pi-text-2); }
+.ws-cnt.bad { color: var(--pi-bad); font-weight: 600; } .ws-cnt.warn { color: var(--pi-warn); font-weight: 600; }
+.ws-row { cursor: pointer; }
+.ws-head-acts { margin-left: auto; display: inline-flex; gap: 8px; }
+
+@media (max-width: 1100px) { .im { width: 94vw; height: 90vh; max-height: 90vh; } .im-qa { grid-template-columns: 1fr; } }
+
+/* the model inside the investigation: the full modal width (one shared viewer, as before) */
+.im .ws-model { display: flex; flex-direction: column; gap: 8px; }
+.im .ws-model .ws-viewer { width: 100%; height: min(54vh, 560px); min-height: 320px; aspect-ratio: auto; }
+.im .ws-model .ws-viewer > .pi-viewer { flex: 1 1 auto; width: 100%; min-width: 0; }
+
+/* outside .pi-app (attached to <body>): the app's [hidden] rule must apply here too */
+.im [hidden], .im-scrim[hidden] { display: none !important; }
+.im-dims { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.im-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 16px; padding: 4px 0 12px; border-bottom: 1px solid var(--pi-outline); margin-bottom: 12px; }
+.im-facts span { display: block; font-size: 12px; color: var(--pi-text-3); } .im-facts b { font-size: 14.5px; color: var(--pi-navy); font-weight: 600; }
+.im-impact { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--pi-surface-2); border-radius: var(--pi-r-sm); padding: 8px 12px; margin-bottom: 12px; font-size: 13px; }
+.ws-kpis-overlap { position: relative; padding-top: 18px; }
+.ws-kpi-note { position: absolute; top: 0; left: 2px; margin: 0; font-size: 12px; color: var(--pi-text-3); }
+
+/* BIM Manager: coordination model view (viewer + concise summary), legend, historical records */
+.im .ws-model-side { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px; align-items: start; }
+.im .ws-mstage { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.im .ws-msum { border-left: 1px solid var(--pi-outline); padding-left: 14px; font-size: 13px; }
+.im .ws-msum .pi-section-title { margin: 10px 0 4px; } .im .ws-msum .pi-section-title:first-child { margin-top: 0; }
+.ws-vlegend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--pi-text-2); }
+.ws-vlegend:empty { display: none; }
+.ws-vlegend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.im-hist-banner { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: var(--pi-r); background: #f4f5f7; font-size: 13px; color: var(--pi-text-2); margin-bottom: 12px; }
+.im-hist-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 8px; }
+.im-hist-grid dd { overflow-wrap: anywhere; }
+@media (max-width: 1100px) { .im .ws-model-side, .im-hist-grid { grid-template-columns: 1fr; } .im .ws-msum { border-left: 0; padding-left: 0; } }

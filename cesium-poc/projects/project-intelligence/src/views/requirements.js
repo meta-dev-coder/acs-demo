@@ -12,6 +12,7 @@ import { piRequest } from '../ui/api.js';
 import { esc, fmtTime, icon } from '../ui/dom.js';
 import { createDrawer, emptyState, errorState, loadingState, panel, pill, subtabs } from '../ui/components.js';
 import { mountViewerPanel } from '../ui/viewerPanel.js';
+import { createInvestigationModal } from '../ui/investigationModal.js';
 import './views.css';
 
 const TABS = [['requirements', 'Requirements', 'clipboard'], ['rules', 'Rule Library', 'settings'], ['results', 'Validation Results', 'check'], ['history', 'Run History', 'history']];
@@ -43,6 +44,20 @@ const checkText = c => `${targetLabel(c.target)} ${OPS[c.operator] ?? c.operator
 const shownValue = r => r.actual ?? (/empty value/.test(r.reason ?? '') ? '(empty text)' : r.result === 'pass' || r.result === 'not_applicable' ? '—' : 'none (property missing)');
 const condText = c => (!c ? 'all selected elements' : c.all ? c.all.map(condText).join(' AND ') : c.any ? `(${c.any.map(condText).join(' OR ')})` : `${targetLabel(c.target)} ${OPS[c.operator] ?? c.operator.replace('_', ' ')}${c.value !== undefined ? ` ${c.value}` : ''}${c.values ? ` [${c.values.join(', ')}]` : ''}`);
 
+/** Validation method groups (the brief's distinctions), from the existing capability classification. */
+const METHOD = { automatic: ['auto', 'Automatically checkable', 'ok'], after_property_mapping: ['config', 'Configurable · mapping first', 'info'], requires_additional_model_data: ['config', 'Configurable · needs model data', 'info'],
+  after_applicability_clarification: ['clarify', 'Awaiting clarification', 'warn'], manual_review: ['manual', 'Manual engineering review', 'unk'], specialised_capability: ['manual', 'Manual · specialised check', 'unk'],
+  unsupported: ['unsupported', 'Unsupported', 'bad'], not_applicable_to_models: ['na', 'Not applicable to the models', 'unk'], not_a_requirement: ['na', 'Not a requirement', 'unk'] };
+const methodPill = c => pill(METHOD[c]?.[2] ?? 'unk', METHOD[c]?.[1] ?? String(c ?? '—').replace(/_/g, ' '));
+/** Approval of an extracted requirement: never approved by extraction alone (AI or rule-based). */
+const APPROVAL = { confirmed: ['ok', 'Confirmed'], ai: ['warn', 'AI-extracted · not approved'], unreviewed: ['warn', 'Extracted · not reviewed'], not_applicable: ['unk', 'Not applicable'], rejected: ['unk', 'Rejected'] };
+function approvalOf(r) {
+  const k = r.reviewStatus && r.reviewStatus !== 'unreviewed' ? r.reviewStatus : r.method === 'ai' || /\bAI\b/.test(r.capabilityBasis ?? '') ? 'ai' : 'unreviewed';
+  const note = k === 'ai' ? 'Extracted or classified with AI assistance: a proposal, not an approved requirement, until a project administrator confirms it.' : k === 'unreviewed' ? 'Extracted from the document; not reviewed yet, so it is not an approved requirement.' : `Review decision: ${k.replace(/_/g, ' ')}.`;
+  return { key: k, pill: APPROVAL[k] ?? ['unk', k], note };
+}
+const ruleAvailability = r => ((r.rules ?? []).length ? r.rules.map(x => `${esc(x.id)} ${p2(RULE, x.status)}`).join('<br>') : '<span class="pi-muted">No rule</span>');
+
 export function mountRequirements({ host, app }) {
   const params = new URLSearchParams(location.search);
   const st = { tab: TABS.some(t => t[0] === params.get('tab')) ? params.get('tab') : 'requirements', filters: {}, rule: params.get('rule') ?? null, disposed: false, panel: null, poll: null };
@@ -54,6 +69,20 @@ export function mountRequirements({ host, app }) {
   const body = host.querySelector('.rq-body');
   const setUrl = () => { const p = new URLSearchParams(location.search); p.set('tab', st.tab); if (st.rule) p.set('rule', st.rule); else p.delete('rule'); history.replaceState(null, '', `?${p}`); };
   const fail = e => `<p class="pi-alert pi-tone-bad">${esc(e.message)}</p>`;
+  /** The shared investigation modal (one at a time; requirement, rule, result or run). */
+  function showModal({ head, tabs = '', body: html, foot = '' }) {
+    if (!st.modal) {
+      st.modal = createInvestigationModal({ label: 'Investigation', onClose: () => { dropPanel(); st.rule = null; setUrl(); }, onClick: e => { const t = e.target.closest('[data-mclose]'); if (t) { st.modal.close(); return; } void onClick(e); } });
+      st.modal.root.addEventListener('change', e => { void onChange(e); });
+    }
+    dropPanel();
+    st.modal.render({ head, tabs, foot });
+    st.modal.body(html);
+    if (!st.modal.isOpen) st.modal.open();
+  }
+  const edRoot = () => (st.modal?.isOpen ? st.modal.root : body);
+  const closeDetail = () => { drawer.close(); st.modal?.close(); };
+  function dropPanel() { const p0 = st.panel; st.panel = null; if (p0) { void p0.ready?.then(v => v?.setLayers?.(null)).catch(() => {}); p0.destroy?.(); } }
   const run = async (fn, btn) => { if (btn) btn.disabled = true; try { await fn(); return true; } catch (error) { drawer.open({ title: 'Not done', body: fail(error) }); return false; } finally { if (btn) btn.disabled = false; } };
 
   async function actions() {
@@ -72,53 +101,84 @@ export function mountRequirements({ host, app }) {
 
   // ---------------------------------------------------------------- requirements
   async function requirements() {
-    const d = await piRequest('/intel/requirements/list');
-    st.reqs = d.requirements;
+    const [d, rl] = await Promise.all([piRequest('/intel/requirements/list'), piRequest('/intel/requirements/rules').catch(() => ({ rules: [] }))]);
+    st.reqs = d.requirements; st.rules = rl.rules;
+    st.ruleScope = new Map(rl.rules.map(r => [r.id, r.versions[0]?.scope?.models ?? []]));
     const f = st.filters;
-    const opt = (k, vals, label) => `<label class="pi-field rq-filter">${label}<select data-filter="${k}"><option value="">All</option>${[...new Set(vals.filter(Boolean))].sort().map(v => `<option ${f[k] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`;
-    const rows = d.requirements.filter(r => (!f.discipline || (r.disciplines ?? []).includes(f.discipline)) && (!f.source || r.fileName === f.source) && (!f.capability || (CAP[r.capability]?.[1] ?? r.capability) === f.capability)
-      && (!f.status || (r.reviewStatus ?? 'unreviewed') === f.status) && (!f.type || r.statementType === f.type));
+    const opt = (k, vals, label, lab = v => v) => `<label class="pi-field rq-filter">${label}<select data-filter="${k}"><option value="">All</option>${[...new Set(vals.filter(Boolean))].sort().map(v => `<option value="${esc(v)}" ${f[k] === v ? 'selected' : ''}>${esc(lab(v))}</option>`).join('')}</select></label>`;
+    const modelsOf = r => [...new Set((r.rules ?? []).flatMap(x => st.ruleScope?.get(x.id) ?? []))];
+    const rows = d.requirements.filter(r => (!f.discipline || (r.disciplines ?? []).includes(f.discipline)) && (!f.model || modelsOf(r).includes(f.model)) && (!f.capability || r.capability === f.capability)
+      && (!f.approval || approvalOf(r).key === f.approval) && (!f.group || (r.statementType === 'mandatory' && METHOD[r.capability]?.[0] === f.group)) && (!f.type || r.statementType === f.type) && (!f.q || `${r.id} ${r.clause ?? ''} ${r.title ?? ''} ${r.fileName ?? ''}`.toLowerCase().includes(f.q.toLowerCase())));
     const mand = d.requirements.filter(r => r.statementType === 'mandatory');
-    body.innerHTML = `<div class="kg-stats">${[['Mandatory requirements', mand.length], ['Automatically checkable', mand.filter(r => r.capability === 'automatic').length], ['Need mapping or clarification', mand.filter(r => ['after_property_mapping', 'after_applicability_clarification', 'requires_additional_model_data'].includes(r.capability)).length],
-      ['Manual or specialised', mand.filter(r => ['manual_review', 'specialised_capability'].includes(r.capability)).length], ['Conflicts', d.conflicts.length]].map(([l, v]) => `<div class="rc-stat"><div><b>${v}</b><span>${esc(l)}</span></div></div>`).join('')}</div>
-      <div class="rq-filters">${opt('type', d.requirements.map(r => r.statementType), 'Type')}${opt('discipline', d.requirements.flatMap(r => r.disciplines ?? []), 'Discipline')}${opt('source', d.requirements.map(r => r.fileName), 'Source')}
-        ${opt('capability', d.requirements.map(r => CAP[r.capability]?.[1] ?? r.capability), 'Validation')}${opt('status', d.requirements.map(r => r.reviewStatus ?? 'unreviewed'), 'Review')}</div>
-      ${d.conflicts.length ? `<div class="pi-alert pi-tone-warn">${icon('warning', 15)} ${d.conflicts.map(c => `${esc(c.note)} ${c.requirements.map(x => esc(x.restricted ? 'restricted' : `${x.value} (${x.fileName}, ${x.location})`)).join(' · ')}`).join('<br>')}</div>` : ''}
+    const group = k => mand.filter(r => METHOD[r.capability]?.[0] === k).length;
+    body.innerHTML = `<p class="rq-scope pi-small pi-muted">${mand.length} mandatory requirement${mand.length === 1 ? '' : 's'} of ${d.requirements.length} extracted · the cards count the mandatory ones by validation method</p>
+      <div class="rq-kpis">${[['Automatically checkable', group('auto'), 'ok', 'automatic'], ['Configurable', group('config'), '', 'after_property_mapping'], ['Awaiting clarification', group('clarify'), 'warn', 'after_applicability_clarification'], ['Manual engineering review', group('manual'), '', 'manual_review'], ['Unsupported', group('unsupported'), 'bad', 'unsupported']]
+      .map(([l, v, t, c]) => `<button type="button" class="ws-kpi ${v ? t : ''} ${f.group === METHOD[c][0] ? 'active' : ''}" data-kpicap="${METHOD[c][0]}"><span>${esc(l)}</span><b>${v}</b></button>`).join('')}</div>
+      ${d.conflicts.length ? `<div class="pi-alert pi-tone-warn">${icon('warning', 15)} ${d.conflicts.length} conflicting requirement${d.conflicts.length === 1 ? '' : 's'} awaiting clarification: ${d.conflicts.map(c => esc(c.note)).join(' · ')}</div>` : ''}
       ${d.changed.length ? `<div class="pi-alert pi-tone-info">${icon('history', 15)} ${d.changed.length} requirement(s) changed in a newer document version; their approved rules are flagged for revalidation.</div>` : ''}
-      ${panel({ title: `Requirements (${rows.length})`, iconName: 'clipboard', bodyCls: 'flush pi-panel-scroll', cls: 'rq-list', body: rows.length ? `<table class="pi-table"><thead><tr><th>Requirement</th><th>Source</th><th>Type</th><th>Validation</th><th>Applies to</th><th>Review</th><th>Rules</th></tr></thead><tbody>
-        ${rows.map(r => `<tr class="rq-row" data-req="${esc(r.id)}"><td><div class="pi-cell-2"><span>${esc(r.restricted && !r.text ? 'Restricted requirement' : r.title)}</span><small class="pi-muted">${esc(r.clause ? `${r.clause} · ` : '')}${esc(r.id)}</small></div></td>
-          <td class="pi-small">${esc(r.fileName ?? '—')}<br><span class="pi-muted">${esc(r.location ?? '')}</span></td><td>${p2(TYPE, r.statementType)}</td><td>${p2(CAP, r.capability)}</td>
-          <td class="pi-small">${esc((r.entities ?? []).join(', ') || '—')}</td><td class="pi-small">${esc(r.reviewStatus ?? 'unreviewed')}</td><td class="pi-small">${(r.rules ?? []).map(x => `${esc(x.id)} ${p2(RULE, x.status)}`).join('<br>') || '—'}</td></tr>`).join('')}</tbody></table>`
-        : emptyState({ icon: 'clipboard', title: 'No requirements yet', text: 'Read the project\'s specifications (documents classified as specification in Project setup).' }) })}`;
+      <section class="pi-panel rq-reg"><header class="pi-panel-head rq-reg-head"><h2>Requirements <span class="pi-muted pi-small">${rows.length} of ${d.requirements.length}</span></h2>
+        <div class="rq-filters">${`<label class="pi-field rq-filter rq-q">Search<input data-filter="q" value="${esc(f.q ?? '')}" placeholder="ID, clause, text, document"></label>`}${opt('discipline', d.requirements.flatMap(r => r.disciplines ?? []), 'Discipline')}${opt('model', d.requirements.flatMap(modelsOf), 'Model')}
+          ${opt('type', d.requirements.map(r => r.statementType), 'Category', v => TYPE[v]?.[1] ?? v)}${opt('capability', d.requirements.map(r => r.capability), 'Validation method', v => CAP[v]?.[1] ?? v)}${opt('approval', d.requirements.map(r => approvalOf(r).key), 'Approval', v => APPROVAL[v]?.[1] ?? v)}</div></header>
+      <div class="pi-panel-body flush">${rows.length ? `<table class="pi-table rq-table"><thead><tr><th>ID</th><th>Requirement</th><th>Source document</th><th>Discipline / model</th><th>Category</th><th>Validation method</th><th>Rule</th><th>Approval</th><th></th></tr></thead><tbody>
+        ${rows.map(r => `<tr class="rq-row" data-req="${esc(r.id)}" tabindex="0"><td class="pi-small pi-mono">${esc(r.clause ?? r.id)}</td><td><span class="rq-title">${esc(r.restricted && !r.text ? 'Restricted requirement' : r.title)}</span></td>
+          <td class="pi-small">${esc(r.fileName ?? '—')}<br><span class="pi-muted">${esc(r.location ?? '')}</span></td><td class="pi-small">${esc((r.disciplines ?? []).join(', ') || '—')}${modelsOf(r).length ? `<br><span class="pi-muted">${esc(modelsOf(r).join(', '))}</span>` : ''}</td>
+          <td>${p2(TYPE, r.statementType)}</td><td>${methodPill(r.capability)}</td><td class="pi-small">${ruleAvailability(r)}</td><td>${pill(...approvalOf(r).pill)}</td><td><button type="button" class="pi-btn pi-btn-sm" data-req="${esc(r.id)}">View</button></td></tr>`).join('')}</tbody></table>`
+        : d.requirements.length ? emptyState({ icon: 'filter', title: 'No requirement matches these filters' }) : emptyState({ icon: 'clipboard', title: 'No requirements yet', text: 'Read the project\'s specifications (documents classified as specification in Project setup). Extracted requirements are proposals until reviewed.' })}</div></section>`;
   }
+  /** A requirement in the shared investigation modal: original text and source, applicable models, linked rules; review controls with rights. */
   function openRequirement(id) {
     const r = st.reqs.find(x => x.id === id);
     if (!r) return;
-    const el = drawer.open({ title: r.restricted && !r.text ? 'Restricted requirement' : r.title, subtitle: `${r.id} · ${r.fileName ?? ''}`, width: 640, body: r.restricted && !r.text ? '<p class="pi-alert pi-tone-warn">This requirement comes from a restricted document.</p>' : `
-      <p>${p2(TYPE, r.statementType)} ${p2(CAP, r.capability)}</p><p class="pi-small pi-muted">${esc(r.capabilityBasis ?? '')}</p>
-      <div class="kg-ev"><div class="pi-small"><b>${esc(r.fileName)}</b> · ${esc(r.location)} <span class="pi-muted">· ${esc(r.method)} · version ${esc(r.docVersion ?? '')}</span></div><blockquote>${esc(r.excerpt)}</blockquote></div>
+    const restricted = r.restricted && !r.text;
+    const linked = (r.rules ?? []).map(x => `<tr><td><b>${esc(x.id)}</b> v${esc(x.version)}</td><td>${p2(RULE, x.status)}</td><td class="pi-small">${esc(st.rules?.find(y => y.id === x.id)?.versions[0]?.title ?? '')}</td></tr>`).join('');
+    const ap = approvalOf(r);
+    showModal({ head: `<span class="ws-ic">${icon('clipboard', 20)}</span><div class="im-title"><b>${esc(restricted ? 'Restricted requirement' : r.title)}</b><span class="pi-small pi-muted">${esc(r.clause ? `${r.clause} · ` : '')}${esc(r.id)} · Requirement</span></div>${pill(...ap.pill)}<button type="button" class="pi-icon-btn" data-mclose aria-label="Close">${icon('close')}</button>`,
+      body: restricted ? '<p class="pi-alert pi-tone-warn">This requirement comes from a restricted document: its text is not shown without rights.</p>' : `
+      ${ap.key !== 'confirmed' ? `<p class="pi-alert pi-tone-info pi-small">${icon('info', 14)} ${esc(ap.note)}</p>` : ''}
+      <p class="pi-section-title">Original requirement text</p>
+      <div class="kg-ev"><div class="pi-small"><b>${esc(r.fileName)}</b> · ${esc(r.location)} <span class="pi-muted">· document version ${esc(String(r.docVersion ?? '').replace(/^.*version=/, 'V') || 'not recorded')} · read by ${esc(r.method)}</span></div><blockquote>${esc(r.excerpt ?? r.text)}</blockquote></div>
       ${r.previousText ? `<p class="pi-small"><b>Changed from:</b> <span class="pi-muted">${esc(r.previousText)}</span></p>` : ''}
-      <dl class="pi-dl"><dt>Applies to</dt><dd>${esc((r.entities ?? []).join(', ') || '—')}</dd><dt>Information</dt><dd>${esc(r.information ?? '—')}</dd><dt>Criteria</dt><dd>${esc(r.criteria ?? '—')}</dd><dt>Unit</dt><dd>${esc(r.unit ?? '—')}</dd><dt>Discipline</dt><dd>${esc((r.disciplines ?? []).join(', ') || '—')}</dd><dt>Responsible</dt><dd>${esc(r.responsibleRole ?? 'Not established')}</dd></dl>
-      ${r.definitionRefs?.length ? `<p class="pi-small"><b>Definitions in the document</b></p>${r.definitionRefs.map(d => `<blockquote>${esc(d.text)}</blockquote>`).join('')}` : ''}
-      ${st.canEdit ? `<div class="pi-actions">${r.statementType === 'mandatory' ? `<button type="button" class="pi-btn pi-btn-sm pi-btn-primary" data-draft="${esc(r.id)}" ${String(st.ai).startsWith('off') ? 'disabled title="AI drafting is off on this server"' : ''}>${icon('insights', 15)} Draft rule with AI</button><button type="button" class="pi-btn pi-btn-sm" data-manual="${esc(r.id)}">Create rule by hand</button>` : ''}
+      <div class="im-hist-grid"><section><p class="pi-section-title">What it requires</p><dl class="pi-dl pi-dl-tight"><dt>Category</dt><dd>${esc(TYPE[r.statementType]?.[1] ?? r.statementType)}</dd><dt>Applies to</dt><dd>${esc((r.entities ?? []).join(', ') || 'not stated')}</dd><dt>Information</dt><dd>${esc(r.information ?? '—')}</dd><dt>Criteria</dt><dd>${esc(r.criteria ?? '—')}${r.unit ? ` ${esc(r.unit)}` : ''}</dd><dt>Discipline</dt><dd>${esc((r.disciplines ?? []).join(', ') || '—')}</dd><dt>Responsible</dt><dd>${esc(r.responsibleRole ?? 'Not established')}</dd></dl></section>
+        <section><p class="pi-section-title">How it is validated</p><dl class="pi-dl pi-dl-tight"><dt>Validation method</dt><dd>${methodPill(r.capability)}<br><span class="pi-small pi-muted">${esc(r.capabilityBasis ?? '')}</span></dd><dt>Applicable models</dt><dd>${esc([...new Set((r.rules ?? []).flatMap(x => st.ruleScope?.get(x.id) ?? []))].join(', ') || 'no rule scopes a model yet')}</dd></dl>
+          ${linked ? `<table class="pi-table im-table"><thead><tr><th>Rule</th><th>State</th><th>Title</th></tr></thead><tbody>${linked}</tbody></table>` : '<p class="pi-small pi-muted">No rule checks this requirement yet.</p>'}</section></div>
+      ${r.definitionRefs?.length ? `<details class="kg-fold"><summary>Definitions in the document (${r.definitionRefs.length})</summary>${r.definitionRefs.map(x => `<blockquote>${esc(x.text)}</blockquote>`).join('')}</details>` : ''}
+      ${st.canEdit ? `<p class="pi-section-title">Review (project administrator rights)</p><div class="pi-actions">${r.statementType === 'mandatory' ? `<button type="button" class="pi-btn pi-btn-sm" data-draft="${esc(r.id)}" ${String(st.ai).startsWith('off') ? 'disabled title="AI drafting is off on this server"' : ''}>${icon('insights', 15)} Draft rule with AI</button><button type="button" class="pi-btn pi-btn-sm" data-manual="${esc(r.id)}">Create rule by hand</button>` : ''}
         ${r.statementType === 'mandatory' ? `<select data-capability="${esc(r.id)}" title="Correct the validation capability (needs a basis)"><option value="">Validation capability…</option>${Object.entries(CAP).filter(([k]) => k !== 'not_a_requirement').map(([k, [, l]]) => `<option value="${k}" ${k === r.capability ? 'disabled' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
-        <select data-review="${esc(r.id)}"><option value="">Review…</option><option value="confirmed">Confirm requirement</option><option value="not_applicable">Not applicable</option><option value="rejected">Reject (not a requirement)</option></select></div>` : ''}` });
-    el.addEventListener('click', e => onClick(e));
-    el.addEventListener('change', e => onChange(e));
+        <select data-review="${esc(r.id)}"><option value="">Review…</option><option value="confirmed">Confirm requirement</option><option value="not_applicable">Not applicable</option><option value="rejected">Reject (not a requirement)</option></select></div>
+        <p class="pi-small pi-muted">Nothing is approved automatically: a rule drafted here is a draft until it is reviewed and approved.</p>` : '<p class="pi-small pi-muted">Read-only: reviewing requirements and drafting rules need project administrator rights.</p>'}` });
   }
 
   // ---------------------------------------------------------------- rule library
   async function rules() {
-    const [d, cat, audit, eqCat] = await Promise.all([piRequest('/intel/requirements/rules'), piRequest('/intel/requirements/catalogue'), piRequest('/intel/requirements/audit').catch(() => ({ audit: [] })), piRequest('/intel/equipment/catalogue').catch(() => null)]);
+    const [d, cat, audit, eqCat, runs] = await Promise.all([piRequest('/intel/requirements/rules'), piRequest('/intel/requirements/catalogue'), piRequest('/intel/requirements/audit').catch(() => ({ audit: [] })), piRequest('/intel/equipment/catalogue').catch(() => null), piRequest('/intel/requirements/runs').catch(() => ({ runs: [] }))]);
     st.rules = d.rules; st.catalogue = cat; st.mappings = d.mappings; st.audit = audit.audit; st.eqCatalogue = eqCat;
-    st.rule ??= d.rules[0]?.id ?? null;
-    body.innerHTML = `<div class="rq-lib"><aside class="pi-panel rq-rule-list"><header class="pi-panel-head"><h2>Rules (${d.rules.length})</h2>${st.canEdit ? '<button type="button" class="pi-btn pi-btn-sm" data-new-rule>New rule</button>' : ''}</header>
-      <div class="pi-panel-body flush pi-panel-scroll"><ul class="kg-pick-list">${d.rules.map(r => { const l = r.versions[0]; return `<li><button type="button" class="kg-pick-item ${r.id === st.rule ? 'active' : ''}" data-rule="${esc(r.id)}"><b>${esc(r.id)}</b> v${l.version} ${p2(RULE, l.status)}<br><span class="pi-small">${esc(l.title)}</span></button></li>`; }).join('') || '<li class="pi-muted pi-small kg-empty">No rules yet.</li>'}</ul>
-      <p class="pi-section-title kg-pick-h">Property mappings (${d.mappings.length})</p><ul class="pi-list rq-maps">${d.mappings.map(m => `<li><span><b>${esc(m.label)}</b> <span class="pi-muted">(${esc(m.id)})</span><br><span class="pi-small">${m.sources.map(s => `${s.models?.length ? `${esc(s.models.join(', '))}: ` : ''}${esc(targetLabel(s.target))}`).join('; ')}</span></span></li>`).join('')}</ul>
-      ${st.canEdit ? '<div class="pi-actions kg-empty"><button type="button" class="pi-btn pi-btn-sm" data-new-mapping>New property mapping</button></div>' : ''}</div></aside>
-      <div class="rq-editor" data-rq="editor">${st.rule ? '' : emptyState({ icon: 'settings', title: 'Choose or create a rule' })}</div></div>`;
-    if (st.rule) editor(st.rules.find(r => r.id === st.rule)?.versions[0]);
+    const last = new Map(); for (const r of runs.runs) if (!last.has(r.ruleId) || last.get(r.ruleId).at < r.at) last.set(r.ruleId, r);
+    const state = l => (l.status === 'approved' && l.clarifications?.length ? ['warn', 'Approved · clarification open'] : ['draft', 'pending_review'].includes(l.status) && l.clarifications?.length ? ['warn', 'Requires clarification'] : RULE[l.status] ?? ['unk', l.status]);
+    const method = l => (l.select?.target === 'equipment' ? 'Equipment schedule values' : [...new Set((l.checks ?? []).map(c => c.target?.kind === 'property' ? 'IFC property' : c.target?.kind === 'attribute' ? 'IFC attribute' : c.target?.kind === 'mapping' ? 'Mapped property' : c.target?.kind ?? 'check'))].join(', '));
+    body.innerHTML = `<section class="pi-panel rq-reg"><header class="pi-panel-head rq-reg-head"><h2>Rule Library <span class="pi-muted pi-small">${d.rules.length} rule${d.rules.length === 1 ? '' : 's'}</span></h2>
+      <span class="pi-small pi-muted">Only approved rules give official results. AI drafts stay drafts until a project administrator approves them.</span>${st.canEdit ? '<button type="button" class="pi-btn pi-btn-sm" data-new-rule>New rule</button>' : ''}</header>
+      <div class="pi-panel-body flush">${d.rules.length ? `<table class="pi-table rq-table"><thead><tr><th>Rule</th><th>Linked requirement</th><th>Applies to</th><th>Validation method</th><th>Version</th><th>Approval state</th><th>Last execution</th><th></th></tr></thead><tbody>
+        ${d.rules.map(r => { const l = r.versions[0], q = st.reqs?.find(x => x.id === l.requirementId), lr = last.get(r.id), old = r.versions.filter(v => v.status === 'superseded').length;
+          return `<tr class="rq-row" data-rule="${esc(r.id)}" tabindex="0"><td><b>${esc(r.id)}</b> ${esc(l.title)}${l.origin?.startsWith('ai') ? '<br><span class="pi-small pi-muted">AI-drafted</span>' : ''}</td><td class="pi-small">${l.requirementId ? `${esc(q?.clause ?? l.requirementId)}${q ? `<br><span class="pi-muted">${esc(String(q.title ?? '').slice(0, 60))}</span>` : ''}` : '<span class="pi-muted">none</span>'}</td>
+            <td class="pi-small">${esc((l.scope?.models ?? []).join(', ') || 'all models')}<br><span class="pi-muted">${esc((l.select?.entities ?? []).join(', '))}</span></td><td class="pi-small">${esc(method(l))}</td>
+            <td class="pi-small">v${esc(l.version)}${old ? `<br><span class="pi-muted">${old} superseded version${old === 1 ? '' : 's'}</span>` : ''}</td><td>${pill(...state(l))}</td>
+            <td class="pi-small">${lr ? `${esc(fmtTime(lr.at))}<br><span class="pi-muted">${lr.authoritative ? 'official' : 'preview'} · ${esc(RES[lr.status]?.[1] ?? lr.status)}</span>` : '<span class="pi-muted">never run</span>'}</td><td><button type="button" class="pi-btn pi-btn-sm" data-rule="${esc(r.id)}">${st.canEdit ? 'Open' : 'View'}</button></td></tr>`; }).join('')}</tbody></table>`
+        : emptyState({ icon: 'settings', title: 'No rules yet', text: st.canEdit ? 'Create a rule, or draft one from a requirement.' : 'Rules are created by a project administrator.' })}
+      <details class="kg-fold rq-maps-fold"><summary>Property mappings (${d.mappings.length})</summary><ul class="pi-list rq-maps">${d.mappings.map(m => `<li><span><b>${esc(m.label)}</b> <span class="pi-muted">(${esc(m.id)})</span><br><span class="pi-small">${m.sources.map(x => `${x.models?.length ? `${esc(x.models.join(', '))}: ` : ''}${esc(targetLabel(x.target))}`).join('; ')}</span></span></li>`).join('') || '<li class="pi-muted pi-small">none</li>'}</ul>
+        ${st.canEdit ? '<div class="pi-actions"><button type="button" class="pi-btn pi-btn-sm" data-new-mapping>New property mapping</button></div>' : ''}</details></div></section>`;
+    if (st.rule && new URLSearchParams(location.search).get('rule')) openRule(st.rule);
   }
+  /** The existing rule editor (unchanged permissions and safeguards), opened on demand in the shared modal. */
+  function openRule(id) {
+    const r = id ? st.rules.find(x => x.id === id) : null;
+    const l = r?.versions[0];
+    showModal({ head: `<span class="ws-ic">${icon('settings', 20)}</span><div class="im-title"><b>${esc(l ? `${r.id} · ${l.title}` : 'New rule')}</b><span class="pi-small pi-muted">${l ? `Rule · version ${l.version}${r.versions.length > 1 ? ` of ${r.versions.length}` : ''}` : 'Rule Library'}</span></div>${l ? p2(RULE, l.status) : ''}<button type="button" class="pi-icon-btn" data-mclose aria-label="Close">${icon('close')}</button>`,
+      body: `${!st.canEdit ? '<p class="pi-alert pi-tone-info pi-small">Read-only: editing, submitting and approving rules need project administrator rights.</p>' : ''}<div class="rq-editor" data-rq="editor"></div>
+        ${r && r.versions.length > 1 ? `<details class="kg-fold"><summary>Version history (${r.versions.length})</summary><table class="pi-table im-table"><tbody>${r.versions.map(v => `<tr><td>v${esc(v.version)}</td><td>${p2(RULE, v.status)}</td><td class="pi-small">${esc(v.decidedBy ?? v.createdBy ?? '')} ${esc(fmtTime(v.decidedAt ?? v.createdAt))}</td><td class="pi-small">${esc(v.note ?? '')}</td></tr>`).join('')}</tbody></table></details>` : ''}` });
+    st.rule = id; setUrl();
+    editor(l ?? null);
+  }
+
   function targetSelect(name, cur, { forCondition = false } = {}) {
     if (st.mode === 'equipment') {
       const opts = [['', '— choose —'], ...(st.eqCatalogue?.properties ?? []).filter(p => p.id !== 'identifier').map(p => [`eq:${p.id}`, `${p.label}${p.unit ? ` (${p.unit})` : ''}`])];
@@ -136,7 +196,8 @@ export function mountRequirements({ host, app }) {
   }
   const leaves = c => (!c ? [] : c.all ? c.all : c.any ? c.any : [c]);
   function editor(v) {
-    const el = body.querySelector('[data-rq="editor"]');
+    const el = edRoot().querySelector('[data-rq="editor"]');
+    if (!el) return;
     const r = v ?? { title: '', severity: 'mandatory', scope: { models: [], disciplines: [] }, select: { entities: [], unknownCondition: 'insufficient' }, checks: [{ target: null, operator: 'not_empty', missing: 'fail' }], clarifications: [], status: 'new' };
     st.draft = structuredClone(r);
     st.mode = r.select.target === 'equipment' ? 'equipment' : 'ifc';
@@ -179,7 +240,7 @@ export function mountRequirements({ host, app }) {
       ${versions.length > 1 ? `<details class="kg-fold"><summary>Versions (${versions.length})</summary><ul class="pi-list">${versions.map(x => `<li><span>v${x.version} ${p2(RULE, x.status)} <span class="pi-small pi-muted">${esc(x.createdBy ?? '')} ${esc(fmtTime(x.createdAt))}${x.decidedBy ? ` · ${esc(x.decidedBy)} ${esc(x.note ?? '')}` : ''}</span><br><span class="pi-small">${esc(x.checks.map(checkText).join(' AND '))}</span></span></li>`).join('')}</ul></details>` : ''}` });
   }
   function readEditor() {
-    const el = body.querySelector('[data-rq="editor"]');
+    const el = edRoot().querySelector('[data-rq="editor"]');
     const sel = n => [...el.querySelector(`[data-f="${n}"]`).selectedOptions].map(o => o.value);
     const num = v => (v === '' ? undefined : Number(v));
     const conds = [...el.querySelectorAll('[data-cond]')].map(row => {
@@ -229,55 +290,94 @@ export function mountRequirements({ host, app }) {
     });
   }
 
-  // ---------------------------------------------------------------- results
-  async function results() {
-    const d = await piRequest('/intel/requirements/results');
-    st.results = d.results;
-    const with_ = d.results.filter(r => r.run);
-    const count = k => with_.filter(r => r.run.status === k).length;
-    body.innerHTML = `<div class="kg-stats">${[['Models checked', new Set(with_.flatMap(r => r.run.perModel.filter(p => p.applicable).map(p => p.code))).size], ['Approved rules', d.results.length], ['Rules passing', count('pass')], ['Rules failing', count('fail')], ['Rules with insufficient evidence', count('insufficient') + count('error')], ['Failed elements', with_.reduce((n, r) => n + r.run.totals.failed, 0)], ['Not validated by a rule', d.manualReview.length + (d.conflicts?.length ?? 0)]]
-      .map(([l, v]) => `<div class="rc-stat"><div><b>${v}</b><span>${esc(l)}</span></div></div>`).join('')}</div>
-      ${d.metadata?.some(m => m.state !== 'ready') ? `<p class="pi-alert pi-tone-info">${icon('info', 15)} Model metadata is not extracted for ${esc(d.metadata.filter(m => m.state !== 'ready').map(m => `${m.code} (${m.state.replace('_', ' ')})`).join(', '))}: rules that need types, materials, classifications or units report insufficient evidence there.</p>` : ''}
-      <div class="rq-res"><section class="pi-panel rq-res-list"><header class="pi-panel-head"><h2>Approved rules · latest official results</h2></header><div class="pi-panel-body flush pi-panel-scroll">
-        ${d.results.length ? `<table class="pi-table"><thead><tr><th>Rule</th><th>Result</th><th class="num">Applicable</th><th class="num">Pass</th><th class="num">Fail</th><th class="num">Insuff.</th><th class="num">N/A</th></tr></thead><tbody>
-          ${d.results.map(x => `<tr class="rq-row ${x.rule.id === st.rule ? 'active' : ''}" data-result="${esc(x.rule.id)}"><td><div class="pi-cell-2"><span><b>${esc(x.rule.id)}</b> v${x.rule.version} ${esc(x.rule.title)}</span><small class="pi-muted">${x.stale.length ? `<span class="pi-text-warn">stale: ${esc(x.stale.join('; '))}</span>` : x.run ? `run ${esc(fmtTime(x.run.at))}` : 'not run yet'}</small></div></td>
-            <td>${x.run ? p2(RES, x.run.status) : pill('unk', 'Not run')}</td>${['applicable', 'passed', 'failed', 'insufficient', 'notApplicable'].map(k => `<td class="num">${x.run?.totals[k] ?? '—'}</td>`).join('')}</tr>`).join('')}</tbody></table>`
-          : emptyState({ icon: 'check', title: 'No approved rules', text: 'Approve rules in the Rule Library; only approved rules give official results.' })}
-        ${d.manualReview.length || d.conflicts?.length ? `<details class="kg-fold" open><summary>Not validated by a rule (${d.manualReview.length + (d.conflicts?.length ?? 0)})</summary><ul class="pi-list rq-trail">
-          ${(d.conflicts ?? []).map(c => `<li><span>${pill('warn', 'Conflict')} ${esc(c.note)}<br><span class="pi-small pi-muted">${c.requirements.map(x => esc(x.restricted || !x.text ? x.id : `${x.value}: “${x.text}” (${x.fileName}, ${x.location})`)).join('<br>')}</span><br><span class="pi-small">Next action: the project decides which requirement applies; rules for either side cannot be approved until then.</span></span></li>`).join('')}
-          ${d.manualReview.map(r => `<li><span>${p2(CAP, r.capability)} ${esc(r.title)}<br><span class="pi-small pi-muted">${esc(r.capabilityBasis ?? '')}</span><br><span class="pi-small">Next action: ${esc({ manual_review: 'inspection or a manual check by the responsible party', specialised_capability: 'a specialist check (e.g. an engineering calculation) outside the rule engine', requires_additional_model_data: 'the model author adds the missing information, then the rule can be completed' }[r.capability] ?? 'manual review')}</span></span></li>`).join('')}</ul></details>` : ''}</div></section>
-        <section class="pi-panel rq-res-detail" data-rq="detail"><div class="pi-panel-body">${emptyState({ icon: 'search', title: 'Choose a rule', text: 'Its failed elements are listed and highlighted in the model.' })}</div></section>
-        <section class="pi-panel rq-viewer"><div class="pi-panel-body inv-viewer"></div></section></div>`;
-    if (app.project?.acc?.linked) st.panel = mountViewerPanel(body.querySelector('.rq-viewer .inv-viewer'), { levels: true, levelsOpen: false, legend: false, footnote: false, compactTools: true, onSelect: sel => elementCard(sel) });
-    else body.querySelector('.rq-viewer .inv-viewer').innerHTML = emptyState({ icon: 'cube', title: 'No BIM models for this project' });
-    if (st.rule && d.results.some(x => x.rule.id === st.rule)) void detail(st.rule);
+  // ---------------------------------------------------------------- validation results (latest official result per approved rule)
+  /** A result is stale when the rule engine says so or the model was revised after the run: never current evidence then. */
+  function staleOf(x) {
+    const out = [...(x.stale ?? [])];
+    for (const p of x.run?.perModel ?? []) { const m = st.models?.find(y => y.code === p.code); const cur = m?.item?.latestVersion; if (p.applicable && cur?.versionId && p.versionId && cur.versionId !== p.versionId) out.push(`${p.code} has a newer model version (V${cur.versionNumber}; checked V${p.versionNumber})`); }
+    return out;
   }
-  async function detail(ruleId) {
+  const kindOf = x => (!x.run ? 'unchecked' : staleOf(x).length ? 'stale' : x.run.status === 'pass' ? 'passed' : x.run.status === 'fail' ? 'failed' : 'unchecked');
+  async function results() {
+    const [d, rl, ms] = await Promise.all([piRequest('/intel/requirements/results'), piRequest('/intel/requirements/rules').catch(() => ({ rules: [] })), piRequest('/models').catch(() => ({ models: [] }))]);
+    st.results = d.results; st.rules = rl.rules; st.models = ms.models;
+    const n = d.results.length, by = k => d.results.filter(x => kindOf(x) === k);
+    const manual = d.manualReview.length + (d.conflicts?.length ?? 0);
+    const failedEls = d.results.filter(x => kindOf(x) === 'failed').reduce((a, x) => a + x.run.totals.failed, 0);
+    const sel = st.rfilter ?? null;
+    const rows = d.results.filter(x => !sel || kindOf(x) === sel);
+    const card = (k, label, v, tone, sub) => `<button type="button" class="ws-kpi ${v ? tone : ''} ${sel === k ? 'active' : ''}" ${k ? `data-rkind="${k}"` : 'data-rmanual'}><span>${esc(label)}</span><b>${v}</b><small>${esc(sub)}</small></button>`;
+    body.innerHTML = `<p class="rq-scope pi-small pi-muted">${n} approved rule${n === 1 ? '' : 's'}: each card counts rules (a rule checks one requirement), never elements${manual ? ` · ${manual} requirement${manual === 1 ? '' : 's'} need a manual review instead of a rule` : ''}</p>
+      <div class="rq-kpis">${card('passed', 'Passed', by('passed').length, 'ok', `of ${n} approved rules`)}${card('failed', 'Failed', by('failed').length, 'bad', `of ${n} · ${failedEls} failed element${failedEls === 1 ? '' : 's'}`)}${card(null, 'Manual review required', manual, 'warn', 'requirements without a rule')}
+        ${card('unchecked', 'Not checked or insufficient evidence', by('unchecked').length, 'warn', `of ${n} approved rules`)}${card('stale', 'Stale results', by('stale').length, 'warn', `of ${n} · not current evidence`)}</div>
+      ${d.metadata?.some(m => m.state !== 'ready') ? `<p class="pi-alert pi-tone-info pi-small">${icon('info', 15)} Model metadata is not extracted for ${esc(d.metadata.filter(m => m.state !== 'ready').map(m => `${m.code} (${m.state.replace('_', ' ')})`).join(', '))}: rules that need types, materials, classifications or units report insufficient evidence there.</p>` : ''}
+      <section class="pi-panel rq-reg"><header class="pi-panel-head rq-reg-head"><h2>Current validation results <span class="pi-muted pi-small">${rows.length} of ${n}</span></h2>${sel ? '<button type="button" class="pi-link" data-rkind="">clear filter</button>' : ''}<span class="pi-small pi-muted">Latest official run of each approved rule. Previews and earlier runs are in Run History.</span></header>
+      <div class="pi-panel-body flush">${rows.length ? `<table class="pi-table rq-table"><thead><tr><th>Rule / requirement</th><th>Applicable model</th><th>Result</th><th>Affected elements</th><th>Model version</th><th>Rule version</th><th>Assessed</th><th></th></tr></thead><tbody>
+        ${rows.map(x => { const st0 = staleOf(x), pm = (x.run?.perModel ?? []).filter(p => p.applicable), t = x.run?.totals;
+          return `<tr class="rq-row" data-result="${esc(x.rule.id)}" tabindex="0"><td><b>${esc(x.rule.id)}</b> ${esc(x.rule.title)}${x.run?.requirement ? `<br><span class="pi-small pi-muted">${esc(st.reqs?.find(q => q.id === x.run.requirement.id)?.clause ?? x.run.requirement.id)} · ${esc(x.run.requirement.fileName ?? '')}</span>` : ''}</td>
+            <td class="pi-small">${esc(pm.map(p => p.code).join(', ') || '—')}</td><td>${x.run ? p2(RES, x.run.status) : pill('unk', 'Not run')}${st0.length ? `<br>${pill('warn', 'Stale')}` : ''}</td>
+            <td class="pi-small">${t ? `${t.failed ? `<b>${t.failed}</b> failed` : '0 failed'}${t.insufficient ? ` · ${t.insufficient} insufficient` : ''}<br><span class="pi-muted">of ${t.applicable} applicable</span>` : '—'}</td>
+            <td class="pi-small">${esc(pm.map(p => `${p.code} V${p.versionNumber}`).join(', ') || '—')}</td><td class="pi-small">v${esc(x.rule.version)}</td><td class="pi-small">${x.run ? esc(fmtTime(x.run.at)) : '—'}</td><td><button type="button" class="pi-btn pi-btn-sm" data-result="${esc(x.rule.id)}">View</button></td></tr>`; }).join('')}</tbody></table>`
+        : emptyState({ icon: 'check', title: n ? 'No result for this filter' : 'No approved rules', text: n ? '' : 'Approve rules in the Rule Library; only approved rules give official results. Nothing has been checked yet.' })}
+        ${d.manualReview.length || d.conflicts?.length ? `<details class="kg-fold rq-manual"><summary>Manual review required (${manual}): not validated by a rule</summary><ul class="pi-list rq-trail">
+          ${(d.conflicts ?? []).map(c => `<li><span>${pill('warn', 'Conflict')} ${esc(c.note)}<br><span class="pi-small pi-muted">${c.requirements.map(x => esc(x.restricted || !x.text ? x.id : `${x.value}: “${x.text}” (${x.fileName}, ${x.location})`)).join('<br>')}</span><br><span class="pi-small">Next action: the project decides which requirement applies; rules for either side cannot be approved until then.</span></span></li>`).join('')}
+          ${d.manualReview.map(r => `<li><span>${methodPill(r.capability)} ${esc(r.title)}<br><span class="pi-small pi-muted">${esc(r.capabilityBasis ?? '')}</span><br><span class="pi-small">Next action: ${esc({ manual_review: 'inspection or a manual check by the responsible party', specialised_capability: 'a specialist check (e.g. an engineering calculation) outside the rule engine', requires_additional_model_data: 'the model author adds the missing information, then the rule can be completed' }[r.capability] ?? 'manual review')}</span></span></li>`).join('')}</ul></details>` : ''}</div></section>`;
+    if (st.rule && new URLSearchParams(location.search).get('rule') && d.results.some(x => x.rule.id === st.rule)) void openResult(st.rule);
+  }
+  /** One approved rule's latest official result in the shared modal: what was checked, expected vs actual, affected elements, versions. */
+  async function openResult(ruleId, tab = 'overview') {
     const x = st.results.find(r => r.rule.id === ruleId);
-    // Another rule: the previous rule's isolation and highlight no longer apply (its elements may be in another model).
-    if (st.panel && (st.isolated || st.bad)) { if (st.isolated) st.panel.isolate('all'); st.panel.setHighlight(null); st.isolated = false; }
-    const el = body.querySelector('[data-rq="detail"] .pi-panel-body');
-    if (!x?.run) { el.innerHTML = emptyState({ icon: 'info', title: 'Not run yet', text: 'Run approved rules.' }); return; }
+    if (!x) return;
+    st.rule = ruleId; setUrl();
+    const stale = staleOf(x);
+    const head = `<span class="ws-ic ${x.run?.status === 'fail' ? 'bad' : ''}">${icon(x.run?.status === 'fail' ? 'warning' : 'check', 20)}</span><div class="im-title"><b>${esc(x.rule.id)} · ${esc(x.rule.title)}</b><span class="pi-small pi-muted">Validation result · rule v${esc(x.rule.version)}${x.run ? ` · ${x.run.authoritative ? 'official' : 'preview'} run ${esc(fmtTime(x.run.at))}` : ''}</span></div>${x.run ? p2(RES, x.run.status) : pill('unk', 'Not run')}${stale.length ? pill('warn', 'Stale') : ''}<button type="button" class="pi-icon-btn" data-mclose aria-label="Close">${icon('close')}</button>`;
+    showModal({ head, body: loadingState() });
+    if (!x.run) { st.modal.body(emptyState({ icon: 'info', title: 'Not run yet', text: 'This approved rule has no official result: nothing has been checked.' })); return; }
     const res = await piRequest(`/intel/requirements/runs/${encodeURIComponent(x.run.runId)}/results`);
+    if (!st.modal?.isOpen || st.rule !== ruleId) return;
     const bad = res.results.filter(r => ['fail', 'insufficient', 'error'].includes(r.result));
-    const q = x.run.requirement;
-    const models = x.run.perModel.filter(p => p.applicable);
-    el.innerHTML = `<h3 class="rq-h">${esc(x.rule.id)} v${x.rule.version} · ${esc(x.rule.title)} ${p2(RES, x.run.status)}</h3>
-      ${q ? (q.restricted && !q.text ? '<p class="pi-small pi-muted">Source requirement: restricted document.</p>' : `<div class="kg-ev"><div class="pi-small"><b>${esc(q.fileName)}</b> · ${esc(q.location)}</div><blockquote>${esc(q.text)}</blockquote></div>`) : ''}
-      <dl class="pi-dl"><dt>Expected</dt><dd class="pi-small">${esc(bad[0]?.expected ?? res.results.find(r => r.expected)?.expected ?? '—')}</dd>
-        <dt>Models</dt><dd class="pi-small">${models.map(p => `${esc(p.code)} V${esc(p.versionNumber)}: ${p.failed} fail · ${p.passed} pass · ${p.insufficient} insufficient${p.metadata ? '' : ' · no metadata'}`).join('<br>') || 'no applicable elements'}</dd>
-        <dt>Responsible</dt><dd class="pi-small">${esc(q?.responsibleRole ?? `Not established by the documents; the ${models.map(p => p.discipline).filter(Boolean).join(' / ')} model author is the natural owner`)}</dd>
-        <dt>Next action</dt><dd class="pi-small">${bad.length ? `Ask the model author to correct ${bad.filter(b => b.result === 'fail').length} element(s)${bad.some(b => b.result === 'insufficient') ? `, and provide the evidence missing for ${bad.filter(b => b.result === 'insufficient').length}` : ''}; re-run after the next model version. Models are never changed here.` : 'None: every applicable element passes.'}</dd></dl>
-      <p class="pi-small">${x.run.authoritative ? 'Official result (approved rule).' : 'Preview.'} Run ${esc(x.run.runId)} · ${esc(fmtTime(x.run.at))}</p>
-      ${bad.length ? `<div class="pi-actions"><button type="button" class="pi-btn pi-btn-sm" data-highlight="${esc(ruleId)}">${icon('eye', 15)} Highlight in the model (${bad.length})</button><button type="button" class="pi-btn pi-btn-sm" data-isolate-bad>${icon('filter', 15)} Isolate affected model</button></div>
-        <div data-rq="elcard"></div>
-        <table class="pi-table"><thead><tr><th>Element</th><th>Model</th><th>Result</th><th>Actual</th><th>Why</th><th></th></tr></thead><tbody>${bad.slice(0, 200).map(b => `<tr><td><div class="pi-cell-2"><span>${esc(b.name ?? b.globalId)}</span><small class="pi-mono pi-muted">${esc(b.ifcClass)} · ${esc(b.globalId)}</small></div></td><td>${esc(b.code)}</td><td>${p2(RES, b.result)}</td><td class="pi-small">${esc(shownValue(b))}</td><td class="pi-small">${esc(b.reason ?? '')}</td>
-          <td><button type="button" class="pi-btn pi-btn-sm" data-fly="${esc(`${b.code}|${b.globalId}`)}" title="Select the element and fly to it">${icon('zoom', 14)} Show</button></td></tr>`).join('')}</tbody></table>` : '<p class="pi-text-ok">Every applicable element passes.</p>'}`;
     st.bad = bad; st.elResults = res.results; st.detailRun = x;
+    const def = st.rules?.find(r => r.id === x.rule.id)?.versions.find(v => v.version === x.rule.version) ?? null;
+    const q = x.run.requirement, models = x.run.perModel.filter(p => p.applicable);
+    const count = (list, f) => Object.entries(list.reduce((m, r) => { const k = f(r); m[k] = (m[k] ?? 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const tabs = [['overview', 'Overview'], ['elements', `Affected elements (${bad.length})`], ...(bad.length ? [['model', 'Show in model']] : []), ['source', 'Source requirement']];
+    st.rtab = tabs.some(t2 => t2[0] === tab) ? tab : 'overview';
+    const panes = {
+      overview: () => `${stale.length ? `<div class="pi-alert pi-tone-warn pi-small">${icon('warning', 15)} <b>Stale:</b> ${esc(stale.join('; '))}. This result is not current compliance evidence: re-run the approved rule on the current versions.</div>` : ''}
+        <div class="im-facts">${[['Result', RES[x.run.status]?.[1] ?? x.run.status], ['Applicable elements', x.run.totals.applicable], ['Failed', x.run.totals.failed], ['Insufficient evidence', x.run.totals.insufficient], ['Model version', models.map(p => `${p.code} V${p.versionNumber}`).join(', ') || '—'], ['Rule version', `v${x.rule.version}`]].map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
+        <dl class="ws-qa im-qa"><dt>What was checked</dt><dd>${def ? `${esc((def.select?.entities ?? []).join(', ') || 'elements')}${def.select?.conditions ? ` where ${esc(condText(def.select.conditions))}` : ''}: ${esc((def.checks ?? []).map(checkText).join('; '))}` : esc(x.rule.title)}</dd>
+          <dt>Expected</dt><dd>${esc(bad[0]?.expected ?? res.results.find(r => r.expected)?.expected ?? (def?.checks ?? []).map(checkText).join('; ') ?? '—')}</dd>
+          <dt>Actual (failed elements)</dt><dd>${bad.length ? count(bad, r => shownValue(r)).map(([v, k]) => `${esc(v)} <span class="pi-muted">(${k})</span>`).join(' · ') : 'every applicable element meets the rule'}</dd>
+          <dt>Why it failed</dt><dd>${bad.length ? count(bad, r => r.reason ?? r.result).map(([v, k]) => `${esc(v)} <span class="pi-muted">(${k})</span>`).join('<br>') : '—'}</dd>
+          <dt>Responsible</dt><dd>${esc(q?.responsibleRole ?? `Not established by the documents (the ${models.map(p => p.discipline).filter(Boolean).join(' / ')} model author would correct the model)`)}</dd></dl>
+        <div class="im-next">${icon('sync', 15)}<span><b>Next action</b> ${bad.length ? `Ask the model author to correct ${bad.filter(b => b.result === 'fail').length} element(s)${bad.some(b => b.result === 'insufficient') ? ` and provide the evidence missing for ${bad.filter(b => b.result === 'insufficient').length}` : ''}; re-run after the next model version. Models are never changed here.` : 'None: every applicable element passes.'}</span></div>
+        <p class="pi-small pi-muted">Run ${esc(x.run.runId)} · ${x.run.authoritative ? 'official result (approved rule)' : 'preview'} · executed by ${esc(x.run.executedBy ?? 'not recorded')} · ${esc(fmtTime(x.run.at))}</p>`,
+      elements: () => (bad.length ? `<p class="pi-small pi-muted">Elements are identified by model, version and IFC GlobalId. "Show" selects exactly that element; elements without 3D geometry are listed only.</p><div data-rq="elcard"></div>
+        <table class="pi-table im-table"><thead><tr><th>Element</th><th>Model</th><th>Result</th><th>Actual</th><th>Expected</th><th>Why</th><th></th></tr></thead><tbody>${bad.slice(0, 300).map(b => `<tr><td><div class="pi-cell-2"><span>${esc(b.name ?? b.globalId)}</span><small class="pi-mono pi-muted">${esc(b.ifcClass)} · ${esc(b.globalId)}</small></div></td><td class="pi-small">${esc(b.code)} V${esc(models.find(p => p.code === b.code)?.versionNumber ?? '?')}</td><td>${p2(RES, b.result)}</td><td class="pi-small">${esc(shownValue(b))}</td><td class="pi-small">${esc(b.expected ?? '')}</td><td class="pi-small">${esc(b.reason ?? '')}</td>
+          <td><button type="button" class="pi-btn pi-btn-sm" data-fly="${esc(`${b.code}|${b.globalId}`)}">${icon('zoom', 14)} Show</button></td></tr>`).join('')}</tbody></table>` : '<p class="pi-text-ok">Every applicable element passes.</p>'),
+      model: () => `<div class="ws-model"><div class="ws-viewer inv-viewer"></div><div class="ws-vlegend"><span><i style="background:#d92d20"></i>Failed · ${bad.filter(b => b.result === 'fail').length}</span><span><i style="background:#f59e0b"></i>Insufficient evidence · ${bad.filter(b => b.result !== 'fail').length}</span></div><div data-rq="elcard"></div>
+        <div class="ws-vbar"><span class="pi-small pi-muted" data-rq="vlabel">Loading the models…</span><span class="ws-vbtns"><button type="button" class="pi-btn pi-btn-sm" data-isolate-bad>${icon('filter', 14)} Isolate affected</button><button type="button" class="pi-btn pi-btn-sm" data-vrestore>Restore visibility</button><button type="button" class="pi-btn pi-btn-sm" data-vfit>Fit affected</button></span></div></div>`,
+      source: () => (q ? (q.restricted && !q.text ? '<p class="pi-small pi-muted">The source requirement is in a restricted document.</p>' : `<div class="kg-ev"><div class="pi-small"><b>${esc(q.fileName)}</b> · ${esc(q.location)}</div><blockquote>${esc(q.text)}</blockquote></div>${st.reqs?.find(r => r.id === q.id) ? `<p class="pi-small">Approval of the requirement: ${pill(...approvalOf(st.reqs.find(r => r.id === q.id)).pill)}</p>` : ''}`) : '<p class="pi-small pi-muted">No source requirement is linked to this rule.</p>'),
+    };
+    st.resultPanes = panes;
+    st.modal.render({ head, tabs: tabs.map(([k, l]) => `<button type="button" role="tab" data-rtab="${k}" aria-selected="${st.rtab === k}">${esc(l)}</button>`).join(''), foot: `<span class="im-acts">${bad.length && st.rtab !== 'model' ? `<button type="button" class="pi-btn pi-btn-sm pi-btn-primary" data-rtab="model">${icon('cube', 15)} Show in model</button>` : ''}</span>` });
+    showPane();
+  }
+  function showPane() {
+    if (!st.modal?.isOpen || !st.resultPanes) return;
+    for (const b of st.modal.root.querySelectorAll('[data-rtab]')) if (b.getAttribute('role') === 'tab') b.setAttribute('aria-selected', String(b.dataset.rtab === st.rtab));
+    if (st.rtab !== 'model') dropPanel();
+    st.modal.body(st.resultPanes[st.rtab]());
+    if (st.rtab === 'model') {
+      const el = st.modal.root.querySelector('.ws-viewer');
+      st.panel = mountViewerPanel(el, { levels: false, legend: false, footnote: false, compactTools: true, onSelect: sel => elementCard(sel) });
+      requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+      void highlight();
+    }
   }
   /** The validation result of the element selected in the viewer (or from the list): actual vs expected, source, model version. */
   function elementCard(sel) {
-    const el = body.querySelector('[data-rq="elcard"]');
+    const el = edRoot().querySelector('[data-rq="elcard"]');
     if (!el) return;
     if (!sel) { el.innerHTML = ''; return; }
     const r = (st.elResults ?? []).find(x => x.code === sel.code && x.globalId === sel.globalId);
@@ -288,43 +388,62 @@ export function mountRequirements({ host, app }) {
       : `<p class="pi-small pi-muted">${esc(sel.element?.name ?? sel.globalId)} is not selected by this rule.</p>`;
   }
   async function flyTo(code, globalId) {
+    if (st.rtab !== 'model') { st.rtab = 'model'; st.pendingFly = { code, globalId }; return showPane(); }
     const v = await st.panel?.ready;
     if (!v) return;
     await v.select(code, globalId);
     v.zoomToSelected();
   }
-  async function isolateBad() {
-    await st.panel?.ready;
-    const codes = [...new Set((st.bad ?? []).map(b => b.code))];
-    st.panel.isolate(codes.length === 1 ? codes[0] : 'all');
-    st.isolated = codes.length === 1;
-    await highlight();
-  }
-  /** Highlights exactly the failed / insufficient elements; elements without 3D geometry (e.g. spaces without a body) are named, not hidden. */
+  async function isolateBad() { const v = await st.panel?.ready; v?.setIsolate?.(true); }
+  /** Exactly the failed (red) and insufficient (amber) elements by model and GlobalId; elements without geometry are counted, not guessed. */
   async function highlight() {
-    const byCode = {};
-    for (const b of st.bad ?? []) (byCode[b.code] ??= []).push(b.globalId);
+    const fail = {}, insuff = {}, all = {};
+    for (const b of st.bad ?? []) { ((b.result === 'fail' ? fail : insuff)[b.code] ??= []).push(b.globalId); (all[b.code] ??= []).push(b.globalId); }
     const v = await st.panel?.ready;
-    if (!st.panel) return;
+    if (!st.panel || !v) return;
     const n = (st.bad ?? []).length;
-    st.panel.setHighlight(byCode, { label: `<b>${n}</b> element${n === 1 ? '' : 's'} fail${n === 1 ? 's' : ''} or lack${n === 1 ? 's' : ''} evidence` });
-    const shown = v?.highlightCount?.() ?? n;
-    if (shown < n) st.panel.setHighlight(byCode, { label: `<b>${n}</b> element${n === 1 ? '' : 's'} fail${n === 1 ? 's' : ''} or lack${n === 1 ? 's' : ''} evidence · <b>${shown}</b> highlighted; ${n - shown} ha${n - shown === 1 ? 's' : 've'} no 3D geometry in the model (listed only)` });
+    st.panel.setHighlight(all, { label: `<b>${n}</b> element${n === 1 ? '' : 's'} fail${n === 1 ? 's' : ''} or lack${n === 1 ? 's' : ''} evidence` });
+    v.setLayers?.([{ key: 'failed', color: '#d92d20', byCode: fail }, { key: 'insufficient', color: '#f59e0b', byCode: insuff }].filter(l => Object.keys(l.byCode).length), { isolate: false, dim: true });
+    const shown = v.highlightCount?.() ?? n;
+    const label = edRoot().querySelector('[data-rq="vlabel"]');
+    if (label) label.textContent = shown < n ? `${shown} of ${n} affected elements highlighted; ${n - shown} have no 3D geometry in the loaded model (listed only)` : `${n} affected element${n === 1 ? '' : 's'} highlighted (exact GlobalIds)`;
+    if (st.pendingFly) { const f = st.pendingFly; st.pendingFly = null; await v.select(f.code, f.globalId); v.zoomToSelected(); return; }
+    const box = n <= 500 ? await v.boxOf?.(all) : null;
+    if (box) await v.flyToBox(box); else v.fitHighlight?.();
   }
 
-  // ---------------------------------------------------------------- history
+  // ---------------------------------------------------------------- run history (audit; never mixed with current results)
   async function historyTab() {
     const d = await piRequest('/intel/requirements/runs');
-    body.innerHTML = panel({ title: `Validation runs (${d.runs.length})`, iconName: 'history', bodyCls: 'flush pi-panel-scroll', body: d.runs.length ? `<table class="pi-table"><thead><tr><th>When</th><th>Rule</th><th>Kind</th><th>Models</th><th>Result</th><th class="num">Fail</th><th class="num">Pass</th><th class="num">Time</th><th>Change from previous</th></tr></thead><tbody>
-      ${d.runs.map(r => `<tr><td class="pi-small">${esc(fmtTime(r.at))}</td><td><b>${esc(r.ruleId)}</b> v${r.ruleVersion}<br><span class="pi-small pi-muted">${esc(r.ruleTitle ?? '')}</span></td><td>${r.authoritative ? pill('ok', 'Official') : pill('unk', 'Preview')}</td>
-        <td class="pi-small">${r.perModel.map(p => `${esc(p.code)} V${esc(p.versionNumber)}`).join(', ')}</td><td>${p2(RES, r.status)}</td><td class="num">${r.totals.failed}</td><td class="num">${r.totals.passed}</td><td class="num">${r.durationMs} ms</td>
-        <td class="pi-small">${r.change ? `${r.change.failed > 0 ? `+${r.change.failed}` : r.change.failed} fail, ${r.change.passed > 0 ? `+${r.change.passed}` : r.change.passed} pass${r.change.models !== r.change.previousModels ? ` · models ${esc(r.change.previousModels)} → ${esc(r.change.models)}` : ''}` : '—'}</td></tr>`).join('')}</tbody></table>` : emptyState({ icon: 'history', title: 'No runs yet' }) });
+    st.runs = d.runs;
+    body.innerHTML = `<section class="pi-panel rq-reg"><header class="pi-panel-head rq-reg-head"><h2>Run History <span class="pi-muted pi-small">${d.runs.length} run${d.runs.length === 1 ? '' : 's'}</span></h2><span class="pi-small pi-muted">An audit of every execution, official and preview. A past run is historical: the current result of each rule is under Current results.</span></header>
+      <div class="pi-panel-body flush">${d.runs.length ? `<table class="pi-table rq-table"><thead><tr><th>Run date</th><th>Rule</th><th>Model versions</th><th>Kind</th><th>Result</th><th class="num">Passed</th><th class="num">Failed</th><th class="num">Insuff. / N/A</th><th>Change from previous</th><th>Executed by</th><th class="num">Time</th><th></th></tr></thead><tbody>
+      ${d.runs.map(r => `<tr class="rq-row" data-run="${esc(r.runId)}" tabindex="0"><td class="pi-small">${esc(fmtTime(r.at))}</td><td><b>${esc(r.ruleId)}</b> v${r.ruleVersion}<br><span class="pi-small pi-muted">${esc(r.ruleTitle ?? '')}</span></td>
+        <td class="pi-small">${r.perModel.map(p => `${esc(p.code)} V${esc(p.versionNumber)}`).join(', ')}</td><td>${r.authoritative ? pill('ok', 'Official') : pill('unk', 'Preview')}</td><td>${p2(RES, r.status)}</td><td class="num">${r.totals.passed}</td><td class="num">${r.totals.failed}</td><td class="num">${r.totals.insufficient} / ${r.totals.notApplicable}</td>
+        <td class="pi-small">${r.change ? `${r.change.failed > 0 ? `+${r.change.failed}` : r.change.failed} fail, ${r.change.passed > 0 ? `+${r.change.passed}` : r.change.passed} pass${r.change.models !== r.change.previousModels ? ` · models ${esc(r.change.previousModels)} → ${esc(r.change.models)}` : ''}` : '—'}</td>
+        <td class="pi-small">${esc(r.executedBy ?? 'not recorded')}</td><td class="num pi-small">${r.durationMs} ms</td><td><button type="button" class="pi-btn pi-btn-sm" data-run="${esc(r.runId)}">View</button></td></tr>`).join('')}</tbody></table>` : emptyState({ icon: 'history', title: 'No validation runs yet', text: 'No approved rule has been executed for this project.' })}</div></section>`;
+  }
+  /** A past run in a clearly labelled historical context (its own element results; never presented as current). */
+  async function openRun(runId) {
+    const r = st.runs?.find(x => x.runId === runId);
+    if (!r) return;
+    const latest = st.runs.filter(x => x.ruleId === r.ruleId && x.authoritative).sort((a, b) => (a.at < b.at ? 1 : -1))[0];
+    const current = latest?.runId === r.runId;
+    showModal({ head: `<span class="ws-ic">${icon('history', 20)}</span><div class="im-title"><b>${esc(r.ruleId)} v${esc(r.ruleVersion)} · ${esc(r.ruleTitle ?? '')}</b><span class="pi-small pi-muted">Validation run ${esc(r.runId)} · ${esc(fmtTime(r.at))}</span></div>${pill('unk', current ? 'Latest official run' : 'Historical run')}${p2(RES, r.status)}<button type="button" class="pi-icon-btn" data-mclose aria-label="Close">${icon('close')}</button>`, body: loadingState() });
+    const res = await piRequest(`/intel/requirements/runs/${encodeURIComponent(runId)}/results`).catch(error => ({ error }));
+    if (!st.modal?.isOpen) return;
+    const bad = (res.results ?? []).filter(x => ['fail', 'insufficient', 'error'].includes(x.result));
+    st.modal.body(`<div class="im-hist-banner">${pill('unk', current ? 'Latest official run' : 'Historical')}<span>${current ? 'This is the latest official run of this rule; check the Current results tab for staleness against the current model versions.' : `A recorded ${r.authoritative ? 'official' : 'preview'} run, kept for audit. It is not the current result of the rule.`}</span></div>
+      <div class="im-facts">${[['Kind', r.authoritative ? 'Official' : 'Preview'], ['Model versions', r.perModel.map(p => `${p.code} V${p.versionNumber}`).join(', ')], ['Rule version', `v${r.ruleVersion}`], ['Passed / failed', `${r.totals.passed} / ${r.totals.failed}`], ['Insufficient / N/A', `${r.totals.insufficient} / ${r.totals.notApplicable}`], ['Executed by', r.executedBy ?? 'not recorded']].map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
+      ${r.change ? `<p class="pi-small">Change from the previous run (${esc(r.change.previousRun)}): ${r.change.failed > 0 ? '+' : ''}${r.change.failed} failed, ${r.change.passed > 0 ? '+' : ''}${r.change.passed} passed${r.change.models !== r.change.previousModels ? ` · models ${esc(r.change.previousModels)} → ${esc(r.change.models)}` : ''}</p>` : ''}
+      ${res.error ? errorState(res.error) : bad.length ? `<p class="pi-section-title">Elements that failed or lacked evidence in this run (${bad.length})</p><table class="pi-table im-table"><thead><tr><th>Element</th><th>Model</th><th>Result</th><th>Value then</th><th>Why</th></tr></thead><tbody>${bad.slice(0, 300).map(b => `<tr><td><div class="pi-cell-2"><span>${esc(b.name ?? b.globalId)}</span><small class="pi-mono pi-muted">${esc(b.ifcClass)} · ${esc(b.globalId)}</small></div></td><td class="pi-small">${esc(b.code)}</td><td>${p2(RES, b.result)}</td><td class="pi-small">${esc(shownValue(b))}</td><td class="pi-small">${esc(b.reason ?? '')}</td></tr>`).join('')}</tbody></table>` : '<p class="pi-small">Every applicable element passed in this run.</p>'}`);
   }
 
   async function render() {
     for (const b of host.querySelectorAll('[data-subtab]')) b.setAttribute('aria-selected', String(b.dataset.subtab === st.tab));
     setUrl();
     void actions();
+    closeDetail();
     body.innerHTML = loadingState();
     try {
       if (!st.reqs && st.tab !== 'requirements') st.reqs = (await piRequest('/intel/requirements/list')).requirements;
@@ -333,21 +452,27 @@ export function mountRequirements({ host, app }) {
   }
 
   async function onClick(event) {
-    const t = event.target.closest('button, tr[data-req], tr[data-result]');
+    const t = event.target.closest('button, tr[data-req], tr[data-result], tr[data-rule], tr[data-run]');
     if (!t) return;
     if (t.dataset.subtab) { st.tab = t.dataset.subtab; return render(); }
     if (t.dataset.req) return openRequirement(t.dataset.req);
-    if (t.dataset.result) { st.rule = t.dataset.result; setUrl(); for (const r of body.querySelectorAll('tr[data-result]')) r.classList.toggle('active', r.dataset.result === st.rule); return detail(st.rule); }
-    if (t.dataset.highlight) return highlight();
+    if (t.dataset.result) return openResult(t.dataset.result);
+    if (t.dataset.run) return openRun(t.dataset.run);
+    if (t.dataset.rtab) { st.rtab = t.dataset.rtab; const f = st.modal?.root.querySelector('.im-foot .pi-btn-primary'); if (f) f.hidden = st.rtab === 'model'; return showPane(); }
+    if (t.dataset.kpicap !== undefined) { st.filters.group = st.filters.group === t.dataset.kpicap ? undefined : t.dataset.kpicap; return requirements(); }
+    if (t.dataset.rkind !== undefined) { st.rfilter = t.dataset.rkind && st.rfilter !== t.dataset.rkind ? t.dataset.rkind : null; return results(); }
+    if (t.dataset.rmanual !== undefined) { const d = body.querySelector('.rq-manual'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
+    if (t.dataset.vrestore !== undefined) { const v = await st.panel?.ready; v?.setIsolate?.(false); st.panel?.isolate('all'); return highlight(); }
+    if (t.dataset.vfit !== undefined) return highlight();
     if (t.dataset.fly) { const [code, gid] = t.dataset.fly.split('|'); return flyTo(code, gid); }
     if (t.dataset.isolateBad !== undefined) return isolateBad();
     if (t.dataset.act === 'extract') { if (await run(() => piRequest('/intel/requirements/extract', { method: 'POST', body: {} }), t)) return render(); return; }
     if (t.dataset.act === 'metadata') { if (await run(() => piRequest('/intel/requirements/metadata', { method: 'POST', body: {} }), t)) void actions(); return; }
     if (t.dataset.act === 'run') { if (await run(() => piRequest('/intel/requirements/runs', { method: 'POST', body: {} }), t)) { st.tab = 'results'; return render(); } return; }
-    if (t.dataset.draft) { if (await run(async () => { const d = await piRequest('/intel/requirements/rules/draft', { method: 'POST', body: { requirementId: t.dataset.draft } }); if (!d.drafted) throw new Error(`No rule drafted (${(CAP[d.capability]?.[1] ?? d.capability)}): ${d.reasons.join('; ')}`); st.rule = d.rule.id; }, t)) { drawer.close(); st.tab = 'rules'; return render(); } return; }
-    if (t.dataset.manual) { const r = st.reqs.find(x => x.id === t.dataset.manual); drawer.close(); st.tab = 'rules'; st.rule = null; await render(); return editor({ title: r.title, requirementId: r.id, severity: 'mandatory', scope: { models: [], disciplines: [] }, select: { entities: r.entities ?? [], unknownCondition: 'insufficient' }, checks: [{ target: r.propertyRef ? { kind: 'property', level: 'any', pset: r.propertyRef.pset, name: r.propertyRef.name } : null, operator: 'not_empty', missing: 'fail' }], clarifications: [], status: 'new' }); }
-    if (t.dataset.rule) { st.rule = t.dataset.rule; st.resolutions = []; setUrl(); for (const b of body.querySelectorAll('[data-rule]')) b.classList.toggle('active', b.dataset.rule === st.rule); return editor(st.rules.find(r => r.id === st.rule)?.versions[0]); }
-    if (t.dataset.newRule !== undefined) { st.rule = null; return editor(null); }
+    if (t.dataset.draft) { if (await run(async () => { const d = await piRequest('/intel/requirements/rules/draft', { method: 'POST', body: { requirementId: t.dataset.draft } }); if (!d.drafted) throw new Error(`No rule drafted (${(CAP[d.capability]?.[1] ?? d.capability)}): ${d.reasons.join('; ')}`); st.rule = d.rule.id; }, t)) { const id = st.rule; closeDetail(); st.tab = 'rules'; await render(); return openRule(id); } return; }
+    if (t.dataset.manual) { const r = st.reqs.find(x => x.id === t.dataset.manual); closeDetail(); st.tab = 'rules'; st.rule = null; await render(); openRule(null); return editor({ title: r.title, requirementId: r.id, severity: 'mandatory', scope: { models: [], disciplines: [] }, select: { entities: r.entities ?? [], unknownCondition: 'insufficient' }, checks: [{ target: r.propertyRef ? { kind: 'property', level: 'any', pset: r.propertyRef.pset, name: r.propertyRef.name } : null, operator: 'not_empty', missing: 'fail' }], clarifications: [], status: 'new' }); }
+    if (t.dataset.rule) { st.resolutions = []; return openRule(t.dataset.rule); }
+    if (t.dataset.newRule !== undefined) { st.resolutions = []; return openRule(null); }
     if (t.dataset.newMapping !== undefined) return newMapping();
     if (t.dataset.addCond !== undefined) { const d = readEditor(); const ls = [...leaves(d.select.conditions), { target: null, operator: 'equals', value: '' }]; st.draft = { ...d, select: { ...d.select, conditions: { all: ls } } }; return editor({ ...st.draft }); }
     if (t.dataset.delCond !== undefined) { const d = readEditor(); const ls = leaves(d.select.conditions).filter((_, i) => i !== Number(t.dataset.delCond)); const { conditions, ...sel } = d.select; return editor({ ...d, select: ls.length ? { ...sel, conditions: ls.length === 1 ? ls[0] : { all: ls } } : sel }); }
@@ -370,7 +495,7 @@ export function mountRequirements({ host, app }) {
       const d = st.draft;
       await run(async () => {
         const p = await piRequest(`/intel/requirements/rules/${d.id}/preview`, { method: 'POST', body: {} });
-        body.querySelector('[data-rq="preview"]').innerHTML = `<div class="pi-alert pi-tone-info"><b>Preview, not an official result.</b> ${p2(RES, p.run.status)} · applicable ${p.run.totals.applicable}, pass ${p.run.totals.passed}, fail ${p.run.totals.failed}, insufficient ${p.run.totals.insufficient}, not applicable ${p.run.totals.notApplicable}${p.run.totals.errors ? `, errors ${p.run.totals.errors}` : ''} (${p.run.durationMs} ms)</div>
+        edRoot().querySelector('[data-rq="preview"]').innerHTML = `<div class="pi-alert pi-tone-info"><b>Preview, not an official result.</b> ${p2(RES, p.run.status)} · applicable ${p.run.totals.applicable}, pass ${p.run.totals.passed}, fail ${p.run.totals.failed}, insufficient ${p.run.totals.insufficient}, not applicable ${p.run.totals.notApplicable}${p.run.totals.errors ? `, errors ${p.run.totals.errors}` : ''} (${p.run.durationMs} ms)</div>
           <table class="pi-table"><tbody>${p.sample.slice(0, 15).map(s => `<tr><td>${esc(s.name ?? s.globalId)}</td><td>${esc(s.code)}</td><td>${p2(RES, s.result)}</td><td class="pi-small">${esc(shownValue(s))}</td><td class="pi-small">${esc(s.reason ?? '')}</td></tr>`).join('')}</tbody></table>`;
       }, t);
       return;
@@ -389,13 +514,14 @@ export function mountRequirements({ host, app }) {
     if (t.dataset.capability && t.value) {
       const note = prompt('Basis for the change (kept in the audit trail):', '');
       if (!note?.trim()) { t.value = ''; return; }
-      if (await run(() => piRequest(`/intel/requirements/requirements/${t.dataset.capability}`, { method: 'PUT', body: { capability: t.value, note } }))) { drawer.close(); return render(); }
+      if (await run(() => piRequest(`/intel/requirements/requirements/${t.dataset.capability}`, { method: 'PUT', body: { capability: t.value, note } }))) { closeDetail(); return render(); }
       return;
     }
-    if (t.dataset.review && t.value) { if (await run(() => piRequest(`/intel/requirements/requirements/${t.dataset.review}`, { method: 'PUT', body: { reviewStatus: t.value } }))) { drawer.close(); return render(); } }
+    if (t.dataset.review && t.value) { if (await run(() => piRequest(`/intel/requirements/requirements/${t.dataset.review}`, { method: 'PUT', body: { reviewStatus: t.value } }))) { closeDetail(); return render(); } }
   }
-  host.addEventListener('click', onClick);
-  host.addEventListener('change', onChange);
+  host.addEventListener('click', e => { if (!st.disposed) void onClick(e); });
+  host.addEventListener('change', e => { if (!st.disposed) void onChange(e); });
+  host.addEventListener('keydown', e => { const r = e.target.closest('tr[data-req], tr[data-rule], tr[data-result], tr[data-run]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); r.click(); } });
   void render();
-  return { destroy() { st.disposed = true; clearTimeout(st.poll); drawer.close(); st.panel?.destroy?.(); } };
+  return { destroy() { st.disposed = true; clearTimeout(st.poll); closeDetail(); dropPanel(); } };
 }

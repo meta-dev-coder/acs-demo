@@ -1,0 +1,91 @@
+/* Project Overview (UX simplification): a viewport-aware dashboard with the model as the primary visual. */
+.ov2 { display: flex; flex-direction: column; gap: 10px; min-height: calc(100vh - 80px); }
+.ov-head { display: flex; align-items: center; gap: 14px; }
+.ov-title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.ov-title h1 { margin: 0; font-size: 21px; font-weight: 650; color: var(--pi-navy); }
+.ov-meta { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--pi-text-2); flex-wrap: wrap; }
+.ov-meta .sep { width: 1px; height: 13px; background: var(--pi-outline-2); }
+.ov-head-acts { display: inline-flex; gap: 8px; align-items: center; }
+.ov-more { position: relative; } .ov-more > summary { list-style: none; cursor: pointer; } .ov-more > summary::-webkit-details-marker { display: none; }
+.ov-more-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; background: var(--pi-surface); border: 1px solid var(--pi-outline); border-radius: var(--pi-r); box-shadow: var(--pi-shadow-pop); padding: 4px; min-width: 200px; display: flex; flex-direction: column; }
+.ov-more-menu button { display: flex; gap: 8px; align-items: center; border: 0; background: none; padding: 8px 10px; text-align: left; font: 13px var(--pi-font); border-radius: var(--pi-r-sm); cursor: pointer; }
+.ov-more-menu button:hover { background: var(--pi-surface-2); }
+.ov-bar .pi-ctxbar { margin: 0; }
+.ov-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; min-height: 22px; font-size: 12.5px; }
+.ov-scope { font-weight: 600; color: var(--pi-navy); margin-right: 4px; }
+.ov-chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--pi-outline-2); background: var(--pi-primary-container); color: var(--pi-on-primary-container); border-radius: 12px; padding: 2px 8px; font: 12px var(--pi-font); cursor: pointer; }
+.ov-chip:hover { border-color: var(--pi-primary); }
+.ov-kpis .pi-kpis { margin: 0; }
+.ov-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 65fr) minmax(320px, 35fr); gap: 12px; }
+.ov-model { display: flex; flex-direction: column; min-height: 0; margin: 0; }
+.ov-mhead { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--pi-outline); flex-wrap: wrap; }
+.ov-mode button[aria-pressed="true"] { background: var(--pi-primary); color: #fff; }
+.ov-models select { font: 12.5px var(--pi-font); border: 1px solid var(--pi-outline-2); border-radius: var(--pi-r-sm); padding: 3px 6px; background: var(--pi-surface); }
+.ov-mstate { flex: 1; min-width: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--pi-text-2); flex-wrap: wrap; }
+.ov-mstate .sep { width: 1px; height: 12px; background: var(--pi-outline-2); }
+.ov-cut { display: inline-flex; align-items: center; gap: 4px; background: var(--pi-warn-c); color: var(--pi-warn); border-radius: 10px; padding: 1px 8px; }
+.ov-mtools { display: inline-flex; gap: 2px; }
+.ov-mtools .pi-icon-btn { width: 30px; height: 30px; }
+.ov-mnote { display: flex; align-items: flex-start; gap: 8px; padding: 6px 12px; font-size: 12.5px; color: var(--pi-text-2); border-bottom: 1px solid var(--pi-outline); background: var(--pi-surface-2); }
+.ov-mnote span { flex: 1; } .ov-mnote.free { background: var(--pi-warn-c); color: var(--pi-text); } .ov-mnote .pi-btn { flex: none; }
+.ov-model .ov-viewer { flex: 1; min-height: 360px; padding: 0; }
+.ov-model .ov-viewer .pi-viewer { height: 100%; min-height: 360px; border-radius: 0 0 var(--pi-r) var(--pi-r); }
+.ov-side { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.ov-attn, .ov-weekly { margin: 0; display: flex; flex-direction: column; min-height: 0; }
+.ov-attn { flex: 1 1 auto; } .ov-attn .pi-panel-head { gap: 8px; } .ov-attn .pi-panel-head h2 { flex: 1; }
+.ov-attn .pi-panel-body { overflow: auto; }
+.ov-rows { list-style: none; margin: 0; padding: 0; }
+.ov-rows li { display: flex; align-items: center; border-bottom: 1px solid var(--pi-outline); }
+.ov-rows li.located { background: var(--pi-primary-container); }
+.ov-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; border: 0; background: none; text-align: left; padding: 8px 6px 8px 14px; cursor: pointer; font: inherit; color: inherit; }
+.ov-row:hover { background: var(--pi-surface-2); }
+.ov-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ov-row-main b { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-row-main small { font-size: 12px; color: var(--pi-text-3); }
+.ov-row-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.ov-row-cnt { display: inline-flex; gap: 8px; }
+.ov-cnt { font-size: 12px; color: var(--pi-text-2); } .ov-cnt.bad { color: var(--pi-bad); font-weight: 600; } .ov-cnt.warn { color: var(--pi-warn); font-weight: 600; }
+.ov-locate { margin-right: 8px; flex: none; }
+.ov-empty { padding: 14px 16px; font-size: 13px; } .ov-empty p { margin: 6px 0 10px; color: var(--pi-text-2); }
+.ov-weekly { flex: 0 0 auto; }
+.ov-dist { display: flex; height: 22px; border-radius: 5px; overflow: hidden; gap: 1px; }
+.ov-dseg { border: 0; color: #fff; font: 600 12px var(--pi-font); cursor: pointer; min-width: 22px; }
+.ov-dseg.on { outline: 3px solid var(--pi-navy); outline-offset: -3px; }
+.ov-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0 10px; }
+.ov-legend button { border: 0; background: none; font: 12.5px var(--pi-font); color: var(--pi-text-2); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; padding: 2px 4px; border-radius: 4px; }
+.ov-legend button.on { background: var(--pi-primary-container); color: var(--pi-on-primary-container); }
+.ov-legend i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+.ov-weeks { display: grid; gap: 4px; height: 118px; align-items: end; }
+.ov-week { border: 0; background: none; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 2px; padding: 0; cursor: pointer; border-radius: 4px; }
+.ov-week:hover, .ov-week.on { background: var(--pi-surface-2); } .ov-week.on { outline: 1px solid var(--pi-primary); }
+.ov-wbar { display: flex; flex-direction: column-reverse; border-radius: 3px 3px 0 0; overflow: hidden; margin: 0 3px; min-height: 0; }
+.ov-wbar i { display: block; }
+.ov-week b { font-size: 12px; text-align: center; } .ov-week small { font-size: 10.5px; color: var(--pi-text-3); text-align: center; white-space: nowrap; overflow: hidden; }
+.ov-sources { font-size: 12.5px; color: var(--pi-text-2); }
+.ov-src > summary { list-style: none; display: flex; gap: 16px; align-items: center; cursor: pointer; flex-wrap: wrap; } .ov-src > summary::-webkit-details-marker { display: none; }
+.ov-src > summary > span { display: inline-flex; gap: 6px; align-items: center; }
+.ov-src-dl { margin-top: 8px; background: var(--pi-surface); border: 1px solid var(--pi-outline); border-radius: var(--pi-r); padding: 10px 12px; }
+
+@media (min-height: 860px) and (min-width: 1200px) { .ov2 { height: calc(100vh - 80px); } .ov-main { min-height: 0; } }
+@media (max-width: 1150px) { .ov-main { grid-template-columns: 1fr; } .ov-model .ov-viewer { min-height: 420px; } }
+.pi-ctx-more { display: inline-flex; align-items: center; } .pi-ctx-more > summary { list-style: none; cursor: pointer; } .pi-ctx-more > summary::-webkit-details-marker { display: none; }
+.pi-ctx-more > span { display: none; gap: 6px; margin-left: 6px; } .pi-ctx-more[open] > span { display: inline-flex; }
+
+/* Viewport fit (PM UX): the Overview takes exactly the available content height (header, heading, toolbar and KPIs
+   included). Before, `min-height` let the grid row grow to the right column's content, so the viewer (and its canvas)
+   extended below the window and the fitted building sat low. The model column now fills the remaining height; Needs
+   attention scrolls inside its panel; nothing makes the page taller. */
+.ov2 { height: calc(100vh - 57px); min-height: 0; gap: 8px; padding-bottom: 14px; } /* the window below the fixed 57 px header (the page wrapper has no height of its own) */
+.ov2 .ov-main { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.ov2 .ov-model { min-height: 0; overflow: hidden; }
+.ov2 .ov-model .ov-viewer, .ov2 .ov-model .ov-viewer .pi-viewer { min-height: 0; }
+.ov2 .ov-side { min-height: 0; overflow: hidden; gap: 10px; }
+.ov2 .ov-attn { flex: 1 1 0; min-height: 140px; } .ov2 .ov-attn .pi-panel-body { min-height: 0; flex: 1; }
+.ov2 .ov-weekly .pi-panel-head { padding-top: 8px; padding-bottom: 6px; } .ov2 .ov-weekly .pi-panel-body { padding-top: 6px; padding-bottom: 8px; }
+.ov2 .ov-weeks { height: 86px; } .ov2 .ov-legend { margin: 4px 0 6px; }
+.ov2 .ov-chips:empty { display: none; } .ov2 .ov-chips { margin-top: 4px; }
+.ov2 .pi-kpis.compact .pi-kpi { padding: 7px 12px; } .ov2 .pi-kpis.compact .pi-kpi-ic { width: 28px; height: 28px; }
+.ov2 .ov-mnote[hidden] { display: none; } .ov2 .ov-mnote { padding: 4px 12px; }
+.ov-fit { white-space: nowrap; }
+/* small windows: controlled page scrolling with a usable model height instead of a squeezed or clipped one */
+@media (max-height: 700px) { .ov2 { height: auto; } .ov2 .ov-main { flex: none; grid-template-rows: 460px; } }

@@ -1,0 +1,12 @@
+# Ask the Twin — first live run (development check, 2026-12-08, model claude-opus-5-5, effort medium)
+
+One conversation, Project Manager, Riverside · VTT-reconciled, My Workspace, assessment 12 Dec 2026 + 6 weeks. Recorded from the HTTP answers (headline · presentation · tools · focus / result set · latency · tokens).
+
+1. **Can we start electrical installation on Level 2?** → "Not ready: Level 2 electrical installation is blocked" (status). Tools: search_project("electrical installation level 2", activity) → investigate_activity(ACT-105). Focus ACT-105; result set = its 9 outstanding prerequisites (RV-021, RV-022, DEL-025, CL-042, CL-043, PO-101, CL-044, CL-046, AF-108). States that the two "hard clash" items are computed, unreviewed intersections that block through the required review, not confirmed clashes; data basis: ACC copy last synced 4 Dec, workflow data simulated. Actions: open ACT-105, draft recovery request, show CL-042 / CL-043 in the model (2 confirmed elements each). 17.0 s; 3 rounds; output 1,935 tokens (cache read 13,188 / write 9,669).
+2. **Why is it blocked?** → "Blocked by 6 open required prerequisites" (table, 9 rows). Tools: investigate_activity(ACT-105) — "it" resolved from the state without asking. 13.7 s.
+3. **Which of these are related to coordination?** → "4 of the 9 prerequisites are coordination findings" (table). Tools: get_coordination_findings([CL-042, CL-043, CL-044, CL-046], activity ACT-105) — "these" = the previous result set. CL-042/043 block via mandatory gates, CL-044/046 are risks; "Open" is not a review. 11.2 s.
+4. **Who is responsible for those?** → "The BIM coordinator owns all four findings" (table). Tools: get_responsibilities × 4 (parallel). Responsibility matrix basis for CL-042..044; CL-046 only from the register Owner field; contacts simulated. 11.5 s.
+5. **Draft an email to them.** → "4 editable coordination drafts prepared (not sent)" (records). Tools: prepare_draft(coordination) × 4 with activity ACT-105; To = the documented BIM coordinator contact (simulated); CC BIM manager where accountable is recorded; CL-046 without CC (no accountable role recorded). 13.8 s.
+
+Observed issue fixed after this run: the four draft buttons had the same label → they now name the record ("Open the coordination draft for CL-042").
+Also fixed after the UI test: prepare_draft read the wrong fields of the draft builder (body/to array) → it now reads message/to (string); the preview was empty before.

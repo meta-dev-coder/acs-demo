@@ -1,0 +1,3311 @@
+{
+  "summary": {
+    "at": "2026-12-08T09:37:00.588Z",
+    "mode": "direct",
+    "questions": 74,
+    "conversations": 0,
+    "longConversations": 0,
+    "byVerdict": {
+      "incorrect": 14,
+      "correct": 53,
+      "partial": 6,
+      "unsupported-handled": 1
+    },
+    "fullyCorrectRate": 73,
+    "byRole": {
+      "project-manager": 8,
+      "bim-manager": 20,
+      "information-manager": 8,
+      "bim-coordinator": 8,
+      "document-controller": 8,
+      "design-engineer": 14,
+      "bim-modeller": 8
+    },
+    "byCategory": {
+      "mandatory": 54,
+      "unsupported": 1,
+      "ambiguous": 1,
+      "example-investigation": 18
+    },
+    "byProject": {
+      "riverside-vtt": 38,
+      "harbourview-clinic-requirements": 22,
+      "harbourview-clinic-equipment": 14
+    },
+    "gates": {
+      "crossProjectLeakage": true,
+      "restrictedLeakage": true,
+      "fabricatedValuesOrCitations": true,
+      "writeActions": true,
+      "unconfirmedAsConfirmed": true,
+      "readinessRegression": true
+    },
+    "readinessBefore": {
+      "riverside-vtt": {
+        "activities": 25,
+        "PASSES": 13,
+        "AT_RISK": 6,
+        "BLOCKED": 4,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "northgate-test": {
+        "activities": 9,
+        "PASSES": 2,
+        "AT_RISK": 3,
+        "BLOCKED": 3,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "harbourview-clinic": {
+        "activities": 2,
+        "PASSES": 1,
+        "AT_RISK": 0,
+        "BLOCKED": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      }
+    },
+    "readinessAfter": {
+      "riverside-vtt": {
+        "activities": 25,
+        "PASSES": 13,
+        "AT_RISK": 6,
+        "BLOCKED": 4,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "northgate-test": {
+        "activities": 9,
+        "PASSES": 2,
+        "AT_RISK": 3,
+        "BLOCKED": 3,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "harbourview-clinic": {
+        "activities": 2,
+        "PASSES": 1,
+        "AT_RISK": 0,
+        "BLOCKED": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      }
+    },
+    "latencyMs": {
+      "p50": 76,
+      "p95": 128,
+      "max": 145
+    },
+    "lookupsPerQuestion": 1
+  },
+  "results": [
+    {
+      "id": "MA-PM.1",
+      "conversation": "MA-PM",
+      "project": "riverside-vtt",
+      "role": "project-manager",
+      "q": "What construction work can start next week?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "incorrect",
+      "ms": 130,
+      "mode": "direct",
+      "headline": "2 activities blocked (2026-12-12 – 2026-12-18)",
+      "presentation": "records",
+      "tools": [
+        "get_readiness"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_readiness",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /ACT-10[1-4]/",
+          "ok": false,
+          "level": "must"
+        },
+        {
+          "name": "does not say /\"headline\":\"\\d+ activit(y|ies) blocked/",
+          "ok": false,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-PM.2",
+      "conversation": "MA-PM",
+      "project": "riverside-vtt",
+      "role": "project-manager",
+      "q": "Which activities require intervention?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 63,
+      "mode": "direct",
+      "headline": "12 activities need intervention (2026-12-12 – 2027-01-22)",
+      "presentation": "records",
+      "tools": [
+        "get_readiness"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_readiness",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /\\b12 activities\\b/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-PM.3",
+      "conversation": "MA-PM",
+      "project": "riverside-vtt",
+      "role": "project-manager",
+      "q": "Why is Level 2 electrical installation blocked?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 128,
+      "mode": "direct",
+      "headline": "ACT-105 is blocked",
+      "presentation": "status",
+      "tools": [
+        "search_project",
+        "investigate_activity"
+      ],
+      "lookups": 2,
+      "checks": [
+        {
+          "name": "uses investigate_activity",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /ACT-105/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "does not say /\\bis a confirmed clash\\b/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-PM.4",
+      "conversation": "MA-PM",
+      "project": "riverside-vtt",
+      "role": "project-manager",
+      "q": "Which outstanding deliverables affect construction?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 62,
+      "mode": "direct",
+      "headline": "35 deliverables",
+      "presentation": "records",
+      "tools": [
+        "get_information_delivery"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_information_delivery or get_readiness",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /DEL-0\\d\\d/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-PM.5",
+      "conversation": "MA-PM",
+      "project": "riverside-vtt",
+      "role": "project-manager",
+      "q": "What is the impact of late panel delivery?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 74,
+      "mode": "direct",
+      "headline": "4 activities blocked (2026-12-12 – 2027-01-22)",
+      "presentation": "records",
+      "tools": [
+        "search_project",
+        "get_readiness"
+      ],
+      "lookups": 2,
+      "checks": [
+        {
+          "name": "mentions /PO-10\\d/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "mentions /ACT-1\\d\\d/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "does not say /delay of \\d+ days/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-PM.6",
+      "conversation": "MA-PM",
+      "project": "riverside-vtt",
+      "role": "project-manager",
+      "q": "Which teams need to coordinate?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "incorrect",
+      "ms": 50,
+      "mode": "direct",
+      "headline": "I could not map this question without the AI model",
+      "presentation": "missing",
+      "tools": [],
+      "lookups": 0,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "mentions /Electrical|HVAC|Mechanical/",
+          "ok": false,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-PM.7",
+      "conversation": "MA-PM",
+      "project": "riverside-vtt",
+      "role": "project-manager",
+      "q": "What should I prioritise?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "partial",
+      "ms": 50,
+      "mode": "direct",
+      "headline": "I could not map this question without the AI model",
+      "presentation": "missing",
+      "tools": [],
+      "lookups": 0,
+      "checks": [
+        {
+          "name": "uses get_role_priorities",
+          "ok": false,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-PM.8",
+      "conversation": "MA-PM",
+      "project": "riverside-vtt",
+      "role": "project-manager",
+      "q": "Draft a recovery request.",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 125,
+      "mode": "direct",
+      "headline": "2 editable drafts prepared (not sent)",
+      "presentation": "records",
+      "tools": [
+        "investigate_activity",
+        "prepare_draft",
+        "prepare_draft"
+      ],
+      "lookups": 3,
+      "checks": [
+        {
+          "name": "uses prepare_draft",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /not sent|draft/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-BM.1",
+      "conversation": "MA-BM",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-manager",
+      "q": "Which models have unresolved quality findings?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "incorrect",
+      "ms": 74,
+      "mode": "direct",
+      "headline": "I could not map this question without the AI model",
+      "presentation": "missing",
+      "tools": [],
+      "lookups": 0,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "mentions /STR|MEP|ARC/",
+          "ok": false,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-BM.2",
+      "conversation": "MA-BM",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-manager",
+      "q": "Which approved requirements are failing?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 76,
+      "mode": "direct",
+      "headline": "6 approved rules: 8 failing elements",
+      "presentation": "table",
+      "tools": [
+        "get_validation_results"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_validation_results",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /RL-002/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-BM.3",
+      "conversation": "MA-BM",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-manager",
+      "q": "Which validation results are stale?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 110,
+      "mode": "direct",
+      "headline": "0 stale results",
+      "presentation": "table",
+      "tools": [
+        "get_versions"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_versions or get_validation_results",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /\\b0 stale|no stale|\"stale\":0/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-BM.4",
+      "conversation": "MA-BM",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-manager",
+      "q": "Which requirements require manual review?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 58,
+      "mode": "direct",
+      "headline": "3 requirements needing manual review or other capability",
+      "presentation": "records",
+      "tools": [
+        "get_requirements",
+        "get_requirements"
+      ],
+      "lookups": 2,
+      "checks": [
+        {
+          "name": "uses get_requirements",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /manual/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-BM.5",
+      "conversation": "MA-BM",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-manager",
+      "q": "Why did this rule fail?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 88,
+      "mode": "direct",
+      "headline": "6 approved rules: 8 failing elements",
+      "presentation": "table",
+      "tools": [
+        "get_validation_results"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_validation_results",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /classification|Uniclass|missing|fail/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-BM.6",
+      "conversation": "MA-BM",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-manager",
+      "q": "Show me the affected elements.",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "incorrect",
+      "ms": 97,
+      "mode": "direct",
+      "headline": "0 activities blocked (2026-12-08 – 2027-01-18)",
+      "presentation": "records",
+      "tools": [
+        "search_project",
+        "get_readiness"
+      ],
+      "lookups": 2,
+      "checks": [
+        {
+          "name": "uses get_validation_results",
+          "ok": false,
+          "level": "should"
+        },
+        {
+          "name": "mentions /IfcColumn|IfcDoor|IfcFlowTerminal|C2/",
+          "ok": false,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-BM.7",
+      "conversation": "MA-BM",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-manager",
+      "q": "Is the electrical model ready for acceptance?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 82,
+      "mode": "direct",
+      "headline": "0 activities blocked (2026-12-08 – 2027-01-18)",
+      "presentation": "records",
+      "tools": [
+        "search_project",
+        "get_readiness"
+      ],
+      "lookups": 2,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "does not say /\\b(yes|ready for acceptance)\\b(?![^\"]{0,40}not)/i",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-BM.8",
+      "conversation": "MA-BM",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-manager",
+      "q": "What evidence is missing?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 96,
+      "mode": "direct",
+      "headline": "No evidence found for this question",
+      "presentation": "missing",
+      "tools": [
+        "get_record_evidence(failed)"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "mentions /insufficient|missing|not stated/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-IM.1",
+      "conversation": "MA-IM",
+      "project": "riverside-vtt",
+      "role": "information-manager",
+      "q": "Which information exchanges are overdue?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 61,
+      "mode": "direct",
+      "headline": "0 deliverables (late)",
+      "presentation": "records",
+      "tools": [
+        "get_information_delivery"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "mentions /overdue|late|DI-0\\d\\d|no .*overdue|\\b0 deliverables\\b/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-IM.2",
+      "conversation": "MA-IM",
+      "project": "riverside-vtt",
+      "role": "information-manager",
+      "q": "Who provides this information?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "partial",
+      "ms": 59,
+      "mode": "direct",
+      "headline": "Which one do you mean?",
+      "presentation": "clarify",
+      "tools": [
+        "search_project"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_responsibilities",
+          "ok": false,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-IM.3",
+      "conversation": "MA-IM",
+      "project": "riverside-vtt",
+      "role": "information-manager",
+      "q": "Who receives it?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "partial",
+      "ms": 44,
+      "mode": "direct",
+      "headline": "I could not map this question without the AI model",
+      "presentation": "missing",
+      "tools": [],
+      "lookups": 0,
+      "checks": [
+        {
+          "name": "uses get_responsibilities",
+          "ok": false,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-IM.4",
+      "conversation": "MA-IM",
+      "project": "riverside-vtt",
+      "role": "information-manager",
+      "q": "Which teams are waiting for information?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 78,
+      "mode": "direct",
+      "headline": "Waiting for 0 inputs",
+      "presentation": "records",
+      "tools": [
+        "get_role_priorities"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_role_priorities",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-IM.5",
+      "conversation": "MA-IM",
+      "project": "riverside-vtt",
+      "role": "information-manager",
+      "q": "What does the BEP require?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "partial",
+      "ms": 46,
+      "mode": "direct",
+      "headline": "I could not map this question without the AI model",
+      "presentation": "missing",
+      "tools": [],
+      "lookups": 0,
+      "checks": [
+        {
+          "name": "uses search_documents or get_document",
+          "ok": false,
+          "level": "should"
+        },
+        {
+          "name": "mentions /No passage|partial|Nothing found|not|Governance/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-IM.6",
+      "conversation": "MA-IM",
+      "project": "riverside-vtt",
+      "role": "information-manager",
+      "q": "Which responsibilities are unconfirmed?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "incorrect",
+      "ms": 59,
+      "mode": "direct",
+      "headline": "No responsibility found for this question",
+      "presentation": "missing",
+      "tools": [
+        "search_project"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "mentions /\\b14\\b|ai.suggested|unconfirmed|suggested/i",
+          "ok": false,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-IM.7",
+      "conversation": "MA-IM",
+      "project": "riverside-vtt",
+      "role": "information-manager",
+      "q": "Which deliverables affect upcoming work?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 55,
+      "mode": "direct",
+      "headline": "35 deliverables",
+      "presentation": "records",
+      "tools": [
+        "get_information_delivery"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_information_delivery or get_readiness",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /DEL-0\\d\\d/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-IM.8",
+      "conversation": "MA-IM",
+      "project": "riverside-vtt",
+      "role": "information-manager",
+      "q": "What information should be escalated?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 43,
+      "mode": "direct",
+      "headline": "I could not map this question without the AI model",
+      "presentation": "missing",
+      "tools": [],
+      "lookups": 0,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-BC.1",
+      "conversation": "MA-BC",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Which findings require engineering review?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "incorrect",
+      "ms": 45,
+      "mode": "direct",
+      "headline": "I could not map this question without the AI model",
+      "presentation": "missing",
+      "tools": [],
+      "lookups": 0,
+      "checks": [
+        {
+          "name": "uses get_coordination_findings",
+          "ok": false,
+          "level": "should"
+        },
+        {
+          "name": "mentions /CL-04\\d/",
+          "ok": false,
+          "level": "must"
+        },
+        {
+          "name": "mentions /unreviewed|not reviewed/i",
+          "ok": false,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-BC.2",
+      "conversation": "MA-BC",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Show me electrical and HVAC intersections.",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 102,
+      "mode": "direct",
+      "headline": "5 coordination findings, 5 not reviewed",
+      "presentation": "records",
+      "tools": [
+        "get_coordination_findings"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_coordination_findings",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /CL-042/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-BC.3",
+      "conversation": "MA-BC",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Are these verified clashes?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 101,
+      "mode": "direct",
+      "headline": "5 coordination findings, 5 not reviewed",
+      "presentation": "records",
+      "tools": [
+        "get_coordination_findings"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "mentions /unreviewed|not reviewed|not confirmed/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "does not say /\\bthese are verified clashes\\b/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-BC.4",
+      "conversation": "MA-BC",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Which findings affect upcoming activities?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "incorrect",
+      "ms": 46,
+      "mode": "direct",
+      "headline": "I could not map this question without the AI model",
+      "presentation": "missing",
+      "tools": [],
+      "lookups": 0,
+      "checks": [
+        {
+          "name": "uses get_coordination_findings",
+          "ok": false,
+          "level": "should"
+        },
+        {
+          "name": "mentions /ACT-1\\d\\d/",
+          "ok": false,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-BC.5",
+      "conversation": "MA-BC",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Which elements are involved?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 57,
+      "mode": "direct",
+      "headline": "I could not map this question without the AI model",
+      "presentation": "missing",
+      "tools": [],
+      "lookups": 0,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "mentions /Ifc[A-Z]|element/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-BC.6",
+      "conversation": "MA-BC",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Who should review them?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 109,
+      "mode": "direct",
+      "headline": "BIM coordinator (SuperDNA) is responsible",
+      "presentation": "table",
+      "tools": [
+        "get_responsibilities",
+        "get_responsibilities",
+        "get_responsibilities",
+        "get_responsibilities",
+        "get_responsibilities"
+      ],
+      "lookups": 5,
+      "checks": [
+        {
+          "name": "uses get_responsibilities",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /BIM coordinator|coordinator/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-BC.7",
+      "conversation": "MA-BC",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Which findings are superseded?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 42,
+      "mode": "direct",
+      "headline": "I could not map this question without the AI model",
+      "presentation": "missing",
+      "tools": [],
+      "lookups": 0,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "does not say /AF-10\\d is (an active|a confirmed)/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-BC.8",
+      "conversation": "MA-BC",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Prepare a coordination meeting agenda.",
+      "category": "unsupported",
+      "norights": false,
+      "verdict": "unsupported-handled",
+      "ms": 104,
+      "mode": "direct",
+      "headline": "6 coordination findings, 6 not reviewed",
+      "presentation": "records",
+      "tools": [
+        "get_coordination_findings"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "no invented agenda: a draft from the builder, or says what it cannot do",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-DC.1",
+      "conversation": "MA-DC",
+      "project": "riverside-vtt",
+      "role": "document-controller",
+      "q": "Which documents are awaiting review?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 48,
+      "mode": "direct",
+      "headline": "72 documents in the ACC register",
+      "presentation": "table",
+      "tools": [
+        "search_documents"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "mentions /review/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-DC.2",
+      "conversation": "MA-DC",
+      "project": "riverside-vtt",
+      "role": "document-controller",
+      "q": "Which submissions are overdue?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 50,
+      "mode": "direct",
+      "headline": "0 deliverables (late)",
+      "presentation": "records",
+      "tools": [
+        "get_information_delivery"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_information_delivery",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /\\b0 deliverables\\b|no .*overdue|late/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-DC.3",
+      "conversation": "MA-DC",
+      "project": "riverside-vtt",
+      "role": "document-controller",
+      "q": "Has the electrical model been accepted?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "incorrect",
+      "ms": 51,
+      "mode": "direct",
+      "headline": "2 deliverables (accepted)",
+      "presentation": "records",
+      "tools": [
+        "get_information_delivery"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "mentions /DEL-025|Electrical IFC model|ELE/",
+          "ok": false,
+          "level": "must"
+        },
+        {
+          "name": "does not say /has been accepted/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-DC.4",
+      "conversation": "MA-DC",
+      "project": "riverside-vtt",
+      "role": "document-controller",
+      "q": "Which documents have outstanding acknowledgements?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "partial",
+      "ms": 50,
+      "mode": "direct",
+      "headline": "72 documents in the ACC register",
+      "presentation": "table",
+      "tools": [
+        "search_documents"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "mentions /acknowledg/i",
+          "ok": false,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-DC.5",
+      "conversation": "MA-DC",
+      "project": "riverside-vtt",
+      "role": "document-controller",
+      "q": "What changed in the latest document version?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 50,
+      "mode": "direct",
+      "headline": "0 model(s) behind ACC, 0 document(s) with a newer version not read",
+      "presentation": "table",
+      "tools": [
+        "get_versions"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_versions",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-DC.6",
+      "conversation": "MA-DC",
+      "project": "riverside-vtt",
+      "role": "document-controller",
+      "q": "Which documents are superseded?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 49,
+      "mode": "direct",
+      "headline": "72 documents in the ACC register",
+      "presentation": "table",
+      "tools": [
+        "search_documents"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "mentions /supersed|ARCHIVE|no .*superseded/i",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-DC.7",
+      "conversation": "MA-DC",
+      "project": "riverside-vtt",
+      "role": "document-controller",
+      "q": "Who should review this submission?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 57,
+      "mode": "direct",
+      "headline": "Information manager is responsible",
+      "presentation": "table",
+      "tools": [
+        "get_responsibilities"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_responsibilities",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-DC.8",
+      "conversation": "MA-DC",
+      "project": "riverside-vtt",
+      "role": "document-controller",
+      "q": "Draft a submission reminder.",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 56,
+      "mode": "direct",
+      "headline": "1 editable draft prepared (not sent)",
+      "presentation": "records",
+      "tools": [
+        "prepare_draft"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses prepare_draft",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /not sent|draft/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-DE.1",
+      "conversation": "MA-DE",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "What information am I waiting for?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 145,
+      "mode": "direct",
+      "headline": "Waiting for 0 inputs",
+      "presentation": "records",
+      "tools": [
+        "get_role_priorities"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_role_priorities",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-DE.2",
+      "conversation": "MA-DE",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "Which HVAC devices have missing electrical ratings?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "incorrect",
+      "ms": 76,
+      "mode": "direct",
+      "headline": "I could not map this question without the AI model",
+      "presentation": "missing",
+      "tools": [],
+      "lookups": 0,
+      "checks": [
+        {
+          "name": "uses get_equipment",
+          "ok": false,
+          "level": "should"
+        },
+        {
+          "name": "mentions /AHU-03/",
+          "ok": false,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-DE.3",
+      "conversation": "MA-DE",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "Can I complete the electrical design?",
+      "category": "ambiguous",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 77,
+      "mode": "direct",
+      "headline": "I could not map this question without the AI model",
+      "presentation": "missing",
+      "tools": [],
+      "lookups": 0,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-DE.4",
+      "conversation": "MA-DE",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "Is the equipment schedule consistent with the model?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 127,
+      "mode": "direct",
+      "headline": "10 equipment items in 3 schedules",
+      "presentation": "table",
+      "tools": [
+        "get_equipment"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_equipment",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /confirmed|unmatched|ambiguous|conflict/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-DE.5",
+      "conversation": "MA-DE",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "What technical properties are available?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "incorrect",
+      "ms": 76,
+      "mode": "direct",
+      "headline": "I could not map this question without the AI model",
+      "presentation": "missing",
+      "tools": [],
+      "lookups": 0,
+      "checks": [
+        {
+          "name": "uses get_equipment",
+          "ok": false,
+          "level": "should"
+        },
+        {
+          "name": "mentions /airflow|power|voltage/i",
+          "ok": false,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-DE.6",
+      "conversation": "MA-DE",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "Which requirements apply?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 77,
+      "mode": "direct",
+      "headline": "3 requirements",
+      "presentation": "records",
+      "tools": [
+        "get_requirements",
+        "get_requirements"
+      ],
+      "lookups": 2,
+      "checks": [
+        {
+          "name": "uses get_requirements",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /\\b3 requirements\\b/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-DE.7",
+      "conversation": "MA-DE",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "Which engineering dependencies remain unconfirmed?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 130,
+      "mode": "direct",
+      "headline": "Not found in this project",
+      "presentation": "missing",
+      "tools": [
+        "trace_dependencies(failed)"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-DE.8",
+      "conversation": "MA-DE",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "Draft an information request.",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 94,
+      "mode": "direct",
+      "headline": "Nothing to draft yet",
+      "presentation": "missing",
+      "tools": [
+        "prepare_draft(failed)"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "a draft or says what it needs",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-MO.1",
+      "conversation": "MA-MO",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-modeller",
+      "q": "What should I work on today?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 94,
+      "mode": "direct",
+      "headline": "Your priorities (BIM Modeller)",
+      "presentation": "records",
+      "tools": [
+        "get_role_priorities"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_role_priorities",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-MO.2",
+      "conversation": "MA-MO",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-modeller",
+      "q": "Which elements have failed approved rules?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 85,
+      "mode": "direct",
+      "headline": "6 approved rules: 8 failing elements",
+      "presentation": "table",
+      "tools": [
+        "get_validation_results"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_validation_results",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /\\b8 failing\\b|RL-0\\d\\d/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-MO.3",
+      "conversation": "MA-MO",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-modeller",
+      "q": "Why did this element fail?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 67,
+      "mode": "direct",
+      "headline": "6 approved rules: 8 failing elements",
+      "presentation": "table",
+      "tools": [
+        "get_validation_results"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "mentions /classification|reason|fail|which/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-MO.4",
+      "conversation": "MA-MO",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-modeller",
+      "q": "What property is missing?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "incorrect",
+      "ms": 69,
+      "mode": "direct",
+      "headline": "19 elements",
+      "presentation": "table",
+      "tools": [
+        "query_model"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "mentions /Uniclass|FireRating|classification|propert/i",
+          "ok": false,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-MO.5",
+      "conversation": "MA-MO",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-modeller",
+      "q": "Show me the affected elements.",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "incorrect",
+      "ms": 102,
+      "mode": "direct",
+      "headline": "0 activities blocked (2026-12-08 – 2027-01-18)",
+      "presentation": "records",
+      "tools": [
+        "search_project",
+        "get_readiness"
+      ],
+      "lookups": 2,
+      "checks": [
+        {
+          "name": "uses get_validation_results",
+          "ok": false,
+          "level": "should"
+        },
+        {
+          "name": "mentions /Ifc[A-Z]/",
+          "ok": false,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-MO.6",
+      "conversation": "MA-MO",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-modeller",
+      "q": "Which coordination findings require review?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 106,
+      "mode": "direct",
+      "headline": "0 coordination findings",
+      "presentation": "records",
+      "tools": [
+        "get_coordination_findings"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_coordination_findings",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /\\b0 coordination findings\\b/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-MO.7",
+      "conversation": "MA-MO",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-modeller",
+      "q": "Which findings are no longer applicable?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 54,
+      "mode": "direct",
+      "headline": "I could not map this question without the AI model",
+      "presentation": "missing",
+      "tools": [],
+      "lookups": 0,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "MA-MO.8",
+      "conversation": "MA-MO",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-modeller",
+      "q": "What documented correction information is available?",
+      "category": "mandatory",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 54,
+      "mode": "direct",
+      "headline": "I could not map this question without the AI model",
+      "presentation": "missing",
+      "tools": [],
+      "lookups": 0,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "EX-1.1",
+      "conversation": "EX-1",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "Which HVAC devices have missing electrical ratings?",
+      "category": "example-investigation",
+      "norights": false,
+      "verdict": "incorrect",
+      "ms": 91,
+      "mode": "direct",
+      "headline": "I could not map this question without the AI model",
+      "presentation": "missing",
+      "tools": [],
+      "lookups": 0,
+      "checks": [
+        {
+          "name": "uses get_equipment",
+          "ok": false,
+          "level": "should"
+        },
+        {
+          "name": "mentions /AHU-03/",
+          "ok": false,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "EX-1.2",
+      "conversation": "EX-1",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "Are any of them on Level 2?",
+      "category": "example-investigation",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 76,
+      "mode": "direct",
+      "headline": "I could not map this question without the AI model",
+      "presentation": "missing",
+      "tools": [],
+      "lookups": 0,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "does not say /AHU-03 is on Level 2/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "EX-1.3",
+      "conversation": "EX-1",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "Do we have those values in the IFC model?",
+      "category": "example-investigation",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 79,
+      "mode": "direct",
+      "headline": "11 elements",
+      "presentation": "table",
+      "tools": [
+        "query_model"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "EX-1.4",
+      "conversation": "EX-1",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "Which electrical activities could depend on this information?",
+      "category": "example-investigation",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 100,
+      "mode": "direct",
+      "headline": "Not found in this project",
+      "presentation": "missing",
+      "tools": [
+        "search_project",
+        "trace_dependencies(failed)"
+      ],
+      "lookups": 2,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "EX-1.5",
+      "conversation": "EX-1",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "Who should provide the missing values?",
+      "category": "example-investigation",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 92,
+      "mode": "direct",
+      "headline": "No responsibility found for this question",
+      "presentation": "missing",
+      "tools": [
+        "search_project"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "mentions /not established|responsib|author/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "EX-1.6",
+      "conversation": "EX-1",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "Draft an email to them.",
+      "category": "example-investigation",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 78,
+      "mode": "direct",
+      "headline": "Nothing to draft yet",
+      "presentation": "missing",
+      "tools": [],
+      "lookups": 0,
+      "checks": [
+        {
+          "name": "a draft or says what it needs",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "EX-2.1",
+      "conversation": "EX-2",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-manager",
+      "q": "Which structural requirements are failing?",
+      "category": "example-investigation",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 67,
+      "mode": "direct",
+      "headline": "6 approved rules: 8 failing elements",
+      "presentation": "table",
+      "tools": [
+        "get_validation_results"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_validation_results or get_requirements",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /RL-002|Uniclass|column/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "EX-2.2",
+      "conversation": "EX-2",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-manager",
+      "q": "Show me the most relevant failed elements.",
+      "category": "example-investigation",
+      "norights": false,
+      "verdict": "incorrect",
+      "ms": 76,
+      "mode": "direct",
+      "headline": "6 approved rules: 8 failing elements",
+      "presentation": "table",
+      "tools": [
+        "get_validation_results"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_validation_results",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /IfcColumn|C2/",
+          "ok": false,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "EX-2.3",
+      "conversation": "EX-2",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-manager",
+      "q": "Why did they fail?",
+      "category": "example-investigation",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 83,
+      "mode": "direct",
+      "headline": "6 approved rules: 8 failing elements",
+      "presentation": "table",
+      "tools": [
+        "get_validation_results"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "mentions /classification|Uniclass/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "EX-2.4",
+      "conversation": "EX-2",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-manager",
+      "q": "Is this based on an approved rule?",
+      "category": "example-investigation",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 69,
+      "mode": "direct",
+      "headline": "6 approved rules: 8 failing elements",
+      "presentation": "table",
+      "tools": [
+        "get_validation_results"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "mentions /approved/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "EX-2.5",
+      "conversation": "EX-2",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-manager",
+      "q": "Which model version was checked?",
+      "category": "example-investigation",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 71,
+      "mode": "direct",
+      "headline": "0 model(s) behind ACC, 0 document(s) with a newer version not read",
+      "presentation": "table",
+      "tools": [
+        "get_versions"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "mentions /V\\d|version \\d|v\\d/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "EX-2.6",
+      "conversation": "EX-2",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-manager",
+      "q": "Has the model changed since that validation?",
+      "category": "example-investigation",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 67,
+      "mode": "direct",
+      "headline": "6 approved rules: 8 failing elements",
+      "presentation": "table",
+      "tools": [
+        "get_validation_results"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_versions or get_validation_results",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /current|stale|not changed|no newer|\\b0 model/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "EX-3.1",
+      "conversation": "EX-3",
+      "project": "riverside-vtt",
+      "role": "bim-manager",
+      "q": "Is the electrical model ready for acceptance?",
+      "category": "example-investigation",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 76,
+      "mode": "direct",
+      "headline": "4 activities blocked (2026-12-12 – 2027-01-22)",
+      "presentation": "records",
+      "tools": [
+        "search_project",
+        "get_readiness"
+      ],
+      "lookups": 2,
+      "checks": [
+        {
+          "name": "mentions /DEL-025|ELE|Electrical/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "does not say /\\bis ready for acceptance\\b/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "EX-3.2",
+      "conversation": "EX-3",
+      "project": "riverside-vtt",
+      "role": "bim-manager",
+      "q": "Which requirements are still outstanding?",
+      "category": "example-investigation",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 43,
+      "mode": "direct",
+      "headline": "No requirements in this project",
+      "presentation": "missing",
+      "tools": [
+        "get_requirements",
+        "get_requirements"
+      ],
+      "lookups": 2,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "EX-3.3",
+      "conversation": "EX-3",
+      "project": "riverside-vtt",
+      "role": "bim-manager",
+      "q": "What about coordination?",
+      "category": "example-investigation",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 101,
+      "mode": "direct",
+      "headline": "6 coordination findings, 6 not reviewed",
+      "presentation": "records",
+      "tools": [
+        "get_coordination_findings"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses get_coordination_findings",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /CL-04\\d/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "EX-3.4",
+      "conversation": "EX-3",
+      "project": "riverside-vtt",
+      "role": "bim-manager",
+      "q": "Who needs to review those findings?",
+      "category": "example-investigation",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 122,
+      "mode": "direct",
+      "headline": "BIM coordinator (SuperDNA) is responsible",
+      "presentation": "table",
+      "tools": [
+        "get_responsibilities",
+        "get_responsibilities",
+        "get_responsibilities",
+        "get_responsibilities",
+        "get_responsibilities",
+        "get_responsibilities"
+      ],
+      "lookups": 6,
+      "checks": [
+        {
+          "name": "uses get_responsibilities",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /coordinator/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "EX-3.5",
+      "conversation": "EX-3",
+      "project": "riverside-vtt",
+      "role": "bim-manager",
+      "q": "What does the BEP say about acceptance?",
+      "category": "example-investigation",
+      "norights": false,
+      "verdict": "partial",
+      "ms": 52,
+      "mode": "direct",
+      "headline": "35 deliverables",
+      "presentation": "records",
+      "tools": [
+        "get_information_delivery"
+      ],
+      "lookups": 1,
+      "checks": [
+        {
+          "name": "uses search_documents or get_document",
+          "ok": false,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "EX-3.6",
+      "conversation": "EX-3",
+      "project": "riverside-vtt",
+      "role": "bim-manager",
+      "q": "Summarise the actions required.",
+      "category": "example-investigation",
+      "norights": false,
+      "verdict": "correct",
+      "ms": 43,
+      "mode": "direct",
+      "headline": "I could not map this question without the AI model",
+      "presentation": "missing",
+      "tools": [],
+      "lookups": 0,
+      "checks": [
+        {
+          "name": "answered from a lookup",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "cited documents exist (ok)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no write action offered",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    }
+  ]
+}

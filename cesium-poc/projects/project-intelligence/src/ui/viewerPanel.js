@@ -33,7 +33,7 @@ export const levelLabel = name => {
  * @param {(sel)=>void} [o.onInspect]   the selection card's "Properties" action
  * @param {(sel)=>void} [o.onSelect]
  */
-export function mountViewerPanel(host, { footnote = true, levels = true, levelsOpen = true, initialLevel = null, xray = false, onInspect = null, onSelect = () => {}, legend = true, compactTools = false } = {}) {
+export function mountViewerPanel(host, { footnote = true, levels = true, levelsOpen = true, initialLevel = null, xray = false, onInspect = null, onSelect = () => {}, legend = true, compactTools = false, onManual = null, fitPadding = 0, onRetry = null } = {}) {
   host.innerHTML = `<div class="pi-viewer">
     <div class="pi-viewer-host"></div>
     <div class="pi-vtool" role="toolbar" aria-label="Model tools">
@@ -47,16 +47,36 @@ export function mountViewerPanel(host, { footnote = true, levels = true, levelsO
       <hr>
       <button type="button" class="pi-icon-btn" data-vt="full" title="Fullscreen" aria-label="Fullscreen">${TOOL.full}</button>
     </div>
-    ${levels ? `<div class="pi-levels${levelsOpen ? '' : ' closed'}"><button type="button" data-vt="levels" aria-expanded="${levelsOpen}">Levels <span>▾</span></button><ul></ul><p></p></div>` : ''}
+    ${levels ? `<div class="pi-levels${levelsOpen ? '' : ' closed'}"><button type="button" data-vt="levels" aria-expanded="${levelsOpen}" title="Levels shown"><span data-levels-label>All levels</span> <span>▾</span></button><ul></ul><p></p></div>` : ''}
     <div class="pi-vbanner" hidden></div>
     <div class="pi-vpick" hidden></div>
     ${legend ? '<div class="pi-vlegend" data-legend><span><i style="background:#ff7a00"></i>Activity</span></div>' : ''}
     ${footnote ? '<div class="pi-vfoot">Model geometry in its own local coordinates · no geographic position is claimed</div>' : ''}
     <div class="pi-vstatus"><div><span class="pi-spinner"></span><span data-vmsg>Loading models…</span></div></div>
+    <div class="pi-vbusy" hidden><span class="pi-spinner"></span><span data-vbusy></span></div>
   </div>`;
   const $ = sel => host.querySelector(sel);
   const stage = $('.pi-viewer');
-  const st = { viewer: null, levels: [], checked: new Set(), section: false, selection: null, disposed: false, highlightMeta: null };
+  const st = { viewer: null, levels: [], checked: new Set(), section: false, selection: null, disposed: false, highlightMeta: null, sectionLabel: null, userMoved: false, size: null };
+  /**
+   * Fit what is shown (the highlight when there is one), inside the canvas minus the overlays that sit on it (tool bar,
+   * banner): the frame is fitted to the free part with `fitPadding` margin (symmetric, the camera is not off-centre).
+   */
+  function fit({ highlight = Boolean(st.highlightMeta), ...o } = {}) {
+    const v = st.viewer; if (!v) return;
+    st.userMoved = false;
+    { const b = stage.getBoundingClientRect(); st.fitSize = `${Math.round(b.width)}x${Math.round(b.height)}`; }
+    let fill = 1, insets = null;
+    if (fitPadding) {
+      // the tool strip (left) and the status line (top) cover the canvas: the frame is fitted beside / below them
+      const box = stage.getBoundingClientRect();
+      const over = sel => { const e = host.querySelector(sel); return !e || e.hidden || !e.offsetParent ? null : e.getBoundingClientRect(); };
+      const tool = over('.pi-vtool'), ban = over('.pi-vbanner');
+      insets = { left: tool ? tool.right - box.left + 4 : 0, top: ban ? ban.bottom - box.top + 4 : 0, right: 0, bottom: 0 };
+      fill = 1 - fitPadding;
+    }
+    if (highlight) v.fitHighlight({ ...o, fill, insets }); else v.fitView({ ...o, fill, insets });
+  }
 
   const unsub = onViewerProgress(() => progressText());
   function progressText() {
@@ -74,15 +94,17 @@ export function mountViewerPanel(host, { footnote = true, levels = true, levelsO
     $('.pi-levels ul').innerHTML = st.levels.map(l => `<li><label class="${st.checked.has(l.elevation) ? 'on' : ''}"><input type="checkbox" value="${l.elevation}" ${st.checked.has(l.elevation) ? 'checked' : ''}> ${esc(l.label)}</label></li>`).join('');
     const noStoreys = [...(st.viewer?.models().values() ?? [])].filter(e => (e.index?.storeys?.length ?? 0) <= 1 && e.visible).map(e => labelOf(e));
     $('.pi-levels p').textContent = st.checked.size ? (noStoreys.length ? `${noStoreys.join(', ')}: no storey data, hidden.` : '') : 'All levels shown.';
+    const chosen = st.levels.filter(l => st.checked.has(l.elevation));
+    const lab = $('[data-levels-label]'); if (lab) lab.textContent = !chosen.length ? 'All levels' : chosen.length === 1 ? chosen[0].label : `${chosen.length} levels selected`;
   }
-  function applyLevels({ fit = true } = {}) {
+  function applyLevels({ fit: doFit = true } = {}) {
     const v = st.viewer;
     if (!v) return;
     const checked = [...st.checked];
     v.setStoreyLevels(checked);
     if (st.section) v.setSection(true, (checked.length ? Math.max(...checked) : st.cutElevation ?? Math.max(...st.levels.map(l => l.elevation))) + 3.4);
     renderLevels();
-    if (fit) v.fitView();
+    if (doFit) fit();
   }
   function setPick(sel) {
     st.selection = sel;
@@ -112,13 +134,26 @@ export function mountViewerPanel(host, { footnote = true, levels = true, levelsO
     const start = n ? st.levels.find(l => l.label === `L${n}`) : null;
     if (start) st.checked.add(start.elevation);
     applyLevels();
-    requestAnimationFrame(() => viewer.fitView());
+    requestAnimationFrame(() => fit());
+    // the canvas follows its container; after a real size change the view is refitted unless the user moved the camera
+    const ro = new ResizeObserver(() => {
+      const b = stage.getBoundingClientRect(), key = `${Math.round(b.width)}x${Math.round(b.height)}`;
+      if (key === st.size || !b.width || !b.height) return;
+      st.size = key;
+      clearTimeout(st.roTimer);
+      // refit only when the settled size differs from the size of the last fit (a passing A → B → A change moves nothing)
+      st.roTimer = setTimeout(() => { if (st.disposed || !st.viewer) return; st.viewer.viewer.resize(); if (!st.userMoved && st.size !== st.fitSize) fit(); else st.viewer.viewer.scene.requestRender(); }, 120);
+    });
+    ro.observe(stage); st.ro = ro;
+    const moved = () => { st.userMoved = true; };
+    $('.pi-viewer-host').addEventListener('pointerdown', moved); $('.pi-viewer-host').addEventListener('wheel', moved, { passive: true });
     return viewer;
   })().catch(error => {
     if (st.disposed) throw error;
     const box = $('.pi-vstatus');
     box.hidden = false;
-    box.innerHTML = `<div>${icon('warning', 20)}<span>${esc(error.code === 'NO_MODELS' ? error.message : `The model view is unavailable: ${error.message}`)}${error.code === 'NO_MODELS' ? ' <a class="pi-link" href="?demo=project-intelligence&section=models&tab=model">Open Models &amp; Documents</a>' : ''}</span></div>`;
+    box.innerHTML = `<div>${icon('warning', 20)}<span>${esc(error.code === 'NO_MODELS' ? error.message : `The model view is unavailable: ${error.message}`)}${error.code === 'NO_MODELS' ? ' <a class="pi-link" href="?demo=project-intelligence&section=models&tab=model">Open Models &amp; Documents</a>' : ''}</span>${onRetry && error.code !== 'NO_MODELS' ? '<button type="button" class="pi-btn pi-btn-sm" data-vretry>Retry</button>' : ''}</div>`;
+    box.querySelector('[data-vretry]')?.addEventListener('click', () => onRetry());
     throw error;
   });
   ready.catch(() => {});
@@ -131,11 +166,11 @@ export function mountViewerPanel(host, { footnote = true, levels = true, levelsO
       case 'select': case 'pan':
         host.querySelectorAll('[data-vt="select"], [data-vt="pan"]').forEach(b => b.setAttribute('aria-pressed', String(b === t)));
         v.setNavigationMode(t.dataset.vt === 'pan' ? 'pan' : 'orbit'); break;
-      case 'fit': if (st.highlightMeta) v.fitHighlight(); else v.fitView(); break;
+      case 'fit': fit(); break;
       case 'zoom': v.zoomToSelected(); break;
-      case 'xray': { const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', String(on)); v.setXray(on); break; }
-      case 'section': { st.section = !st.section; t.setAttribute('aria-pressed', String(st.section)); if (!st.section) v.setSection(false); applyLevels({ fit: false }); break; }
-      case 'full': if (document.fullscreenElement) void document.exitFullscreen(); else void stage.requestFullscreen?.().then(() => setTimeout(() => { v.viewer.resize(); v.fitView(); }, 120)); break;
+      case 'xray': { const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', String(on)); v.setXray(on); onManual?.('X-ray'); break; }
+      case 'section': { st.section = !st.section; st.sectionLabel = st.section ? st.sectionLabel : null; t.setAttribute('aria-pressed', String(st.section)); if (!st.section) v.setSection(false); applyLevels({ fit: false }); onManual?.('section'); break; }
+      case 'full': if (document.fullscreenElement) void document.exitFullscreen(); else void stage.requestFullscreen?.().then(() => setTimeout(() => { v.viewer.resize(); fit(); }, 120)); break;
       case 'levels': { const box = $('.pi-levels'); box.classList.toggle('closed'); t.setAttribute('aria-expanded', String(!box.classList.contains('closed'))); break; }
       case 'inspect': onInspect?.(st.selection); break;
       case 'unpick': void v.select(null, null); break;
@@ -147,15 +182,30 @@ export function mountViewerPanel(host, { footnote = true, levels = true, levelsO
     const value = Number(event.target.value);
     if (event.target.checked) st.checked.add(value); else st.checked.delete(value);
     applyLevels();
+    onManual?.('level');
   });
-  const onFullscreen = () => { if (st.viewer) setTimeout(() => { st.viewer.viewer.resize(); st.viewer.fitView(); }, 120); };
+  const onFullscreen = () => { if (st.viewer) setTimeout(() => { st.viewer.viewer.resize(); fit(); }, 120); };
   document.addEventListener('fullscreenchange', onFullscreen);
 
   return {
     ready,
     get viewer() { return st.viewer; },
     /** Show only these disciplines ('all' for every model). */
-    isolate(code) { if (!st.viewer) return; if (code === 'all') st.viewer.showAll(); else st.viewer.isolate(code); renderLevels(); st.viewer.fitView(); },
+    isolate(code, { fit: doFit = true } = {}) { if (!st.viewer) return; if (code === 'all') st.viewer.showAll(); else st.viewer.isolate(code); renderLevels(); if (doFit) fit(); },
+    /** Fit the shown geometry (padding and overlays considered); clears "the user moved the camera". */
+    fit,
+    /** Whether the user has moved the camera since the last fit. */
+    userMoved: () => st.userMoved,
+    /** The reference model's levels (with geometry), top first: [{ elevation, label, name }]. */
+    levels: () => st.levels.map(l => ({ ...l })),
+    /** Show one storey elevation across the models (null = every level); fits unless fit: false. */
+    showStorey(elevation, { fit: doFit = true } = {}) { st.checked.clear(); if (elevation !== null && elevation !== undefined) st.checked.add(elevation); applyLevels({ fit: doFit }); },
+    /** The storey elevation shown (null = all). */
+    shownStorey: () => (st.checked.size === 1 ? [...st.checked][0] : null),
+    /** A small loading line over the viewer (the model stays visible); null hides it. */
+    busy(text) { const b = $('.pi-vbusy'); if (!b) return; b.hidden = !text; $('[data-vbusy]').textContent = text ?? ''; },
+    /** A compact status line inside the viewer (HTML from the caller, escaped there); null hides it. */
+    status(html, tone = 'info') { const banner = $('.pi-vbanner'); if (!html) { banner.hidden = true; return; } banner.hidden = false; banner.className = `pi-vbanner t-${tone}`; banner.innerHTML = html; },
     /** Highlight a confirmed mapping ({code: GlobalIds}) with a banner; or show "Model mapping required". */
     setHighlight(byCode, { label = '', required = false, requiredText = '' } = {}) {
       const banner = $('.pi-vbanner');
@@ -171,7 +221,7 @@ export function mountViewerPanel(host, { footnote = true, levels = true, levelsO
       banner.hidden = !byCode; banner.className = 'pi-vbanner';
       if (byCode) {
         banner.innerHTML = `<span class="pi-grow">${label}</span>`;
-        st.viewer?.fitHighlight();
+        fit({ highlight: true });
       }
     },
     /** Section the model just above a scenario level ("Level 2" → the IFC storey named L2), all levels still shown. */
@@ -181,6 +231,7 @@ export function mountViewerPanel(host, { footnote = true, levels = true, levelsO
       if (!l || !st.viewer) return false;
       st.section = true;
       st.cutElevation = l.elevation;
+      st.sectionLabel = `above ${l.label} (saved view)`;
       host.querySelector('[data-vt="section"]')?.setAttribute('aria-pressed', 'true');
       st.checked.clear();
       renderLevels();
@@ -189,6 +240,30 @@ export function mountViewerPanel(host, { footnote = true, levels = true, levelsO
       st.viewer.fitView({ pitch: -32 });
       return l;
     },
+    /** Show or hide one model (no camera change). */
+    setModelVisible(code, on) { const e = st.viewer?.models().get(code); if (e && e.visible !== on) st.viewer.setVisible(code, on); },
+    /** Every model shown again (no level, section or X-ray change). */
+    restoreModels() { st.viewer?.showAll(); renderLevels(); fit(); },
+    /** Everything back: all models, all levels, no section, no X-ray, no highlight. */
+    restoreAll() {
+      const v = st.viewer; if (!v) return;
+      v.showAll(); st.checked.clear(); st.section = false; st.sectionLabel = null; v.setSection(false); v.setStoreyLevels([]); v.setXray(false); v.setLayers?.(null); v.setHighlight(null);
+      host.querySelector('[data-vt="section"]')?.setAttribute('aria-pressed', 'false'); host.querySelector('[data-vt="xray"]')?.setAttribute('aria-pressed', 'false');
+      renderLevels(); fit();
+    },
+    /** A section above an elevation (a disclosed state), or none (null). */
+    sectionAt(elevation, label = null) {
+      const v = st.viewer; if (!v) return;
+      if (elevation === null || elevation === undefined) { st.section = false; st.sectionLabel = null; v.setSection(false); host.querySelector('[data-vt="section"]')?.setAttribute('aria-pressed', 'false'); return; }
+      st.section = true; st.cutElevation = elevation; st.sectionLabel = label ?? `above +${elevation.toFixed(2)} m`;
+      host.querySelector('[data-vt="section"]')?.setAttribute('aria-pressed', 'true');
+      v.setSection(true, elevation + 3.4);
+    },
+    /** What the panel shows: levels and section, as text for a status line. */
+    state() {
+      const chosen = st.levels.filter(l => st.checked.has(l.elevation));
+      return { levelsText: !chosen.length ? 'All levels' : chosen.length === 1 ? chosen[0].label : `${chosen.length} levels selected`, section: st.section ? `Section ${st.sectionLabel ?? `above +${(st.cutElevation ?? 0).toFixed(2)} m`}` : null };
+    },
     setLevel(scenarioLevel) {
       const n = /(\d+)/.exec(scenarioLevel ?? '')?.[1];
       st.checked.clear();
@@ -196,6 +271,6 @@ export function mountViewerPanel(host, { footnote = true, levels = true, levelsO
       if (l) st.checked.add(l.elevation);
       applyLevels();
     },
-    destroy() { st.disposed = true; unsub(); document.removeEventListener('fullscreenchange', onFullscreen); if (st.viewer) { st.viewer.setHighlight(null); void st.viewer.select(null, null); } parkViewer(); },
+    destroy() { st.disposed = true; st.ro?.disconnect(); clearTimeout(st.roTimer); unsub(); document.removeEventListener('fullscreenchange', onFullscreen); if (st.viewer) { st.viewer.setHighlight(null); void st.viewer.select(null, null); } parkViewer(); },
   };
 }

@@ -15,6 +15,8 @@
 import { contentUrl, piRequest } from '../ui/api.js';
 import { esc, fmtTime, icon } from '../ui/dom.js';
 import { createDrawer, emptyState, errorState, loadingState, panel, pill, subtabs } from '../ui/components.js';
+import { openRecordDraft } from '../reports/commEditor.js';
+import { mountDependencyExplorer } from './dependencyExplorer.js';
 import './views.css';
 
 const TABS = [['documents', 'Documents', 'folder'], ['organisation', 'Organisation & Responsibilities', 'hub'], ['dependencies', 'Information Dependencies', 'graph'], ['queue', 'Validation Queue', 'check']];
@@ -39,27 +41,12 @@ export function contactText(c) {
 
 export const evidenceList = sources => (sources ?? []).map(s => `<div class="kg-ev"><div class="pi-small"><b>${esc(s.document)}</b> · ${esc(s.location)} <span class="pi-muted">· ${esc(s.method ?? '')}${s.current === false ? ' · earlier version' : ''}</span></div>${s.excerpt ? `<blockquote>${esc(s.excerpt)}</blockquote>` : ''}</div>`).join('') || '<p class="pi-muted pi-small">No document evidence.</p>';
 
-/** The draft information request: editable fields, source references, Copy draft. Nothing is ever sent. */
-const DRAFT_TITLES = { information: 'Draft information request', review_reminder: 'Draft review reminder', coordination: 'Draft coordination request', correction: 'Draft model correction request',
-  clarification: 'Draft clarification request', resubmission: 'Draft resubmission request', recovery: 'Draft recovery request', escalation: 'Draft escalation', submission: 'Draft submission reminder', acknowledgement: 'Draft acknowledgement request' };
+/**
+ * The draft editor (Phase 3, extended in Phase 5.4): a record draft is created as a communication draft and opened in
+ * the shared editor (compact recipient line, attachments, Copy, .eml, Send with Gmail after confirmation).
+ */
 export async function openDraftEditor(drawer, recordId, activityId = null, type = 'information') {
-  const d = await piRequest(`/intel/knowledge/draft?record=${encodeURIComponent(recordId)}${activityId ? `&activity=${encodeURIComponent(activityId)}` : ''}${type !== 'information' ? `&type=${encodeURIComponent(type)}` : ''}`);
-  const el = drawer.open({ title: DRAFT_TITLES[type] ?? DRAFT_TITLES.information, subtitle: `${recordId}${activityId ? ` for ${activityId}` : ''} · draft only, never sent`, width: 640, body: `<form class="kg-draft-form" onsubmit="return false">
-    ${d.simulatedContacts ? '<p class="pi-alert pi-tone-warn">Simulated contacts: the people and addresses in this demonstration are not real. Check the recipient before using this text.</p>' : ''}
-    ${d.contactEstablished ? '' : '<p class="pi-alert pi-tone-warn">Contact not established: no document assigns a person to the providing role. Add the recipient yourself.</p>'}
-    <label class="pi-field">To<input data-f="to" value="${esc(d.to)}"></label>
-    <label class="pi-field">CC<input data-f="cc" value="${esc(d.cc.join('; '))}"></label>
-    <label class="pi-field">Subject<input data-f="subject" value="${esc(d.subject)}"></label>
-    <label class="pi-field">Message<textarea data-f="message" rows="14">${esc(d.message)}</textarea></label>
-    <details class="kg-fold"><summary>Source references (${d.sources.length})</summary>${evidenceList(d.sources)}</details>
-    <div class="pi-actions"><button type="button" class="pi-btn pi-btn-sm pi-btn-primary" data-copy>${icon('clipboard', 15)} Copy draft</button><span class="pi-small pi-muted" data-copied></span></div>
-    <p class="pi-small pi-muted">Project Intelligence does not send e-mail. Copy the draft into your own mail client if you decide to use it.</p></form>` });
-  const f = k => el.querySelector(`[data-f="${k}"]`).value;
-  el.querySelector('[data-copy]').onclick = async () => {
-    const text = `To: ${f('to')}\n${f('cc') ? `Cc: ${f('cc')}\n` : ''}Subject: ${f('subject')}\n\n${f('message')}`;
-    try { await navigator.clipboard.writeText(text); el.querySelector('[data-copied]').textContent = 'Copied.'; } catch { el.querySelector('[data-copied]').textContent = 'Copy is not available here: select the text and copy it.'; }
-  };
-  return d;
+  return openRecordDraft(drawer, recordId, activityId, type);
 }
 
 export function mountKnowledge({ host, app }) {
@@ -173,61 +160,11 @@ export function mountKnowledge({ host, app }) {
       ${r.reports.length ? `<p class="pi-small"><span class="pi-muted">Roles reporting to ${esc(r.role)}:</span> ${r.reports.map(x => `<button type="button" class="pi-link" data-role="${esc(x)}">${esc(x)}</button>`).join(', ')}</p>` : ''}` });
   }
 
-  // ---------------------------------------------------------------- dependencies
-  async function dependencies() {
-    const all = await piRequest('/intel/knowledge/dependencies');
-    st.node ??= all.nodes.includes('DI-001') ? 'DI-001' : all.nodes.find(n => !n.startsWith('IFC')) ?? null;
-    body.innerHTML = `<div class="kg-deps"><div class="kg-deps-bar"><label class="pi-field kg-pick">Record<input list="kg-nodes" data-kg="node" value="${esc(st.node ?? '')}" placeholder="DEL-025, ACT-105, DI-001…"><datalist id="kg-nodes">${all.nodes.filter(n => !n.startsWith('IFC')).map(n => `<option value="${esc(n)}">`).join('')}</datalist></label>
-      <div class="kg-legend"><span class="pi-small"><b>Validated</b> (used):</span>${['confirmed', 'documented', 'register'].map(s => `<span class="kg-leg ${s}">${esc(STATUS_PILL[s][1])}</span>`).join('')}
-        <span class="pi-small"><b>Suggestions</b> (not used):</span>${['ai_suggested', 'inferred', 'pending_change'].map(s => `<span class="kg-leg ${s}">${esc(STATUS_PILL[s][1])}</span>`).join('')}</div></div>
-      <div class="kg-deps-main"><section class="pi-panel kg-graph" data-kg="graph">${loadingState()}</section><aside class="pi-panel kg-resp" data-kg="resp"></aside></div></div>`;
-    if (st.node) await graph();
-  }
-  const recTone = s => (/missing|rejected|not submitted|overdue/i.test(s ?? '') ? 'bad' : /incomplete|pending|submitted|draft|open|at risk/i.test(s ?? '') ? 'warn' : /accepted|approved|complete|closed|delivered|available/i.test(s ?? '') ? 'ok' : 'unk');
-  const wrap = (text, n) => { const words = String(text ?? '').split(/\s+/); const lines = ['']; for (const w of words) { if ((lines.at(-1) + ' ' + w).trim().length > n && lines.at(-1)) { if (lines.length === 2) { lines[1] = `${lines[1].slice(0, n - 1)}…`; break; } lines.push(w); } else lines[lines.length - 1] = `${lines.at(-1)} ${w}`.trim(); } return lines; };
-  async function graph() {
-    const g = await piRequest(`/intel/knowledge/dependencies?node=${encodeURIComponent(st.node)}`);
-    st.graph = g;
-    const W = 188, H = 80, GX = 38, GY = 16;
-    const depthOf = side => { const m = new Map(); for (const e of side.edges) { const n = side === g.upstream ? e.to : e.from; if (!m.has(n) || m.get(n) > e.depth) m.set(n, e.depth); } return m; };
-    const up = depthOf(g.upstream), down = depthOf(g.downstream);
-    const cols = new Map([[0, [g.start.id]]]);
-    for (const [n, d] of up) { if (!cols.has(-d)) cols.set(-d, []); if (!cols.get(-d).includes(n)) cols.get(-d).push(n); }
-    for (const [n, d] of down) { if ([...cols.values()].some(c => c.includes(n))) continue; if (!cols.has(d)) cols.set(d, []); cols.get(d).push(n); }
-    const keys = [...cols.keys()].sort((a, b) => a - b);
-    const pos = new Map();
-    const maxRows = Math.max(...[...cols.values()].map(c => c.length));
-    const top = 34;
-    keys.forEach((k, ci) => cols.get(k).forEach((n, ri) => pos.set(n, { x: 16 + ci * (W + GX), y: top + ri * (H + GY) + ((maxRows - cols.get(k).length) * (H + GY)) / 2, col: k })));
-    const info = new Map([g.start, ...g.upstream.nodes, ...g.downstream.nodes].map(n => [n.id, n]));
-    const edges = [...g.upstream.edges, ...g.downstream.edges].filter((e, i, a) => pos.has(e.from) && pos.has(e.to) && a.findIndex(x => x.from === e.from && x.to === e.to) === i);
-    const width = 32 + keys.length * (W + GX) - GX, height = top + 10 + maxRows * (H + GY);
-    const path = (a, b) => { const x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x, y2 = b.y + H / 2; const mx = (x1 + x2) / 2; return a.x < b.x ? `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2 - 2},${y2}` : `M${a.x},${y1} C${a.x - 50},${y1} ${b.x + W + 50},${y2} ${b.x + W},${y2}`; };
-    const colTitle = k => (k === 0 ? 'Focus' : k < 0 ? `Needs · ${-k} up` : `Needed by · ${k} down`);
-    // Edges point from the dependency (left) to the dependent (right): "is needed by".
-    body.querySelector('[data-kg="graph"]').innerHTML = `<div class="kg-svg-wrap"><svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Dependencies of ${esc(g.start.id)}">
-      <defs>${['val', 'sug'].map(k => `<marker id="kg-arrow-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="kg-arrow-${k}"/></marker>`).join('')}</defs>
-      ${keys.map((k, ci) => `<text x="${16 + ci * (W + GX) + W / 2}" y="18" text-anchor="middle" class="kg-colh">${esc(colTitle(k))}</text>`).join('')}
-      ${edges.map((e, i) => { const a = pos.get(e.to), b = pos.get(e.from); const v = VALIDATED.has(e.status); return `<g class="kg-edge ${esc(e.status)} ${v ? 'validated' : 'suggestion'}" data-edge="${i}"><path d="${path(a, b)}" class="kg-hit"/><path d="${path(a, b)}" class="kg-line" marker-end="url(#kg-arrow-${v ? 'val' : 'sug'})"><title>${esc(e.to)} is needed by ${esc(e.from)} · ${esc(STATUS_PILL[e.status]?.[1] ?? e.status)}${v ? '' : ' (suggestion, not used)'}${e.label ? ` · ${esc(e.label)}` : ''}</title></path></g>`; }).join('')}
-      ${[...pos].map(([id, p]) => { const n = info.get(id) ?? { id }; const title = wrap(n.title ?? n.kind ?? '', 25); const owner = n.owner ? `${n.owner.role}` : n.exists ? 'Responsible: not established' : 'Not a project record';
-        return `<g class="kg-node ${id === g.start.id ? 'start' : ''} ${n.exists === false ? 'missing' : ''} kind-${esc(n.kind ?? '')}" data-goto="${esc(id)}" transform="translate(${p.x},${p.y})">
-        <rect width="${W}" height="${H}" rx="8"/><rect width="5" height="${H}" rx="2" class="kg-tone ${recTone(n.status)}"/>
-        <text x="14" y="18" class="kg-id">${esc(id.length > 20 ? `${id.slice(0, 19)}…` : id)}${n.status ? `<tspan class="kg-st ${recTone(n.status)}" dx="6">${esc(String(n.status).slice(0, 13))}</tspan>` : ''}</text>
-        ${title.map((t, i) => `<text x="14" y="${35 + i * 14}" class="kg-sub">${esc(t)}</text>`).join('')}
-        <text x="14" y="${H - 8}" class="kg-owner">${esc(owner.length > 28 ? `${owner.slice(0, 27)}…` : owner)}</text><title>${esc(`${id}${n.title ? ` — ${n.title}` : ''}${n.status ? ` · ${n.status}` : ''}\nResponsible / provides: ${n.owner?.role ?? 'not established'}`)}</title></g>`; }).join('')}
-    </svg></div><p class="pi-small pi-muted kg-note">Arrows run from what is needed to what needs it. Solid: validated relationships (used). Dashed: suggestions (shown, not used). Click an arrow for its evidence; click a box to refocus. No delay in days is calculated.</p>`;
-    // Fit the graph to the available width (no horizontal scrolling); tall graphs scroll vertically.
-    const svg = body.querySelector('.kg-svg-wrap svg');
-    const fit = () => { const avail = svg.parentElement.clientWidth - 16; const scale = Math.min(1.2, Math.max(0.6, avail / width)); svg.style.width = `${Math.min(avail, width * scale)}px`; svg.style.height = `${height * scale}px`; };
-    fit(); st.fit = fit;
-    st.edges = edges;
-    const r = g.responsibility;
-    body.querySelector('[data-kg="resp"]').innerHTML = r ? `<header class="pi-panel-head"><h2>${esc(g.start.id)}</h2></header><div class="pi-panel-body pi-panel-scroll">
-      <p class="pi-small">${esc(r.title ?? '')}${g.start.status ? ` · <b>${esc(g.start.status)}</b>` : ''}</p>
-      <dl class="pi-dl kg-resp-dl">${[['Responsible', r.responsible], ['Accountable', [...r.accountable, ...r.approves]], ['Provides', r.providers], ['Receives', r.receivers]].map(([l, xs]) => `<dt>${l}</dt><dd>${xs.length ? xs.map(x => `<div>${esc(x.role)} ${statusPill(x.status)}<br><small>${contactText(x.contact)}</small>${x.requiredBy ? `<br><small class="pi-muted">needed by ${esc(x.requiredBy)}</small>` : ''}</div>`).join('') : '<span class="pi-muted">—</span>'}</dd>`).join('')}
-        <dt>Procedure</dt><dd class="pi-small">${r.procedure ? `${esc(r.procedure.trigger)}: first contact ${esc(r.procedure.firstContact)}; escalate to ${esc(r.procedure.escalation)} when ${esc(r.procedure.when)}` : '—'}</dd></dl>
-      ${r.conflicts.length ? `<p class="pi-alert pi-tone-bad">Documents disagree: ${r.conflicts.map(c => `${esc(tl(c.type))} — ${c.options.map(o => esc(o.value)).join(' vs ')}`).join('; ')}</p>` : ''}
-      <div class="pi-actions"><button type="button" class="pi-btn pi-btn-sm" data-draft="${esc(g.start.id)}">${icon('mail', 15)} Draft information request</button></div></div>` : `<div class="pi-panel-body">${emptyState({ icon: 'info', title: 'Not a project record', text: `${g.start.id} is referenced by documents but is not in this project's records.` })}</div>`;
+  // ---------------------------------------------------------------- dependencies: the Information Dependency Explorer
+  function dependencies() {
+    st.explorer?.destroy();
+    body.innerHTML = '<div data-kg="explorer"></div>';
+    st.explorer = mountDependencyExplorer(body.firstElementChild, { app, node: st.node, onNode: id => { st.node = id; setUrl(); } });
   }
 
   // ---------------------------------------------------------------- queue
@@ -293,18 +230,14 @@ export function mountKnowledge({ host, app }) {
   }
 
   const packButton = () => { const b = host.querySelector('[data-act="pack-confirm"]'); if (!b) return; const n = host.querySelectorAll('[data-pack]:checked').length; b.disabled = !n; b.textContent = `Confirm selected after review (${n})`; };
-  host.addEventListener('click', async event => {
-    const t = event.target.closest('button, [data-goto], g[data-edge]');
+  host.addEventListener('click', async event => { if (st.disposed) return;
+    const t = event.target.closest('button, [data-goto]');
     if (!t) return;
     if (t.dataset.subtab) { st.tab = t.dataset.subtab; return render(); }
     if (t.dataset.jump) { const g = host.querySelector(`[data-group="${t.dataset.jump}"]`); if (g) { g.open = true; g.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
     if (t.dataset.person) { st.person = t.dataset.person; st.role = null; if (st.tab !== 'organisation') { st.tab = 'organisation'; return render(); } for (const b of host.querySelectorAll('.kg-pick-item')) b.classList.toggle('active', b.dataset.person === st.person); return profile(); }
     if (t.dataset.role) { st.role = t.dataset.role; st.person = null; setUrl(); if (st.tab !== 'organisation') { st.tab = 'organisation'; return render(); } for (const b of host.querySelectorAll('.kg-pick-item')) b.classList.toggle('active', b.dataset.role === st.role); return profile(); }
     if (t.dataset.node || t.dataset.goto) { const n = t.dataset.node ?? t.dataset.goto; if (n.startsWith('IFC')) return; st.node = n; st.tab = 'dependencies'; return render(); }
-    if (t.dataset.edge !== undefined) {
-      const e = st.edges[Number(t.dataset.edge)];
-      return drawer.open({ title: `${e.from} needs ${e.to}`, subtitle: `${STATUS_PILL[e.status]?.[1] ?? e.status} · ${e.source}${VALIDATED.has(e.status) ? '' : ' · suggestion, not used'}`, body: `<p>${statusPill(e.status)} ${e.label ? esc(e.label) : ''}</p>${e.evidence ? evidenceList(e.evidence) : `<p class="pi-small">From the project's ${esc(e.source)}: ${esc(e.label ?? '')}.</p>`}` });
-    }
     if (t.dataset.draft) return openDraftEditor(drawer, t.dataset.draft);
     if (t.dataset.act === 'sync' || t.dataset.act === 'sync-ai') return run(() => piRequest('/intel/knowledge/sync', { method: 'POST', body: { ai: t.dataset.act === 'sync-ai' } }), t);
     if (t.dataset.act === 'save-rules') { let rules; try { rules = JSON.parse(host.querySelector('[data-kg="rules"]').value); } catch { return drawer.open({ title: 'Rules not saved', body: '<p class="pi-alert pi-tone-bad">The rules are not valid JSON.</p>' }); } return run(() => piRequest('/intel/knowledge/classification', { method: 'PUT', body: { rules } }), t); }
@@ -331,13 +264,13 @@ export function mountKnowledge({ host, app }) {
     }
     if (t.dataset.version) return run(() => piRequest(`/intel/knowledge/versions/${encodeURIComponent(t.dataset.doc)}/decision`, { method: 'POST', body: { action: t.dataset.version, version: t.dataset.v } }), t);
   });
-  host.addEventListener('change', event => {
+  host.addEventListener('change', event => { if (st.disposed) return;
     const t = event.target;
     if (t.dataset.kg === 'node' && t.value) { st.node = t.value.trim(); setUrl(); void graph(); }
     if (t.dataset.packAll !== undefined) { for (const c of host.querySelectorAll('[data-pack]')) c.checked = t.checked; packButton(); }
     if (t.dataset.pack) packButton();
   });
-  host.addEventListener('input', event => {
+  host.addEventListener('input', event => { if (st.disposed) return;
     if (event.target.dataset.kg !== 'find') return;
     const q = event.target.value.toLowerCase();
     for (const li of host.querySelectorAll('.kg-pick-list li')) li.hidden = Boolean(q) && !li.textContent.toLowerCase().includes(q);
@@ -345,5 +278,5 @@ export function mountKnowledge({ host, app }) {
   const onResize = () => st.fit?.();
   window.addEventListener('resize', onResize);
   void render();
-  return { destroy() { st.disposed = true; window.removeEventListener('resize', onResize); drawer.close(); } };
+  return { destroy() { st.disposed = true; window.removeEventListener('resize', onResize); drawer.close(); st.explorer?.destroy(); } };
 }

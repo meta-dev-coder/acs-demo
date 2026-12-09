@@ -97,8 +97,14 @@ export function reconciliationIndex(report) {
 }
 function currencyOf(rec, recon) {
   const e = recon?.get(`${rec.kind}|${rec.id}`);
-  if (e && /^(removed|replaced|merged)/i.test(e.correction ?? '')) return { state: 'superseded', label: 'Superseded by a later reconciliation', note: `${e.discrepancy ?? ''} ${e.correction ?? ''}`.trim(), source: e.actualSource ?? null,
-    caveat: 'The later check may test a different property than the original requirement: compare them before relying on either.' };
+  if (e && /^(removed|replaced|merged)/i.test(e.correction ?? '')) {
+    // why it was superseded, from the reconciliation's own wording (never inferred beyond it)
+    const corr = e.correction ?? '', cls = e.classification ?? '';
+    const kind = /unverified|cannot be verified/i.test(`${cls} ${corr}`) ? 'unverifiable' : /^removed: the actual check passes/i.test(corr) ? 'incorrect' : /^replaced|^merged/i.test(corr) ? 'replaced' : 'unknown';
+    const replacementId = /\b(?:replaced by|merged into)\s+((?:AF|CL|DEL|RV|PO|DI|MT|ACT)-\d+)/i.exec(corr)?.[1] ?? (kind === 'replaced' && rec.kind === 'issue' ? rec.id : null);
+    return { state: 'superseded', label: 'Superseded by a later reconciliation', note: `${e.discrepancy ?? ''} ${corr}`.trim(), source: e.actualSource ?? null, kind, classification: cls, discrepancy: e.discrepancy ?? null, correction: corr, replacementId,
+      caveat: 'The later check may test a different property than the original requirement: compare them before relying on either.' };
+  }
   if (e && /unverified/i.test(e.classification ?? '')) return { state: 'unverified', label: 'Unverified (evidence unavailable)', note: `${e.discrepancy ?? ''} ${e.correction ?? ''}`.trim(), source: e.actualSource ?? null };
   const prov = PROV(rec);
   if (prov === 'SYNTHETIC_DEMO') return { state: 'synthetic', label: 'Synthetic demonstration record (unverified)', note: e ? `${e.classification}: ${e.correction ?? ''}` : null };
@@ -177,7 +183,7 @@ export function projectWorkItems(facts) {
   for (const rec of recs) {
     const type = KIND_TYPE[rec.kind];
     if (!type || type === 'activity_readiness') continue;
-    if (isDone(rec)) continue;
+    if (isDone(rec) && !facts.alsoInclude?.has(rec.id)) continue; // a done record is projected only when it is asked for by id (an investigation from a complete register)
     if (rec.kind === 'review' && !['Pending approval', 'Not started', 'Returned', 'Rejected', 'In review'].includes(rec.status) && rec.acknowledgement !== 'No') continue;
     const due = dueOf(rec);
     const links = linksOf(rec.id);
@@ -250,7 +256,10 @@ export function displayOf(i, assessmentDate) {
   if (i.type === 'governance_review') return D('Awaiting review', 'warn');
   const review = i.fields?.coordination?.review;
   if (i.priority.tier === 1) return review?.key === 'unreviewed' ? D('Blocked — review outstanding', 'bad') : D('Blocks work', 'bad');
-  if (i.overdue) { const n = -days(i.due, assessmentDate); return D(`Overdue ${n} day${n === 1 ? '' : 's'}`, 'bad'); }
+  // a deliverable: past its submission date is "submission overdue" only while it is not submitted; once submitted the
+  // outstanding step is review / acceptance (the overdue flag and its counts are unchanged)
+  if (i.overdue && i.type === 'deliverable' && /submitted|review/i.test(`${i.deliveryState ?? ''} ${i.status ?? ''}`) && !/not submitted/i.test(i.status ?? '')) return D('Submitted · acceptance outstanding', 'warn');
+  if (i.overdue) { const n = -days(i.due, assessmentDate); return D(`${i.type === 'deliverable' ? 'Submission overdue' : 'Overdue'} ${n} day${n === 1 ? '' : 's'}`, 'bad'); }
   if (i.fields?.forecastDelivery && i.fields?.requiredOnSite && i.fields.forecastDelivery > i.fields.requiredOnSite) return D('Forecast late', 'warn');
   if (i.priority.tier === 3) return D('At risk', 'warn');
   if (review) return D(review.label, review.tone === 'bad' ? 'bad' : 'warn');

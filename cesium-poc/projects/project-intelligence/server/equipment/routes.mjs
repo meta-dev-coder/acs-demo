@@ -124,9 +124,31 @@ export function createEquipmentRoutes({ root, requireConfigure, canConfigure, ac
   }
   const ifcModels = project => (modelSource.list(project) ?? []).map(m => ({ ...m, elements: modelSource.elements(project, m.key) ?? [], metadata: modelSource.metadata(project, m.key) }));
 
+  /**
+   * Derived results are kept per project and permission scope under a signature of every source they depend on: the
+   * schedule versions and mappings, the match / link / comparison decisions, the settings and the IFC model versions.
+   * A new schedule or model version, or any decision, changes the signature, so a result is never reused after its
+   * sources change. (Before: every request re-read and re-matched all IFC elements, even with no schedule.)
+   */
+  const memo = new Map();
+  const signature = (project, store, opts) => sha(JSON.stringify([docsOf(store, opts).map(d => [d.docId, d.version, d.mappingStamp ?? null, d.at ?? null]),
+    ['match', 'link', 'comparison', 'mapping', 'settings'].map(k => eq(store).items(k).map(x => [x.id, x.status, x.at])), settingsOf(store),
+    (modelSource.list(project) ?? []).map(m => [m.code, m.key, m.versionId ?? null]), Boolean(opts?.rights)]));
+  function memoised(name, project, store, opts, fn) {
+    const key = `${project.id}|${name}|${opts?.rights ? 'rights' : 'read'}`, sig = signature(project, store, opts);
+    const hit = memo.get(key);
+    if (hit?.sig === sig) return hit.value;
+    const value = fn();
+    memo.set(key, { sig, value });
+    return value;
+  }
   function matchView(project, store, opts) {
-    const decisions = new Map(eq(store).items('match').map(m => [m.id, m]));
-    return proposeMatches(records(store, opts).filter(r => r.mappingStatus === 'approved'), ifcModels(project), { sources: settingsOf(store).identifierSources, decisions });
+    return memoised('matches', project, store, opts, () => {
+      const approved = records(store, opts).filter(r => r.mappingStatus === 'approved');
+      if (!approved.length) return []; // nothing to match: the IFC models are not read at all
+      const decisions = new Map(eq(store).items('match').map(m => [m.id, m]));
+      return proposeMatches(approved, ifcModels(project), { sources: settingsOf(store).identifierSources, decisions });
+    });
   }
   /** Confirmed elements of an identifier key, still valid on the current models. */
   const confirmedElements = (m) => (m?.decision?.status === 'confirmed' && m.decision.state !== 'requires_revalidation' ? m.decision.elements : []);
@@ -229,7 +251,28 @@ export function createEquipmentRoutes({ root, requireConfigure, canConfigure, ac
     const reqs = store.requirements.requirements().filter(q => q.current && q.statementType === 'mandatory' && /equipment schedule|schedule/i.test(q.text ?? '') && (rights || !q.restricted));
     const approvedFor = new Set(store.requirements.rules().filter(r => r.status === 'approved' && r.select?.target === 'equipment').map(r => r.requirementId));
     const unconfirmed = reqs.filter(q => !approvedFor.has(q.id)).map(q => ({ id: q.id, text: q.text, source: `${q.fileName} · ${q.location}`, note: 'No approved equipment rule yet: until one is approved, missing values for it are observations.' }));
-    return { confirmed, insufficient, observations, unconfirmed, required: [...required.entries()].map(([property, rules]) => ({ property, label: propertyById(property, custom(store))?.label ?? property, rules })) };
+    // completeness per required property over the equipment its approved rules apply to: populated, actual zero, missing,
+    // stated as unavailable (TBC), not applicable (N/A) and conflicting are counted apart; nothing is resolved here
+    const ents = entitiesOf(store, { rights });
+    const coverage = [...required.entries()].map(([property, rules]) => {
+      const scope = [...new Set(rules.flatMap(r => r.entities ?? []))];
+      const c = { property, label: propertyById(property, custom(store))?.label ?? property, rules: rules.map(r => r.id), applicable: 0, populated: 0, zero: 0, missing: 0, unavailable: 0, notApplicable: 0, conflicting: 0, unconfirmed: 0, sources: new Set() };
+      for (const en of ents) {
+        if (scope.length && !scope.includes(en.category)) continue;
+        c.applicable += 1;
+        for (const r of en.records) c.sources.add(r.source.fileName);
+        const md = entityMetadata(en), v = md.instance.Equipment[property];
+        const markers = en.records.map(r => String(r.props[property]?.empty ?? '').trim()).filter(Boolean);
+        if (md.conflicting.includes(property)) c.conflicting += 1;
+        else if (md.unconfirmed.includes(property)) c.unconfirmed += 1;
+        else if (v?.t === 'schedule') { if (Number(v.v) === 0 && typeof v.v !== 'string') c.zero += 1; else c.populated += 1; }
+        else if (markers.some(m => /^(n\/?a|not applicable)$/i.test(m))) c.notApplicable += 1;
+        else if (markers.some(m => /^(tbc|tba|tbd|to be (confirmed|advised|determined))$/i.test(m))) c.unavailable += 1;
+        else c.missing += 1;
+      }
+      return { ...c, sources: [...c.sources] };
+    });
+    return { confirmed, insufficient, observations, unconfirmed, coverage, required: [...required.entries()].map(([property, rules]) => ({ property, label: propertyById(property, custom(store))?.label ?? property, rules })) };
   }
 
   // ---------------------------------------------------------------- register and profile
@@ -434,16 +477,23 @@ export function createEquipmentRoutes({ root, requireConfigure, canConfigure, ac
       return true;
     }
     if (method === 'GET' && sub === '/comparison') {
-      const cfg = comparisonConfig(project, store);
-      const rows = [];
-      for (const mv of matchView(project, store, { rights })) {
-        const els = confirmedElements(mv);
-        if (!els.length) continue;
-        const recs = records(store, { rights }).filter(r => r.identifierKey === mv.key);
-        rows.push({ key: mv.key, identifier: mv.identifier, decisionState: mv.decision.state, elements: els, results: compareRecords(project, store, recs, els, cfg) });
-      }
+      // the IFC property configuration is read only when asked for (Mapping & Sources) or when something can be compared
+      const wantConfig = url.searchParams.get('config') === '1';
+      const { cfg, rows, suggested } = memoised(wantConfig ? 'comparison+config' : 'comparison', project, store, { rights }, () => {
+        const views = matchView(project, store, { rights });
+        const cfg0 = wantConfig || views.some(mv => confirmedElements(mv).length) ? comparisonConfig(project, store) : [];
+        const rows0 = [];
+        let suggested0 = 0;
+        for (const mv of views) {
+          const els = confirmedElements(mv);
+          if (!els.length) { if (!mv.decision && ['proposed', 'ambiguous'].includes(mv.status)) suggested0 += 1; continue; }
+          const recs = records(store, { rights }).filter(r => r.identifierKey === mv.key);
+          rows0.push({ key: mv.key, identifier: mv.identifier, decisionState: mv.decision.state, elements: els, results: compareRecords(project, store, recs, els, cfg0) });
+        }
+        return { cfg: cfg0, rows: rows0, suggested: suggested0 };
+      });
       sendJson(res, 200, { available: (modelSource.list(project) ?? []).length > 0, note: (modelSource.list(project) ?? []).length ? null : 'No IFC model is processed for this project: schedule-to-model comparison is unavailable. The register and schedule validation still work.',
-        precedence: settingsOf(store).precedence, config: cfg, rows, canEdit: rights });
+        precedence: settingsOf(store).precedence, config: cfg, rows, suggested, scheduleRecords: records(store, { rights }).length, canEdit: rights });
       return true;
     }
     if (method === 'PUT' && (m = /^\/comparison\/([a-z][a-z0-9_]*)$/.exec(sub))) {
@@ -504,5 +554,8 @@ export function createEquipmentRoutes({ root, requireConfigure, canConfigure, ac
     const unread = (documentSource(project) ?? []).filter(d => READABLE.test(d.name) && eq(store).documents().some(x => x.docId === d.itemId) && !eq(store).documents().some(x => x.docId === d.itemId && x.version === d.versionId));
     return engineModels(project, store).map(mm => ({ code: mm.code, versionId: unread.length ? `${mm.versionId}+unread:${unread.map(u => u.versionId).join(',')}` : mm.versionId, kind: 'schedule', converted: !unread.length, unread: unread.map(u => `${u.name} V${u.versionNumber}`) }));
   }
-  return { handle, engineModels, latest, gapsFor: (project, requirements, rights) => gaps(project, root.forProject(project.id), requirements, rights), setProvider: p => { providerInfo = { provider: p, label: p ? p.name ?? 'injected' : 'off' }; }, process };
+  return { handle, engineModels, latest, gapsFor: (project, requirements, rights) => gaps(project, root.forProject(project.id), requirements, rights),
+    /** Read-only views for Ask the Twin (Phase 5.2): the same register and profile the Equipment screen shows. */
+    registerFor: (project, requirements, rights) => register(project, root.forProject(project.id), rights, requirements),
+    profileFor: (project, key, requirements, rights) => profile(project, root.forProject(project.id), key, rights, requirements), setProvider: p => { providerInfo = { provider: p, label: p ? p.name ?? 'injected' : 'off' }; }, process };
 }

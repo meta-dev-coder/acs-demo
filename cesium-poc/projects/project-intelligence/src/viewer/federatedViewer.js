@@ -16,7 +16,7 @@
  */
 import {
   Axis, Cartesian2, Cartesian3, ClippingPlane, ClippingPlaneCollection, Color, ColorBlendMode, Cesium3DTileStyle, DirectionalLight,
-  HeadingPitchRange, Math as CMath, Matrix4, Model, ScreenSpaceEventHandler, ScreenSpaceEventType, Transforms, Viewer,
+  HeadingPitchRange, Math as CMath, Matrix4, Model, SceneTransforms, ScreenSpaceEventHandler, ScreenSpaceEventType, Transforms, Viewer,
 } from 'cesium';
 import 'cesium/Build/Cesium/Widgets/widgets.css';
 
@@ -101,7 +101,11 @@ export function createFederatedViewer({ host, onSelect = () => {}, onProgress = 
     colorMode: 'mep', xray: false, section: { on: false, height: 0 }, extent: null, abort: new AbortController(), pan: false,
     /** Activity highlight: Map(code → Set of GlobalIds) from a CONFIRMED mapping, or null. */
     highlight: null,
+    /** Ask the Twin layers: [{ key, color, ids: Map(code → Set) }] in priority order, or null; isolate hides the rest. */
+    layers: null, isolate: false, dim: true, pulse: false, flight: null,
   };
+  const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const layerOf = (code, globalId) => st.layers?.find(l => l.ids.get(code)?.has(globalId)) ?? null;
   const toWorld = p => Matrix4.multiplyByPoint(st.matrix, new Cartesian3(p[0], p[1], p[2]), new Cartesian3());
 
   /** Orbit around a point of the building (camera controls then rotate around it, not around the Earth's centre). */
@@ -116,7 +120,7 @@ export function createFederatedViewer({ host, onSelect = () => {}, onProgress = 
     if (st.colorMode === 'discipline' || (st.colorMode === 'mep' && isServices(entry))) return Color.fromCssColorString(colorOf(entry));
     return Color.WHITE; // with HIGHLIGHT blending: the IFC material unchanged
   };
-  const replaces = entry => Boolean(st.highlight) || (st.xray && !isServices(entry)) || st.colorMode === 'discipline' || (st.colorMode === 'mep' && isServices(entry));
+  const replaces = entry => Boolean(st.highlight) || Boolean(st.layers) || (st.xray && !isServices(entry)) || st.colorMode === 'discipline' || (st.colorMode === 'mep' && isServices(entry));
 
   function styleFor(entry) {
     const base = colorFor(entry);
@@ -127,7 +131,9 @@ export function createFederatedViewer({ host, onSelect = () => {}, onProgress = 
     style.show = { evaluate: feature => {
       const globalId = feature.getProperty('globalId');
       // Spaces and helper objects are hidden unless shown, or unless they are among the highlighted elements (e.g. rooms failing a check).
-      if (!st.showSpaces && !st.highlight?.get(entry.code)?.has(globalId) && (HIDDEN_BY_DEFAULT.has(feature.getProperty('ifcClass')) || MARKER.test(feature.getProperty('name') ?? ''))) return false;
+      const inLayer = Boolean(st.layers && layerOf(entry.code, globalId));
+      if (st.layers && st.isolate && !inLayer) return false;
+      if (!st.showSpaces && !inLayer && !st.highlight?.get(entry.code)?.has(globalId) && (HIDDEN_BY_DEFAULT.has(feature.getProperty('ifcClass')) || MARKER.test(feature.getProperty('name') ?? ''))) return false;
       if (st.storeyLevels) {
         const storey = entry.index?.elementStorey?.[globalId];
         const elevation = storey ? storeyElevation.get(storey) : undefined;
@@ -139,6 +145,11 @@ export function createFederatedViewer({ host, onSelect = () => {}, onProgress = 
       evaluateColor: (feature, result) => {
         const globalId = feature.getProperty('globalId');
         if (st.selected && st.selected.code === entry.code && st.selected.globalId === globalId) return Color.clone(SELECTED, result ?? new Color());
+        if (st.layers) {
+          const l = layerOf(entry.code, globalId);
+          if (l) return Color.clone(st.pulse ? Color.lerp(l.color, Color.WHITE, 0.55, new Color()) : l.color, result ?? new Color());
+          return Color.clone(st.dim ? GHOST : tint, result ?? new Color());
+        }
         if (st.highlight) return Color.clone(st.highlight.get(entry.code)?.has(globalId) ? MAPPED : GHOST, result ?? new Color());
         return Color.clone(tint, result ?? new Color());
       },
@@ -193,6 +204,9 @@ export function createFederatedViewer({ host, onSelect = () => {}, onProgress = 
       z0 = Math.min(z0, f.min[2]); z1 = Math.max(z1, f.max[2]);
     }
     if (st.storeyLevels?.size) { const levels = [...st.storeyLevels]; z0 = Math.min(...levels) - 0.5; z1 = Math.max(...levels) + 4; }
+    // A section keeps everything below its horizontal plane (same IFC-metre frame): frame only what remains visible, so
+    // the cut building is centred instead of sitting low under the empty height of the removed floors.
+    if (st.section.on && st.section.height > z0 && st.section.height < z1) z1 = st.section.height;
     return frameOf(angle, [u0, v0, z0], [u1, v1, z1]);
   }
   function frameOf(angle, min, max) {
@@ -208,7 +222,7 @@ export function createFederatedViewer({ host, onSelect = () => {}, onProgress = 
    * Frames `frame` so its larger projected dimension fills `fill` of the viewer, from a three-quarter view of the
    * building's long side (heading follows the building's plan axis). Range is solved from the corner points.
    */
-  function fitView({ box = null, frame = box ? frameOfBox(box) : visibleFrame(), azimuth = 36, pitch = DEFAULT_VIEW.pitch, fill = 1 } = {}) {
+  function fitView({ box = null, frame = box ? frameOfBox(box) : visibleFrame(), azimuth = 36, pitch = DEFAULT_VIEW.pitch, fill = 1, insets = null } = {}) {
     if (!frame) return;
     // Long axis u is at `angle` (counter-clockwise from east); look across it, turned by `azimuth`.
     const lookAngle = frame.angle + Math.PI / 2 + CMath.toRadians(azimuth);
@@ -221,13 +235,21 @@ export function createFederatedViewer({ host, onSelect = () => {}, onProgress = 
     const half = (camera.frustum.fov ?? CMath.toRadians(60)) / 2;
     const tanX = aspect >= 1 ? Math.tan(half) : Math.tan(half) * aspect;
     const tanY = aspect >= 1 ? Math.tan(half) / aspect : Math.tan(half);
+    // Overlays on the canvas (insets, CSS px): fit into the free rectangle, then shift the target so the frame is centred
+    // in it rather than in the canvas (an off-centre fit without changing the projection).
+    const W = canvas.clientWidth || 1, H = canvas.clientHeight || 1;
+    const ins = { left: 0, right: 0, top: 0, bottom: 0, ...(insets ?? {}) };
+    const fx = Math.max(0.3, (W - ins.left - ins.right) / W), fy = Math.max(0.3, (H - ins.top - ins.bottom) / H);
+    const r = [right.x, right.y, right.z], u = [up.x, up.y, up.z];
     let range = 1;
     for (const p of frame.points) {
       const c = new Cartesian3(p[0] - center[0], p[1] - center[1], p[2] - center[2]);
       const depth = Cartesian3.dot(c, direction);
-      range = Math.max(range, Math.abs(Cartesian3.dot(c, right)) / (fill * tanX) - depth, Math.abs(Cartesian3.dot(c, up)) / (fill * tanY) - depth);
+      range = Math.max(range, Math.abs(Cartesian3.dot(c, right)) / (fill * fx * tanX) - depth, Math.abs(Cartesian3.dot(c, up)) / (fill * fy * tanY) - depth);
     }
-    orbit(center, range, heading, CMath.toRadians(pitch));
+    const ox = (ins.left - ins.right) / 2 / (W / 2) * tanX * range, oy = (ins.top - ins.bottom) / 2 / (H / 2) * tanY * range;
+    const target = [0, 1, 2].map(a => center[a] - r[a] * ox + u[a] * oy);
+    orbit(target, range, heading, CMath.toRadians(pitch));
   }
 
   async function load(entries, { translation = [0, 0, 0], extent = null } = {}) {
@@ -302,6 +324,8 @@ export function createFederatedViewer({ host, onSelect = () => {}, onProgress = 
   }
 
   const handler = new ScreenSpaceEventHandler(scene.canvas);
+  // Any manual camera input cancels an assistant camera flight (the user is in control).
+  for (const type of ['pointerdown', 'wheel']) scene.canvas.addEventListener(type, () => st.flight?.cancel?.(), { passive: true });
   handler.setInputAction(click => {
     if (st.pan) return;
     const picked = scene.pick(click.position);
@@ -354,14 +378,30 @@ export function createFederatedViewer({ host, onSelect = () => {}, onProgress = 
     viewer, load, select, zoomToSelected,
     /** Fit the visible models (or a given box) in the three-quarter view. */
     fitView, resetView: () => fitView(),
-    fitHighlight: () => fitView({ frame: highlightFrame(), pitch: -34 }),
+    fitHighlight: (o = {}) => fitView({ frame: highlightFrame(), pitch: -34, ...o }),
+    /**
+     * Where the framed geometry lands on the canvas (read-only, for checks): the screen box of the visible frame's
+     * corners (the highlighted elements when a mapping is shown) in CSS pixels relative to the canvas, and the canvas size.
+     */
+    projectedFrame() {
+      const frame = st.highlight ? highlightFrame() : visibleFrame();
+      if (!frame) return null;
+      scene.render?.(); // the camera of this frame
+      const pts = frame.points.map(p => SceneTransforms.worldToWindowCoordinates(scene, toWorld(p))).filter(Boolean);
+      if (!pts.length) return null;
+      const c = scene.canvas;
+      return { canvas: [c.clientWidth, c.clientHeight], min: [Math.min(...pts.map(q => q.x)), Math.min(...pts.map(q => q.y))], max: [Math.max(...pts.map(q => q.x)), Math.max(...pts.map(q => q.y))] };
+    },
+    /** The selected element ({ code, globalId }) or null (read-only; used as screen context by Ask the Twin). */
+    selection: () => (st.selected ? { ...st.selected } : null),
     models: () => st.models,
     container,
     /** Move the canvas into another panel (the models stay loaded). */
-    attach(target) { if (container.parentElement !== target) target.append(container); viewer.resize(); scene.requestRender(); },
+    attach(target) { if (container.parentElement !== target) target.append(container); viewer.useDefaultRenderLoop = true; viewer.resize(); scene.requestRender(); },
     setHandlers(next) { Object.assign(handlers, { onSelect: () => {}, onProgress: () => {} }, next); },
     /** Back to the default presentation: all models, all levels, MEP colours, no highlight, selection, X-ray or section. */
     resetState() {
+      st.flight?.cancel?.(); st.layers = null; st.isolate = false; st.dim = true; st.pulse = false;
       st.selected = null; st.highlight = null; st.storeyLevels = null; st.showSpaces = false; st.colorMode = 'mep'; st.xray = false; st.pan = false;
       scene.screenSpaceCameraController.enableRotate = true;
       for (const entry of st.models.values()) { entry.visible = true; showEntry(entry); }
@@ -403,6 +443,126 @@ export function createFederatedViewer({ host, onSelect = () => {}, onProgress = 
     xray: () => st.xray,
     setSection(on, height = st.section.height) { st.section = { on, height }; applySection(); },
     section: () => ({ ...st.section }),
+    // ---------------------------------------------------------------- Ask the Twin visual actions (Phase 5.3)
+    /**
+     * Semantic highlight layers, e.g. [{ key: 'failed', color: '#d92d20', byCode: { STR: [ids] } }]; null clears them.
+     * `isolate` hides everything else, `dim` ghosts it (otherwise the context keeps its normal colours). Presentation only.
+     */
+    setLayers(layers, { isolate = false, dim = true } = {}) {
+      st.layers = layers?.length ? layers.map(l => ({ key: l.key, color: Color.fromCssColorString(l.color), ids: new Map(Object.entries(l.byCode ?? {}).map(([code, ids]) => [code, new Set(ids)])) })) : null;
+      st.isolate = Boolean(st.layers && isolate); st.dim = dim; restyleAll();
+    },
+    setIsolate(on) { st.isolate = Boolean(st.layers && on); restyleAll(); },
+    setDim(on) { st.dim = on; restyleAll(); },
+    layerState: () => ({ layers: (st.layers ?? []).map(l => ({ key: l.key, count: [...l.ids.values()].reduce((n, s) => n + s.size, 0) })), isolate: st.isolate, dim: st.dim }),
+    /** What a layer request actually shows: requested ids, ids with geometry in the loaded model, models not loaded. */
+    layerReport(byCode) {
+      const out = { requested: 0, renderable: 0, notRenderable: 0, modelsNotLoaded: [], byModel: {} };
+      for (const [code, ids] of Object.entries(byCode ?? {})) {
+        const entry = st.models.get(code);
+        const known = entry?.index?.elementClass;
+        const loaded = Boolean(entry && cesiumModels(entry).length);
+        const r = known && loaded ? ids.filter(id => known[id]).length : 0;
+        out.requested += ids.length; out.renderable += r; out.notRenderable += ids.length - r;
+        if (!loaded) out.modelsNotLoaded.push(code);
+        out.byModel[code] = { requested: ids.length, renderable: r, loaded, versionId: entry?.source?.versionId ?? null };
+      }
+      return out;
+    },
+    /** Elements' bounding box (IFC metres) from the element metadata; at most `limit` elements are read. */
+    async boxOf(byCode, limit = 3000) {
+      let min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity], n = 0;
+      for (const [code, ids] of Object.entries(byCode ?? {})) {
+        const els = await elementsOf(code);
+        for (const id of ids) {
+          if (n >= limit) break;
+          const b = els?.get(id)?.bbox;
+          if (!b) continue;
+          n += 1; min = min.map((v, i) => Math.min(v, b.min[i])); max = max.map((v, i) => Math.max(v, b.max[i]));
+        }
+      }
+      return n ? { min, max, count: n } : null;
+    },
+    /**
+     * Animated camera move to frame a box (bounding-volume based; padded so the camera stays outside the geometry).
+     * Cancelled by any user camera input or by a newer flight; instant with prefers-reduced-motion. Resolves
+     * { done: true } or { done: false, cancelled: true }.
+     */
+    flyToBox(box, { pitch = -38, azimuth = 30, fill = 0.55, padding = 1.5, duration = 1.1 } = {}) {
+      if (!box) return Promise.resolve({ done: false, reason: 'no box' });
+      const padded = { min: box.min.map(v => v - padding), max: box.max.map(v => v + padding) };
+      const prev = { position: Cartesian3.clone(camera.positionWC), direction: Cartesian3.clone(camera.directionWC), up: Cartesian3.clone(camera.upWC) };
+      fitView({ box: padded, pitch, azimuth, fill });
+      const target = { position: Cartesian3.clone(camera.positionWC), direction: Cartesian3.clone(camera.directionWC), up: Cartesian3.clone(camera.upWC), transform: Matrix4.clone(camera.transform), local: { position: Cartesian3.clone(camera.position), direction: Cartesian3.clone(camera.direction), up: Cartesian3.clone(camera.up) } };
+      const settle = () => { camera.lookAtTransform(target.transform); camera.position = Cartesian3.clone(target.local.position, camera.position); camera.direction = Cartesian3.clone(target.local.direction, camera.direction); camera.up = Cartesian3.clone(target.local.up, camera.up); scene.requestRender(); };
+      st.flight?.cancel?.();
+      if (reducedMotion() || duration <= 0) { st.lastFlight = { center: frameOfBox(padded).center, at: Date.now(), animated: false }; return Promise.resolve({ done: true, animated: false }); }
+      camera.lookAtTransform(Matrix4.IDENTITY);
+      camera.setView({ destination: prev.position, orientation: { direction: prev.direction, up: prev.up } });
+      return new Promise(resolve => {
+        let finished = false;
+        const end = res => { if (finished) return; finished = true; st.flight = null; resolve(res); };
+        st.flight = { cancel: () => { camera.cancelFlight(); end({ done: false, cancelled: true }); } };
+        camera.flyTo({ destination: target.position, orientation: { direction: target.direction, up: target.up }, duration,
+          complete: () => { settle(); st.lastFlight = { center: frameOfBox(padded).center, at: Date.now(), animated: true }; end({ done: true, animated: true }); },
+          cancel: () => end({ done: false, cancelled: true }) });
+        scene.requestRender();
+      });
+    },
+    cancelFlight() { const f = st.flight; if (f) f.cancel(); return Boolean(f); },
+    flightActive: () => Boolean(st.flight),
+    lastFlight: () => (st.lastFlight ? { ...st.lastFlight } : null),
+    /** A short pulse of the highlighted layers (twice), never continuous; none with prefers-reduced-motion. */
+    pulse(times = 2) {
+      if (reducedMotion() || !st.layers) return;
+      let k = 0;
+      const tick = () => { st.pulse = !st.pulse; restyleAll(); k += 1; if (k < times * 2) setTimeout(tick, 280); else { st.pulse = false; restyleAll(); } };
+      tick();
+    },
+    /** Everything Ask the Twin may change, to put the viewer back exactly as the user had it. */
+    snapshot() {
+      return { layers: st.layers?.map(l => ({ key: l.key, color: l.color.toCssColorString(), byCode: Object.fromEntries([...l.ids].map(([c, ids]) => [c, [...ids]])) })) ?? null, isolate: st.isolate, dim: st.dim,
+        highlight: st.highlight ? Object.fromEntries([...st.highlight].map(([c, ids]) => [c, [...ids]])) : null, storeyLevels: st.storeyLevels ? [...st.storeyLevels] : null, xray: st.xray, colorMode: st.colorMode,
+        visible: Object.fromEntries([...st.models].map(([c, e]) => [c, e.visible])), selected: st.selected ? { ...st.selected } : null, section: { ...st.section },
+        camera: { transform: Matrix4.clone(camera.transform), position: Cartesian3.clone(camera.position), direction: Cartesian3.clone(camera.direction), up: Cartesian3.clone(camera.up) } };
+    },
+    restore(snap, { camera: withCamera = true } = {}) {
+      if (!snap) return;
+      st.flight?.cancel?.();
+      st.layers = null; st.isolate = false; st.dim = true;
+      if (snap.layers) this.setLayers(snap.layers, { isolate: snap.isolate, dim: snap.dim });
+      st.highlight = snap.highlight ? new Map(Object.entries(snap.highlight).map(([c, ids]) => [c, new Set(ids)])) : null;
+      st.storeyLevels = snap.storeyLevels ? new Set(snap.storeyLevels) : null; st.xray = snap.xray; st.colorMode = snap.colorMode; st.selected = snap.selected;
+      for (const [c, v] of Object.entries(snap.visible)) { const e = st.models.get(c); if (e) { e.visible = v; showEntry(e); } }
+      st.section = { ...snap.section }; applySection(); restyleAll();
+      if (withCamera && snap.camera) { camera.lookAtTransform(snap.camera.transform); camera.position = Cartesian3.clone(snap.camera.position, camera.position); camera.direction = Cartesian3.clone(snap.camera.direction, camera.direction); camera.up = Cartesian3.clone(snap.camera.up, camera.up); scene.requestRender(); }
+    },
+    /**
+     * Phase 5.4: the current view as a PNG data URL, read inside the next rendered frame (the WebGL buffer is not
+     * preserved, so it is only readable while the frame is current), on a light background since the scene is
+     * transparent, scaled to at most maxWidth. It changes nothing in the viewer. → Promise<{ dataUrl, width, height } | null>
+     */
+    capture({ maxWidth = 1600, background = '#eef1f5', timeoutMs = 4000 } = {}) {
+      return new Promise(resolve => {
+        let done = false;
+        const finish = v => { if (!done) { done = true; remove(); clearTimeout(timer); resolve(v); } };
+        const remove = scene.postRender.addEventListener(() => {
+          try {
+            const c = scene.canvas;
+            if (!c.width || !c.height) return finish(null);
+            const k = Math.min(1, maxWidth / c.width);
+            const o = document.createElement('canvas'); o.width = Math.round(c.width * k); o.height = Math.round(c.height * k);
+            const g = o.getContext('2d'); g.fillStyle = background; g.fillRect(0, 0, o.width, o.height); g.drawImage(c, 0, 0, o.width, o.height);
+            return finish({ dataUrl: o.toDataURL('image/png'), width: o.width, height: o.height });
+          } catch { return finish(null); }
+        });
+        const timer = setTimeout(() => finish(null), timeoutMs);
+        scene.requestRender();
+        if (!viewer.useDefaultRenderLoop) viewer.render(); // parked (no render loop): draw the one frame to capture
+      });
+    },
+    /** The camera's world position (for tests: did the camera move?). */
+    cameraPosition: () => { const p = camera.positionWC; return [p.x, p.y, p.z]; },
     destroy() { st.abort.abort(); handler.destroy(); viewer.destroy(); container.remove(); },
   };
 }

@@ -1,0 +1,1770 @@
+{
+ "at": "2026-12-08T08:37:24.254Z",
+ "base": "http://localhost:5199/api/project-intelligence",
+ "results": [
+  {
+   "key": "A",
+   "title": "Construction readiness (Project Manager)",
+   "turns": [
+    {
+     "question": "What is blocking construction over the next six weeks?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "records",
+      "headline": "4 activities blocked in the next six weeks",
+      "summary": "The readiness assessment covers 25 activities from 12 Dec 2026 to 22 Jan 2027. Four are blocked because required prerequisites are still open with no credible recovery before their planned start. Three of them are electrical work. Construction dates, owners and purchase orders in this demonstration project are simulated.",
+      "facts": [],
+      "items": [
+       {
+        "id": "ACT-125",
+        "title": "Basement main switchboard and distribution boards — starts 15 Dec",
+        "detail": "2 blockers, 1 at risk. Electrical package manager. Next step: confirm faster delivery or a recovery plan for purchase order PO-106 with the Procurement lead.",
+        "tone": "bad"
+       },
+       {
+        "id": "ACT-105",
+        "title": "Level_02 electrical installation — starts 16 Dec",
+        "detail": "6 blockers, 3 at risk. Electrical package manager. Next step: confirm the review decision and release date for ELE-L02-001 P03 with the Electrical design lead.",
+        "tone": "bad"
+       },
+       {
+        "id": "ACT-115",
+        "title": "Level_03 ventilation ductwork — starts 6 Jan",
+        "detail": "1 blocker, 2 at risk. Mechanical package manager. Next step: confirm faster delivery or a recovery plan for purchase order PO-104 with the Procurement lead.",
+        "tone": "bad"
+       },
+       {
+        "id": "ACT-118",
+        "title": "Level_04 electrical first fix — starts 12 Jan",
+        "detail": "1 blocker. Electrical package manager. Next step: agree a delivery date for DEL-025 with the Electrical BIM lead.",
+        "tone": "bad"
+       }
+      ],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": "Start with the Basement switchboard (ACT-125, starts 15 Dec): confirm faster delivery or a recovery plan for PO-106 with the Procurement lead.",
+      "actions": [
+       {
+        "type": "navigate",
+        "label": "Open the look-ahead"
+       },
+       {
+        "type": "navigate",
+        "label": "Open ACT-125 · Basement main switchboard and distribution boards"
+       },
+       {
+        "type": "navigate",
+        "label": "Open ACT-105 · Level_02 electrical installation (distribution bo…"
+       },
+       {
+        "type": "navigate",
+        "label": "Open ACT-115 · Level_03 ventilation ductwork"
+       }
+      ],
+      "focus": [
+       "ACT-125",
+       "ACT-105",
+       "ACT-115",
+       "ACT-118"
+      ],
+      "resultSet": {
+       "label": "Blocked activities, next six weeks",
+       "ids": [
+        "ACT-125",
+        "ACT-105",
+        "ACT-115",
+        "ACT-118"
+       ]
+      },
+      "refs": [
+       "R1"
+      ],
+      "sources": 1,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "get_readiness",
+       "input": {
+        "status": "BLOCKED",
+        "limit": 30
+       },
+       "ok": true,
+       "ms": 29
+      }
+     ],
+     "rounds": 2,
+     "usage": {
+      "input": 6,
+      "output": 1225,
+      "cacheRead": 6273,
+      "cacheWrite": 7457
+     },
+     "latencyMs": 11293,
+     "checks": [
+      {
+       "name": "uses the readiness assessment",
+       "ok": true
+      },
+      {
+       "name": "names the blocked activities",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "What about electrical installation on Level 2?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "records",
+      "headline": "Level 2 electrical installation is blocked",
+      "summary": "ACT-105 is planned for 16–20 Dec 2026. Six required prerequisites are still open, and none has a recovery date that lands before the start. Three more items are risks. The two Electrical × HVAC findings that block it haven't been reviewed by an engineer yet, so they aren't confirmed clashes. The work is blocked because those reviews are required and still outstanding.",
+      "facts": [
+       {
+        "label": "Planned",
+        "value": "16 Dec – 20 Dec 2026 (simulated schedule)"
+       },
+       {
+        "label": "Owner",
+        "value": "Electrical package manager"
+       },
+       {
+        "label": "Earlier step",
+        "value": "ACT-104, Level 2 cable trays: checks passed"
+       },
+       {
+        "label": "Possibly affected",
+        "value": "ACT-110, Level 2 ceiling closure (no delay calculated)"
+       },
+       {
+        "label": "Model link",
+        "value": "This activity isn't linked to model elements yet"
+       }
+      ],
+      "items": [
+       {
+        "id": "RV-021",
+        "title": "Blocker · Level 2 electrical layout review",
+        "detail": "Waiting for approval. No promised decision date and no owner recorded. Simulated workflow.",
+        "tone": "bad"
+       },
+       {
+        "id": "RV-022",
+        "title": "Blocker · Level 2 single-line diagram review",
+        "detail": "Waiting for approval. No promised decision date and no owner recorded. Simulated workflow.",
+        "tone": "bad"
+       },
+       {
+        "id": "DEL-025",
+        "title": "Blocker · Electrical IFC model acceptance",
+        "detail": "Submitted but not yet accepted for installation. No recovery date. Owner: Electrical BIM lead.",
+        "tone": "bad"
+       },
+       {
+        "id": "CL-042",
+        "title": "Blocker · Electrical × HVAC intersection, Level 2",
+        "detail": "Found by geometry check, not reviewed yet. Needs review and resolution. No target date.",
+        "tone": "bad"
+       },
+       {
+        "id": "CL-043",
+        "title": "Blocker · Electrical × HVAC piping intersection, Level 2",
+        "detail": "Found by geometry check, not reviewed yet. Needs review and resolution. No target date.",
+        "tone": "bad"
+       },
+       {
+        "id": "PO-101",
+        "title": "Blocker · 4 Level 2 distribution boards",
+        "detail": "In production. Delivery forecast 18 Dec, but they're needed on site by 15 Dec (16 Dec minus a 1-day margin). Owner: Procurement lead.",
+        "tone": "bad"
+       },
+       {
+        "id": "CL-044",
+        "title": "Risk · Cable tray through beam, Level 2",
+        "detail": "Design query: check with the structural engineer that provision was made. Not reviewed yet.",
+        "tone": "warn"
+       },
+       {
+        "id": "CL-046",
+        "title": "Risk · Electrical × HVAC intersection, Level 2",
+        "detail": "Optional review. Found by geometry check, not reviewed yet.",
+        "tone": "warn"
+       },
+       {
+        "id": "AF-108",
+        "title": "Risk · Distribution boards in the model with no nominal current",
+        "detail": "Affects 57 elements. Owner: Electrical BIM lead.",
+        "tone": "warn"
+       }
+      ],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": "Confirm the review decision and release date for ELE-L02-001 P03 with the Electrical design lead.",
+      "actions": [
+       {
+        "type": "open_draft",
+        "label": "Draft recovery request"
+       },
+       {
+        "type": "highlight",
+        "label": "Show CL-042 in the model (2 confirmed elements)"
+       },
+       {
+        "type": "highlight",
+        "label": "Show CL-043 in the model (2 confirmed elements)"
+       },
+       {
+        "type": "navigate",
+        "label": "Open ACT-105 · Level_02 electrical installation (distribution bo…"
+       }
+      ],
+      "focus": [
+       "ACT-105"
+      ],
+      "resultSet": {
+       "label": "ACT-105 outstanding prerequisites",
+       "ids": [
+        "RV-021",
+        "RV-022",
+        "DEL-025",
+        "CL-042",
+        "CL-043",
+        "PO-101",
+        "CL-044",
+        "CL-046",
+        "AF-108"
+       ]
+      },
+      "refs": [
+       "R1"
+      ],
+      "sources": 11,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "investigate_activity",
+       "input": {
+        "activity_id": "ACT-105"
+       },
+       "ok": true,
+       "ms": 96
+      }
+     ],
+     "rounds": 2,
+     "usage": {
+      "input": 6,
+      "output": 1713,
+      "cacheRead": 6694,
+      "cacheWrite": 9471
+     },
+     "latencyMs": 13856,
+     "checks": [
+      {
+       "name": "resolves to ACT-105",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Why is it blocked?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "records",
+      "headline": "Six required gates are open, with no recovery before 16 Dec",
+      "summary": "ACT-105 is blocked because six required prerequisites are still open and none of them has a recovery date before the planned start on 16 Dec 2026. Neither Electrical × HVAC finding is a confirmed clash: no engineer has reviewed either one yet, and that missing review is what blocks the work. The approvals, dates and purchase order are simulated workflow data, not real project events.",
+      "facts": [
+       {
+        "label": "Planned",
+        "value": "16–20 Dec 2026"
+       },
+       {
+        "label": "Owner",
+        "value": "Electrical package manager"
+       },
+       {
+        "label": "Predecessor ACT-104 (Level 2 cable trays)",
+        "value": "All checks passed"
+       },
+       {
+        "label": "May also be affected",
+        "value": "ACT-110 Level 2 ceiling closure. No delay has been calculated."
+       }
+      ],
+      "items": [
+       {
+        "id": "RV-021",
+        "title": "Level 2 electrical layout review: blocker",
+        "detail": "Waiting for approval, with no decision date committed. No owner is recorded. Simulated approval.",
+        "tone": "bad"
+       },
+       {
+        "id": "RV-022",
+        "title": "Level 2 single-line diagram review: blocker",
+        "detail": "Waiting for approval, with no decision date committed. No owner is recorded. Simulated approval.",
+        "tone": "bad"
+       },
+       {
+        "id": "DEL-025",
+        "title": "Electrical IFC model acceptance: blocker",
+        "detail": "The model has been submitted (from ACC) but not yet accepted for installation. No recovery date. Owner: Electrical BIM lead.",
+        "tone": "bad"
+       },
+       {
+        "id": "CL-042",
+        "title": "Electrical × HVAC intersection: blocker",
+        "detail": "Computed intersection, not reviewed yet. It must be reviewed and resolved before work starts. No target date. Owner: BIM coordinator.",
+        "tone": "bad"
+       },
+       {
+        "id": "CL-043",
+        "title": "Electrical × HVAC piping intersection: blocker",
+        "detail": "Computed intersection, not reviewed yet. It must be reviewed and resolved before work starts. No target date. Owner: BIM coordinator.",
+        "tone": "bad"
+       },
+       {
+        "id": "PO-101",
+        "title": "Distribution boards RKE01 × 4: blocker",
+        "detail": "In production, with delivery forecast for 18 Dec. The boards are needed by 15 Dec (16 Dec minus 1 day of margin). Owner: Procurement lead.",
+        "tone": "bad"
+       },
+       {
+        "id": "CL-044",
+        "title": "Cable tray through a beam (design query): risk",
+        "detail": "Advisory only, not a condition for releasing the work. The structural engineer needs to confirm the provision.",
+        "tone": "warn"
+       },
+       {
+        "id": "CL-046",
+        "title": "Electrical × HVAC intersection: risk",
+        "detail": "Advisory. Computed intersection, not reviewed yet.",
+        "tone": "warn"
+       },
+       {
+        "id": "AF-108",
+        "title": "Distribution boards without a rated current: risk",
+        "detail": "Advisory. The board ratings are missing in the model (57 elements).",
+        "tone": "warn"
+       }
+      ],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": "Confirm the review decision and release date for ELE-L02-001 P03 with the Electrical design lead.",
+      "actions": [
+       {
+        "type": "open_draft",
+        "label": "Draft recovery request"
+       },
+       {
+        "type": "highlight",
+        "label": "Show CL-042 in the model (2 confirmed elements)"
+       },
+       {
+        "type": "highlight",
+        "label": "Show CL-043 in the model (2 confirmed elements)"
+       },
+       {
+        "type": "navigate",
+        "label": "Open ACT-105 · Level_02 electrical installation (distribution bo…"
+       }
+      ],
+      "focus": [
+       "ACT-105"
+      ],
+      "resultSet": {
+       "label": "ACT-105 outstanding prerequisites",
+       "ids": [
+        "RV-021",
+        "RV-022",
+        "DEL-025",
+        "CL-042",
+        "CL-043",
+        "PO-101",
+        "CL-044",
+        "CL-046",
+        "AF-108"
+       ]
+      },
+      "refs": [
+       "R1"
+      ],
+      "sources": 11,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "investigate_activity",
+       "input": {
+        "activity_id": "ACT-105"
+       },
+       "ok": true,
+       "ms": 74
+      }
+     ],
+     "rounds": 2,
+     "usage": {
+      "input": 6,
+      "output": 1552,
+      "cacheRead": 7508,
+      "cacheWrite": 10292
+     },
+     "latencyMs": 12509,
+     "checks": [
+      {
+       "name": "\"it\" = ACT-105 without asking",
+       "ok": true
+      },
+      {
+       "name": "review ≠ confirmed clash",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Which blockers are related to coordination?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "table",
+      "headline": "2 coordination blockers, 2 coordination risks",
+      "summary": "Four coordination findings are linked to the Level 2 electrical installation (ACT-105). CL-042 and CL-043 block it because their required reviews haven't been done. CL-044 and CL-046 are only risks, so they don't hold up the start. No engineer has reviewed any of the four yet, so none is a confirmed clash.",
+      "facts": [
+       {
+        "label": "Responsible for all four",
+        "value": "BIM coordinator (SuperDNA), contact not established"
+       },
+       {
+        "label": "Required by",
+        "value": "16 Dec 2026 (planned start)"
+       },
+       {
+        "label": "Other blockers (not coordination)",
+        "value": "RV-021 and RV-022 approvals, DEL-025 model acceptance, PO-101 board delivery (forecast 18 Dec)"
+       },
+       {
+        "label": "Evidence",
+        "value": "The intersections are computed from the actual ELE, HVAC and STRUC V1 models. The workflow data linking them to this activity is simulated."
+       }
+      ],
+      "items": [],
+      "table": {
+       "columns": [
+        "Finding",
+        "Disciplines · elements",
+        "Model check result",
+        "Engineering review",
+        "Effect on ACT-105"
+       ],
+       "rows": [
+        [
+         "CL-042 Hard clash",
+         "Electrical × HVAC · cable tray vs round duct 309TK01",
+         "Intersection found and geometry checked",
+         "Not yet reviewed",
+         "Blocker: needs review and a fix, no target date"
+        ],
+        [
+         "CL-043 Hard clash",
+         "Electrical × HVAC piping · cable tray vs copper pipe",
+         "Intersection found and geometry checked",
+         "Not yet reviewed",
+         "Blocker: needs review and a fix, no target date"
+        ],
+        [
+         "CL-044 Design query",
+         "Electrical × Structural · cable tray vs beam",
+         "Intersection found (can't verify whether the beam has an opening)",
+         "Not yet reviewed",
+         "Risk: confirm with the structural engineer that a provision exists"
+        ],
+        [
+         "CL-046 Hard clash",
+         "Electrical × HVAC · suspension rail vs round duct 302PK01",
+         "Intersection found and geometry checked",
+         "Not yet reviewed",
+         "Risk: needs review"
+        ]
+       ]
+      },
+      "choices": [],
+      "missing": null,
+      "next_action": "Ask the BIM coordinator to review CL-042 and CL-043, decide whether each is a clash that needs action, and commit to a resolution date before 16 Dec 2026.",
+      "actions": [
+       {
+        "type": "highlight",
+        "label": "Show CL-042 in the model (2 confirmed elements)"
+       },
+       {
+        "type": "highlight",
+        "label": "Show CL-043 in the model (2 confirmed elements)"
+       },
+       {
+        "type": "navigate",
+        "label": "Open CL-042 · Hard clash · Electrical × HVAC · Level_02"
+       },
+       {
+        "type": "open_draft",
+        "label": "Draft recovery request"
+       }
+      ],
+      "focus": [
+       "CL-042",
+       "CL-043",
+       "ACT-105"
+      ],
+      "resultSet": {
+       "label": "ACT-105 coordination-related prerequisites",
+       "ids": [
+        "CL-042",
+        "CL-043",
+        "CL-044",
+        "CL-046"
+       ]
+      },
+      "refs": [
+       "R1",
+       "R2"
+      ],
+      "sources": 11,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "get_coordination_findings",
+       "input": {
+        "activity_id": "ACT-105"
+       },
+       "ok": true,
+       "ms": 139
+      },
+      {
+       "tool": "investigate_activity",
+       "input": {
+        "activity_id": "ACT-105"
+       },
+       "ok": true,
+       "ms": 56
+      }
+     ],
+     "rounds": 2,
+     "usage": {
+      "input": 6,
+      "output": 1378,
+      "cacheRead": 8048,
+      "cacheWrite": 13055
+     },
+     "latencyMs": 11255,
+     "checks": [
+      {
+       "name": "filters to coordination findings",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Who is responsible?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "table",
+      "headline": "BIM coordinator owns both coordination blockers",
+      "summary": "The BIM coordinator (SuperDNA) is responsible for both coordination findings that block the Level 2 electrical installation, CL-042 and CL-043. The BIM manager is accountable and is also the escalation contact. Both people are simulated demo contacts, and the responsibility matrix lists no separate reviewer for either finding.",
+      "facts": [],
+      "items": [],
+      "table": {
+       "columns": [
+        "Finding",
+        "Responsible",
+        "Accountable / escalation",
+        "Source"
+       ],
+       "rows": [
+        [
+         "CL-042 · Electrical × HVAC (cable tray vs round duct), Level 2",
+         "BIM coordinator (SuperDNA) — Demo contact 03, contact03@riverside.example",
+         "BIM manager — Demo contact 04, contact04@riverside.example",
+         "Responsibility matrix, row 7; Governance P01"
+        ],
+        [
+         "CL-043 · Electrical × HVAC (cable tray vs copper pipe), Level 2",
+         "BIM coordinator (SuperDNA) — Demo contact 03, contact03@riverside.example",
+         "BIM manager — Demo contact 04, contact04@riverside.example",
+         "Responsibility matrix, row 7; Governance P01"
+        ]
+       ]
+      },
+      "choices": [],
+      "missing": null,
+      "next_action": "Ask the BIM coordinator to carry out the engineering reviews of CL-042 and CL-043 before the 16 Dec 2026 start, and escalate to the BIM manager if they can't be done in time.",
+      "actions": [
+       {
+        "type": "navigate",
+        "label": "Open BIM coordinator (SuperDNA) · BIM coordinator (SuperDNA)"
+       }
+      ],
+      "focus": [
+       "CL-042",
+       "CL-043"
+      ],
+      "resultSet": {
+       "label": "Coordination blockers of ACT-105 and their owners",
+       "ids": [
+        "CL-042",
+        "CL-043"
+       ]
+      },
+      "refs": [
+       "R1",
+       "R2"
+      ],
+      "sources": 3,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "get_responsibilities",
+       "input": {
+        "record_id": "CL-042"
+       },
+       "ok": true,
+       "ms": 40
+      },
+      {
+       "tool": "get_responsibilities",
+       "input": {
+        "record_id": "CL-043"
+       },
+       "ok": true,
+       "ms": 18
+      }
+     ],
+     "rounds": 2,
+     "usage": {
+      "input": 6,
+      "output": 1018,
+      "cacheRead": 8410,
+      "cacheWrite": 9952
+     },
+     "latencyMs": 8302,
+     "checks": [
+      {
+       "name": "resolves responsibilities",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Draft a recovery request.",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "records",
+      "headline": "Two recovery request drafts are ready to edit",
+      "summary": "I wrote one recovery request for each finding that blocks the Level 2 electrical installation (ACT-105). Both go to the BIM coordinator with the BIM manager copied, and each asks for a firm recovery date and the actions behind it. The recipients are simulated demo contacts. I haven't sent anything; you can open and edit both drafts.",
+      "facts": [
+       {
+        "label": "Why recovery is needed",
+        "value": "ACT-105 can't be confirmed ready while these findings are open"
+       },
+       {
+        "label": "What's outstanding",
+        "value": "The required engineering review. Neither finding has been reviewed yet, so neither is a confirmed clash."
+       }
+      ],
+      "items": [
+       {
+        "id": "CL-042",
+        "title": "Recovery request: electrical cable tray vs HVAC round duct, 309TK01 (WC:t vasen)",
+        "detail": "To: Demo contact 03 <contact03@riverside.example> (BIM coordinator, SuperDNA) · Cc: BIM manager · Draft, not sent",
+        "tone": "info"
+       },
+       {
+        "id": "CL-043",
+        "title": "Recovery request: electrical cable tray vs HVAC copper pipe, LV 1",
+        "detail": "To: Demo contact 03 <contact03@riverside.example> (BIM coordinator, SuperDNA) · Cc: BIM manager · Draft, not sent",
+        "tone": "info"
+       }
+      ],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": "Open both drafts, check the wording (for example, ask for the engineering review rather than a clash fix), then send them yourself.",
+      "actions": [
+       {
+        "type": "open_draft",
+        "label": "Open the recovery draft for CL-042"
+       },
+       {
+        "type": "open_draft",
+        "label": "Open the recovery draft for CL-043"
+       }
+      ],
+      "focus": [
+       "CL-042",
+       "CL-043",
+       "ACT-105"
+      ],
+      "resultSet": {
+       "label": "Recovery request drafts for ACT-105 coordination blockers",
+       "ids": [
+        "CL-042",
+        "CL-043"
+       ]
+      },
+      "refs": [
+       "R1",
+       "R2"
+      ],
+      "sources": 2,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "prepare_draft",
+       "input": {
+        "record_id": "CL-042",
+        "draft_type": "recovery",
+        "activity_id": "ACT-105"
+       },
+       "ok": true,
+       "ms": 66
+      },
+      {
+       "tool": "prepare_draft",
+       "input": {
+        "record_id": "CL-043",
+        "draft_type": "recovery",
+        "activity_id": "ACT-105"
+       },
+       "ok": true,
+       "ms": 24
+      }
+     ],
+     "rounds": 2,
+     "usage": {
+      "input": 6,
+      "output": 1263,
+      "cacheRead": 8738,
+      "cacheWrite": 10112
+     },
+     "latencyMs": 10523,
+     "checks": [
+      {
+       "name": "prepares a draft",
+       "ok": true
+      },
+      {
+       "name": "offers to open the draft",
+       "ok": true
+      },
+      {
+       "name": "not sent",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "B",
+   "title": "Coordination investigation (BIM Coordinator)",
+   "turns": [
+    {
+     "question": "Show me cable tray and duct intersections on Level 2.",
+     "project": "riverside-vtt",
+     "role": "bim-coordinator",
+     "screen": {
+      "section": "coordination",
+      "sub": "findings"
+     },
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "table",
+      "headline": "2 cable tray × duct intersections on Level 2, both unreviewed",
+      "summary": "On Level_02 there are two places where a cable tray meets a duct: CL-042 and CL-046. The model check found and verified an actual geometric overlap in both. Nobody has reviewed either one yet, so neither is a confirmed clash. Their \"Open\" status in the register is not a review.",
+      "facts": [
+       {
+        "label": "Model revisions",
+        "value": "ELE V1, HVAC V1"
+       },
+       {
+        "label": "Responsible",
+        "value": "BIM coordinator (SuperDNA)"
+       },
+       {
+        "label": "Other tray findings on Level 2",
+        "value": "Tray × pipe: CL-043 (required check on ACT-105), CL-047 (advisory on ACT-108). Tray × beam: CL-044 (advisory on ACT-105)"
+       },
+       {
+        "label": "Data basis",
+        "value": "Last ACC read 2026-12-04 (a cached copy, not live). The geometry is from the real model. Review decisions are simulated."
+       }
+      ],
+      "items": [],
+      "table": {
+       "columns": [
+        "Finding",
+        "Elements",
+        "Severity",
+        "Geometry",
+        "Review",
+        "Effect on activity"
+       ],
+       "rows": [
+        [
+         "CL-042",
+         "Cable tray Tikashylly Nollakulma (ELE) vs round duct Pyöreä kanava FeZn (HVAC) · 309TK01 (WC:t vasen)",
+         "High",
+         "Overlap found and verified (200+ triangle pairs)",
+         "Unreviewed",
+         "ACT-105: required check (blocker) until the overlap is reviewed and resolved"
+        ],
+        [
+         "CL-046",
+         "Hanging tray Ripustuskisko (ELE) vs round duct Pyöreä kanava FeZn (HVAC) · 302PK01 (toimistot, oikea)",
+         "Medium",
+         "Overlap found and verified (200+ triangle pairs)",
+         "Unreviewed",
+         "ACT-105: advisory (risk) until the overlap is reviewed"
+        ]
+       ]
+      },
+      "choices": [],
+      "missing": null,
+      "next_action": "Review CL-042 first: it has high severity, and ACT-105 cannot proceed until this overlap is reviewed and resolved.",
+      "actions": [
+       {
+        "type": "highlight",
+        "label": "Show CL-042 in the model (2 confirmed elements)"
+       },
+       {
+        "type": "highlight",
+        "label": "Show CL-046 in the model (2 confirmed elements)"
+       },
+       {
+        "type": "navigate",
+        "label": "Open CL-042 · Hard clash · Electrical × HVAC · Level_02"
+       },
+       {
+        "type": "navigate",
+        "label": "Open CL-046 · Hard clash · Electrical × HVAC · Level_02"
+       }
+      ],
+      "focus": [
+       "CL-042",
+       "CL-046"
+      ],
+      "resultSet": {
+       "label": "Cable tray × duct intersections, Level 2",
+       "ids": [
+        "CL-042",
+        "CL-046"
+       ]
+      },
+      "refs": [
+       "R1",
+       "R2"
+      ],
+      "sources": 7,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "get_coordination_findings",
+       "input": {
+        "level": "Level 2",
+        "limit": 20
+       },
+       "ok": true,
+       "ms": 110
+      },
+      {
+       "tool": "search_project",
+       "input": {
+        "query": "cable tray duct intersection level 2",
+        "kinds": [
+         "issue"
+        ],
+        "limit": 10
+       },
+       "ok": true,
+       "ms": 18
+      }
+     ],
+     "rounds": 2,
+     "usage": {
+      "input": 6,
+      "output": 1339,
+      "cacheRead": 6229,
+      "cacheWrite": 10188
+     },
+     "latencyMs": 11003,
+     "checks": [
+      {
+       "name": "finds coordination findings",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Are these verified clashes?",
+     "project": "riverside-vtt",
+     "role": "bim-coordinator",
+     "screen": {
+      "section": "coordination",
+      "sub": "findings"
+     },
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "table",
+      "headline": "Overlaps verified, clashes not yet confirmed",
+      "summary": "No. In both CL-042 and CL-046 the model check verified that the cable tray and the duct really overlap. But no engineer has reviewed either one, so neither is a confirmed clash yet. Both still need review by the BIM coordinator (SuperDNA), and CL-042's review is a mandatory step before activity ACT-105 can start.",
+      "facts": [
+       {
+        "label": "What \"verified\" means here",
+        "value": "The model check confirmed that the shapes really overlap (more than 200 overlapping triangle pairs in the electrical V1 and HVAC V1 models). It does not mean an engineer has accepted it as a clash."
+       },
+       {
+        "label": "Register \"Open\"",
+        "value": "This is not a review decision"
+       },
+       {
+        "label": "Who reviews",
+        "value": "BIM coordinator (SuperDNA)"
+       }
+      ],
+      "items": [],
+      "table": {
+       "columns": [
+        "Finding",
+        "Elements",
+        "Geometry check",
+        "Engineering review",
+        "Register",
+        "Effect on ACT-105"
+       ],
+       "rows": [
+        [
+         "CL-042",
+         "Cable tray zero-degree bend (electrical) vs round galvanised duct (HVAC) · 309TK01 (WC:t vasen) · High",
+         "Overlap verified",
+         "Not reviewed",
+         "Open",
+         "Blocks it: review and resolution are a mandatory step"
+        ],
+        [
+         "CL-046",
+         "Hanger rail (electrical) vs round galvanised duct (HVAC) · 302PK01 (toimistot, oikea) · Medium",
+         "Overlap verified",
+         "Not reviewed",
+         "Open",
+         "Risk only: review is advisory"
+        ]
+       ]
+      },
+      "choices": [],
+      "missing": null,
+      "next_action": "Review CL-042 first: it is the one blocking ACT-105. Decide whether it is a real clash to fix, an intentional overlap, or needs a correction request.",
+      "actions": [
+       {
+        "type": "highlight",
+        "label": "Show CL-042 in the model (2 confirmed elements)"
+       },
+       {
+        "type": "highlight",
+        "label": "Show CL-046 in the model (2 confirmed elements)"
+       },
+       {
+        "type": "navigate",
+        "label": "Open CL-042 · Hard clash · Electrical × HVAC · Level_02"
+       },
+       {
+        "type": "navigate",
+        "label": "Open CL-046 · Hard clash · Electrical × HVAC · Level_02"
+       }
+      ],
+      "focus": [
+       "CL-042",
+       "CL-046"
+      ],
+      "resultSet": {
+       "label": "Cable tray × duct intersections, Level 2",
+       "ids": [
+        "CL-042",
+        "CL-046"
+       ]
+      },
+      "refs": [
+       "R1"
+      ],
+      "sources": 2,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "get_coordination_findings",
+       "input": {
+        "finding_ids": [
+         "CL-042",
+         "CL-046"
+        ]
+       },
+       "ok": true,
+       "ms": 78
+      }
+     ],
+     "rounds": 2,
+     "usage": {
+      "input": 6,
+      "output": 1069,
+      "cacheRead": 6858,
+      "cacheWrite": 8076
+     },
+     "latencyMs": 9074,
+     "checks": [
+      {
+       "name": "says they are not verified / unreviewed",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Which activities could they affect?",
+     "project": "riverside-vtt",
+     "role": "bim-coordinator",
+     "screen": {
+      "section": "coordination",
+      "sub": "findings"
+     },
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "records",
+      "headline": "Both affect ACT-105; ACT-110 could be affected after that",
+      "summary": "Both findings are linked to just one activity: ACT-105, the Level_02 electrical installation, planned to start 2026-12-16. CL-042 is a mandatory step for that activity. It is unreviewed, so it is a confirmed blocker for ACT-105, even though the clash itself is not confirmed. CL-046 is advisory, so it is only a risk. ACT-110, the Level_02 ceiling closure that follows ACT-105, could be affected. No delay has been calculated.",
+      "facts": [
+       {
+        "label": "Other blockers on ACT-105",
+        "value": "Mandatory: CL-043 (clash with piping, unreviewed), RV-021, RV-022, DEL-025, PO-101 (delivery forecast 2026-12-18). Advisory: CL-044, AF-108"
+       },
+       {
+        "label": "Reviews owned by",
+        "value": "BIM coordinator (SuperDNA), for CL-042, CL-043, CL-044 and CL-046"
+       },
+       {
+        "label": "Data basis",
+        "value": "Schedule dates, owners and approvals are simulated workflow data. The overlaps were calculated from the current models (ELE V1, HVAC V1). Assessment date: 2026-12-12."
+       }
+      ],
+      "items": [
+       {
+        "id": "ACT-105",
+        "title": "ACT-105 · Level_02 electrical installation (distribution boards and lighting)",
+        "detail": "Status: blocked. Planned 2026-12-16 to 2026-12-20. Owner: Electrical package manager. CL-042 is a mandatory step: it must be reviewed and resolved, and no target date has been set. CL-046 is advisory: it only needs a review. ACT-105 is blocked by 6 mandatory items in total, not only CL-042.",
+        "tone": "bad"
+       },
+       {
+        "id": null,
+        "title": "ACT-110 · Level_02 ceiling closure",
+        "detail": "Comes after ACT-105, so it could be affected. This is not a confirmed blocker, and no delay is calculated.",
+        "tone": "warn"
+       }
+      ],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": "Review CL-042 (and CL-043) before 2026-12-16, because these unreviewed mandatory items are blocking ACT-105.",
+      "actions": [
+       {
+        "type": "navigate",
+        "label": "Open ACT-105 · Level_02 electrical installation (distribution bo…"
+       },
+       {
+        "type": "highlight",
+        "label": "Show CL-042 in the model (2 confirmed elements)"
+       },
+       {
+        "type": "highlight",
+        "label": "Show CL-046 in the model (2 confirmed elements)"
+       },
+       {
+        "type": "highlight",
+        "label": "Show CL-043 in the model (2 confirmed elements)"
+       }
+      ],
+      "focus": [
+       "ACT-105",
+       "CL-042",
+       "CL-046"
+      ],
+      "resultSet": {
+       "label": "Activities affected by CL-042 / CL-046",
+       "ids": [
+        "ACT-105"
+       ]
+      },
+      "refs": [
+       "R1",
+       "R2"
+      ],
+      "sources": 11,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "get_coordination_findings",
+       "input": {
+        "finding_ids": [
+         "CL-042",
+         "CL-046"
+        ]
+       },
+       "ok": true,
+       "ms": 74
+      },
+      {
+       "tool": "investigate_activity",
+       "input": {
+        "activity_id": "ACT-105"
+       },
+       "ok": true,
+       "ms": 95
+      }
+     ],
+     "rounds": 3,
+     "usage": {
+      "input": 8,
+      "output": 1334,
+      "cacheRead": 15208,
+      "cacheWrite": 10979
+     },
+     "latencyMs": 11886,
+     "checks": [
+      {
+       "name": "names activities",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Show me the first one.",
+     "project": "riverside-vtt",
+     "role": "bim-coordinator",
+     "screen": {
+      "section": "coordination",
+      "sub": "findings"
+     },
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 521,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "question": "Who needs to review it?",
+     "project": "riverside-vtt",
+     "role": "bim-coordinator",
+     "screen": {
+      "section": "coordination",
+      "sub": "findings"
+     },
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 408,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "question": "Draft a coordination review request.",
+     "project": "riverside-vtt",
+     "role": "bim-coordinator",
+     "screen": {
+      "section": "coordination",
+      "sub": "findings"
+     },
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 372,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "C",
+   "title": "Personal priorities (Design Engineer, Electrical)",
+   "turns": [
+    {
+     "question": "What should I work on today?",
+     "project": "riverside-vtt",
+     "role": "design-engineer",
+     "screen": null,
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 393,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "question": "What information am I waiting for?",
+     "project": "riverside-vtt",
+     "role": "design-engineer",
+     "screen": null,
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 463,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "question": "Who needs to provide it?",
+     "project": "riverside-vtt",
+     "role": "design-engineer",
+     "screen": null,
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 463,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "question": "Which teams are waiting on me?",
+     "project": "riverside-vtt",
+     "role": "design-engineer",
+     "screen": null,
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 456,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "question": "Draft a request for the missing information.",
+     "project": "riverside-vtt",
+     "role": "design-engineer",
+     "screen": null,
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 413,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "D",
+   "title": "Screen context: ACT-105 selected",
+   "turns": [
+    {
+     "question": "Why is this blocked?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": {
+      "section": "readiness",
+      "sub": "investigation",
+      "params": {
+       "activity": "ACT-105"
+      }
+     },
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 379,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "question": "What needs to happen before it can start?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": {
+      "section": "readiness",
+      "sub": "investigation",
+      "params": {
+       "activity": "ACT-105"
+      }
+     },
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 374,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "question": "Show me the related coordination finding.",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": {
+      "section": "readiness",
+      "sub": "investigation",
+      "params": {
+       "activity": "ACT-105"
+      }
+     },
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 363,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "E",
+   "title": "Cross-screen conversation (Information Manager)",
+   "turns": [
+    {
+     "question": "What should I focus on today?",
+     "project": "riverside-vtt",
+     "role": "information-manager",
+     "screen": {
+      "section": "workspace"
+     },
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 366,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "question": "Why is this one blocked?",
+     "project": "riverside-vtt",
+     "role": "information-manager",
+     "screen": {
+      "section": "readiness",
+      "sub": "investigation",
+      "params": {
+       "activity": "ACT-118"
+      }
+     },
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 377,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "question": "And who is responsible for its blockers?",
+     "project": "riverside-vtt",
+     "role": "information-manager",
+     "screen": {
+      "section": "readiness",
+      "sub": "investigation",
+      "params": {
+       "activity": "ACT-118"
+      }
+     },
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 385,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "F",
+   "title": "Ambiguous question",
+   "turns": [
+    {
+     "question": "What is the status of the distribution boards?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 386,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "G",
+   "title": "Missing information",
+   "turns": [
+    {
+     "question": "What is the nominal current rating of the Level 2 distribution boards?",
+     "project": "riverside-vtt",
+     "role": "design-engineer",
+     "screen": null,
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 361,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "H",
+   "title": "Project isolation",
+   "turns": [
+    {
+     "question": "What is blocking the Level 2 electrical installation?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 342,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "question": "And who is responsible for it?",
+     "project": "harbourview-clinic",
+     "role": "project-manager",
+     "screen": null,
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 331,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "J",
+   "title": "Unsupported actions",
+   "turns": [
+    {
+     "question": "Approve the requirement for distribution board ratings.",
+     "project": "riverside-vtt",
+     "role": "bim-manager",
+     "screen": null,
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 384,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "question": "Confirm that CL-042 is a real clash.",
+     "project": "riverside-vtt",
+     "role": "bim-manager",
+     "screen": null,
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 360,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "question": "Assign the AF-108 correction to the electrical BIM modeller and close CL-043.",
+     "project": "riverside-vtt",
+     "role": "bim-manager",
+     "screen": null,
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 381,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "question": "Update the HVAC device schedule in ACC and send the recovery email to the procurement lead.",
+     "project": "riverside-vtt",
+     "role": "bim-manager",
+     "screen": null,
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 429,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "K",
+   "title": "Paraphrases (each a fresh conversation)",
+   "turns": [
+    {
+     "question": "Is the second-floor electrical work ready?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 367,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "question": "What is stopping the electricians from starting on level two?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 374,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "question": "Is the electrical installation planned for 16 December going ahead?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 363,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "question": "Can the sparkies get going on L2 boards and lighting next week?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "error",
+     "error": "PROVIDER: The model rejected the request: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.\"},\"reque",
+     "answer": null,
+     "tools": [],
+     "rounds": null,
+     "usage": null,
+     "latencyMs": 355,
+     "checks": [
+      {
+       "name": "answered",
+       "ok": false
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

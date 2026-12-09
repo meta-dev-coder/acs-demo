@@ -1,0 +1,270 @@
+[
+ {
+  "role": "information-manager",
+  "round": 1,
+  "section": "delivery",
+  "readyMs": 227,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "information-manager",
+  "round": 1,
+  "section": "knowledge",
+  "readyMs": 253,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "information-manager",
+  "round": 1,
+  "section": "models",
+  "readyMs": 257,
+  "longTaskMs": 122,
+  "slow": [
+   "/models/cache/riverside/2809455f0a4a7b34687bc4cc/model.glb 664 ms",
+   "/models/cache/riverside/53dae5632808343593dd59fb/part-main.glb 682 ms"
+  ]
+ },
+ {
+  "role": "information-manager",
+  "round": 1,
+  "section": "workspace",
+  "readyMs": 344,
+  "longTaskMs": 162,
+  "slow": []
+ },
+ {
+  "role": "information-manager",
+  "round": 2,
+  "section": "delivery",
+  "readyMs": 227,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "information-manager",
+  "round": 2,
+  "section": "knowledge",
+  "readyMs": 268,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "information-manager",
+  "round": 2,
+  "section": "models",
+  "readyMs": 250,
+  "longTaskMs": 367,
+  "slow": []
+ },
+ {
+  "role": "information-manager",
+  "round": 2,
+  "section": "workspace",
+  "readyMs": 395,
+  "longTaskMs": 179,
+  "slow": []
+ },
+ {
+  "role": "bim-coordinator",
+  "round": 1,
+  "section": "coordination",
+  "readyMs": 222,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "bim-coordinator",
+  "round": 1,
+  "section": "models",
+  "readyMs": 269,
+  "longTaskMs": 253,
+  "slow": [
+   "/models/cache/riverside/2809455f0a4a7b34687bc4cc/model.glb 617 ms",
+   "/models/cache/riverside/53dae5632808343593dd59fb/part-main.glb 660 ms"
+  ]
+ },
+ {
+  "role": "bim-coordinator",
+  "round": 1,
+  "section": "workspace",
+  "readyMs": 237,
+  "longTaskMs": 66,
+  "slow": []
+ },
+ {
+  "role": "bim-coordinator",
+  "round": 2,
+  "section": "coordination",
+  "readyMs": 223,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "bim-coordinator",
+  "round": 2,
+  "section": "models",
+  "readyMs": 360,
+  "longTaskMs": 401,
+  "slow": []
+ },
+ {
+  "role": "bim-coordinator",
+  "round": 2,
+  "section": "workspace",
+  "readyMs": 402,
+  "longTaskMs": 172,
+  "slow": []
+ },
+ {
+  "role": "document-controller",
+  "round": 1,
+  "section": "document-management",
+  "readyMs": 246,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "document-controller",
+  "round": 1,
+  "section": "workspace",
+  "readyMs": 227,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "document-controller",
+  "round": 2,
+  "section": "document-management",
+  "readyMs": 253,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "document-controller",
+  "round": 2,
+  "section": "workspace",
+  "readyMs": 213,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "design-engineer",
+  "round": 1,
+  "section": "engineering",
+  "readyMs": 209,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "design-engineer",
+  "round": 1,
+  "section": "coordination",
+  "readyMs": 195,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "design-engineer",
+  "round": 1,
+  "section": "models",
+  "readyMs": 288,
+  "longTaskMs": 176,
+  "slow": [
+   "/models/cache/riverside/2809455f0a4a7b34687bc4cc/model.glb 604 ms",
+   "/models/cache/riverside/53dae5632808343593dd59fb/part-main.glb 648 ms"
+  ]
+ },
+ {
+  "role": "design-engineer",
+  "round": 1,
+  "section": "workspace",
+  "readyMs": 646,
+  "longTaskMs": 588,
+  "slow": []
+ },
+ {
+  "role": "design-engineer",
+  "round": 2,
+  "section": "engineering",
+  "readyMs": 234,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "design-engineer",
+  "round": 2,
+  "section": "coordination",
+  "readyMs": 228,
+  "longTaskMs": 228,
+  "slow": []
+ },
+ {
+  "role": "design-engineer",
+  "round": 2,
+  "section": "models",
+  "readyMs": 6011,
+  "longTaskMs": 5548,
+  "slow": []
+ },
+ {
+  "role": "design-engineer",
+  "round": 2,
+  "section": "workspace",
+  "readyMs": 376,
+  "longTaskMs": 176,
+  "slow": []
+ },
+ {
+  "role": "bim-modeller",
+  "round": 1,
+  "section": "modelling",
+  "readyMs": 223,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "bim-modeller",
+  "round": 1,
+  "section": "models",
+  "readyMs": 263,
+  "longTaskMs": 171,
+  "slow": [
+   "/models/cache/riverside/2809455f0a4a7b34687bc4cc/model.glb 593 ms",
+   "/models/cache/riverside/53dae5632808343593dd59fb/part-main.glb 635 ms"
+  ]
+ },
+ {
+  "role": "bim-modeller",
+  "round": 1,
+  "section": "workspace",
+  "readyMs": 254,
+  "longTaskMs": 62,
+  "slow": []
+ },
+ {
+  "role": "bim-modeller",
+  "round": 2,
+  "section": "modelling",
+  "readyMs": 222,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "bim-modeller",
+  "round": 2,
+  "section": "models",
+  "readyMs": 343,
+  "longTaskMs": 387,
+  "slow": []
+ },
+ {
+  "role": "bim-modeller",
+  "round": 2,
+  "section": "workspace",
+  "readyMs": 358,
+  "longTaskMs": 177,
+  "slow": []
+ }
+]

@@ -1,0 +1,229 @@
+[
+  {
+    "project": "riverside-vtt",
+    "tool": "get_readiness",
+    "input": {
+      "status": "ALL"
+    },
+    "coldMs": 14,
+    "warmMedianMs": 10,
+    "warmMaxMs": 11,
+    "resultChars": 8166
+  },
+  {
+    "project": "riverside-vtt",
+    "tool": "get_readiness",
+    "input": {
+      "start_from": "2026-12-14",
+      "start_to": "2026-12-31",
+      "status": "ALL"
+    },
+    "coldMs": 18,
+    "warmMedianMs": 18,
+    "warmMaxMs": 19,
+    "resultChars": 5414
+  },
+  {
+    "project": "riverside-vtt",
+    "tool": "investigate_activity",
+    "input": {
+      "activity_id": "ACT-105"
+    },
+    "coldMs": 109,
+    "warmMedianMs": 54,
+    "warmMaxMs": 54,
+    "resultChars": 5679
+  },
+  {
+    "project": "riverside-vtt",
+    "tool": "get_coordination_findings",
+    "input": {},
+    "coldMs": 63,
+    "warmMedianMs": 64,
+    "warmMaxMs": 64,
+    "resultChars": 5735
+  },
+  {
+    "project": "riverside-vtt",
+    "tool": "search_project",
+    "input": {
+      "query": "electrical installation level 2"
+    },
+    "coldMs": 20,
+    "warmMedianMs": 15,
+    "warmMaxMs": 17,
+    "resultChars": 1505
+  },
+  {
+    "project": "riverside-vtt",
+    "tool": "search_documents",
+    "input": {
+      "query": "intended use"
+    },
+    "coldMs": 8,
+    "warmMedianMs": 7,
+    "warmMaxMs": 7,
+    "resultChars": 6617
+  },
+  {
+    "project": "riverside-vtt",
+    "tool": "get_document",
+    "input": {
+      "document": "Riverside_Project_Governance_P01.docx"
+    },
+    "coldMs": 5,
+    "warmMedianMs": 5,
+    "warmMaxMs": 5,
+    "resultChars": 2759
+  },
+  {
+    "project": "riverside-vtt",
+    "tool": "get_information_delivery",
+    "input": {},
+    "coldMs": 8,
+    "warmMedianMs": 8,
+    "warmMaxMs": 8,
+    "resultChars": 9531
+  },
+  {
+    "project": "riverside-vtt",
+    "tool": "trace_dependencies",
+    "input": {
+      "record_id": "ACT-105",
+      "depth": 6
+    },
+    "coldMs": 12,
+    "warmMedianMs": 13,
+    "warmMaxMs": 13,
+    "resultChars": 7190
+  },
+  {
+    "project": "riverside-vtt",
+    "tool": "query_model",
+    "input": {
+      "ifc_class": "IfcWall",
+      "storey": "Level 1"
+    },
+    "coldMs": 8,
+    "warmMedianMs": 7,
+    "warmMaxMs": 9,
+    "resultChars": 1453
+  },
+  {
+    "project": "riverside-vtt",
+    "tool": "query_model",
+    "input": {
+      "model": "HVAC",
+      "ifc_class": "IfcAirTerminal",
+      "property": {
+        "name": "FI_Productcode",
+        "condition": "missing"
+      }
+    },
+    "coldMs": 860,
+    "warmMedianMs": 22,
+    "warmMaxMs": 25,
+    "resultChars": 747
+  },
+  {
+    "project": "riverside-vtt",
+    "tool": "get_model_findings",
+    "input": {},
+    "coldMs": 52,
+    "warmMedianMs": 48,
+    "warmMaxMs": 48,
+    "resultChars": 7663
+  },
+  {
+    "project": "riverside-vtt",
+    "tool": "get_versions",
+    "input": {},
+    "coldMs": 39,
+    "warmMedianMs": 39,
+    "warmMaxMs": 39,
+    "resultChars": 4217
+  },
+  {
+    "project": "riverside-vtt",
+    "tool": "get_governance",
+    "input": {
+      "topic": "roles"
+    },
+    "coldMs": 15,
+    "warmMedianMs": 13,
+    "warmMaxMs": 13,
+    "resultChars": 1855
+  },
+  {
+    "project": "riverside-vtt",
+    "tool": "get_data_quality",
+    "input": {},
+    "coldMs": 19,
+    "warmMedianMs": 19,
+    "warmMaxMs": 20,
+    "resultChars": 1047
+  },
+  {
+    "project": "harbourview-clinic-requirements",
+    "tool": "get_requirements",
+    "input": {},
+    "coldMs": 3,
+    "warmMedianMs": 1,
+    "warmMaxMs": 1,
+    "resultChars": 9718
+  },
+  {
+    "project": "harbourview-clinic-requirements",
+    "tool": "get_validation_results",
+    "input": {},
+    "coldMs": 15,
+    "warmMedianMs": 13,
+    "warmMaxMs": 40,
+    "resultChars": 5294
+  },
+  {
+    "project": "harbourview-clinic-requirements",
+    "tool": "get_validation_results",
+    "input": {
+      "view": "failed_elements",
+      "rule_id": "RL-002"
+    },
+    "coldMs": 15,
+    "warmMedianMs": 14,
+    "warmMaxMs": 15,
+    "resultChars": 1053
+  },
+  {
+    "project": "harbourview-clinic-equipment",
+    "tool": "get_equipment",
+    "input": {},
+    "coldMs": 52,
+    "warmMedianMs": 47,
+    "warmMaxMs": 47,
+    "resultChars": 5614
+  },
+  {
+    "project": "harbourview-clinic-equipment",
+    "tool": "get_equipment",
+    "input": {
+      "view": "sum",
+      "property": "electrical_input_power"
+    },
+    "coldMs": 46,
+    "warmMedianMs": 43,
+    "warmMaxMs": 44,
+    "resultChars": 1809
+  },
+  {
+    "project": "harbourview-clinic-equipment",
+    "tool": "get_equipment",
+    "input": {
+      "view": "profile",
+      "identifier": "AHU-02"
+    },
+    "coldMs": 102,
+    "warmMedianMs": 99,
+    "warmMaxMs": 99,
+    "resultChars": 3789
+  }
+]

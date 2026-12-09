@@ -52,6 +52,9 @@ export function parkViewer() {
   if (!shared?.viewer) return;
   const parking = document.querySelector('.pi-viewer-parking');
   if (parking && shared.viewer.container.parentElement !== parking) parking.append(shared.viewer.container);
+  // Parked, nothing shows the canvas: stop its render loop. It kept drawing the whole federated model off-screen at
+  // about 55 frames a second, slowing every other screen and making the next attach wait for the GPU (seconds).
+  shared.viewer.viewer.useDefaultRenderLoop = false;
 }
 
 /**
@@ -67,4 +70,9 @@ export async function attachViewer(host, { onSelect = () => {} } = {}) {
   viewer.resetState();
   viewer.attach(host);
   return viewer;
+}
+
+/** After a failed load only: forget it, so the next screen that shows the model loads it again (Retry). */
+export function resetFailedViewer() {
+  if (shared?.error && !shared.viewer) { document.querySelector('.pi-viewer-parking')?.remove(); shared = null; }
 }

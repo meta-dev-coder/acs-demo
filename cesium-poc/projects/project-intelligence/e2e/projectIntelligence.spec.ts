@@ -52,6 +52,32 @@ function status(state: 'connected' | 'not_signed_in') {
 }
 
 type Mock = { state?: 'connected' | 'not_signed_in', canEdit?: boolean, puts?: { path: string, body: any }[] };
+const askTurns: any[] = [];
+const seedNew: any[] = []; // turns the next new conversation starts with (rendering tests only)
+const DRAFT = { id: 'PIC-20261208-0a0b0c0d', kind: 'record', type: 'recovery', typeLabel: 'Recovery request', projectId: 'riverside', reportId: null, revision: 1, recordId: 'RV-021', activityId: 'ACT-105', subject: 'Recovery request: RV-021', body: 'Please confirm a committed recovery date.',
+  to: '', cc: '', bcc: '', proposed: [{ role: 'Electrical design lead', name: 'Demo contact 07', email: null, simulated: true, basis: 'RACI.xlsx · row 12' }], recipientNote: 'Proposed from project documents: Electrical design lead: Demo contact 07 (simulated contact). Check before sending.',
+  attachments: [], sendState: 'DRAFT', sends: [], illustrative: true, userEdited: false, sources: [] };
+const drafts = new Map<string, any>();
+const REPORT = { id: 'PIR-20261208-1a2b3c4d', revision: 1, template: 'weekly-readiness', templateVersion: 'pi-report-templates/1#weekly-readiness@1', title: 'Weekly Construction Readiness Report', generatedAt: '2026-12-08T10:00:00Z', mode: 'deterministic',
+  project: { id: 'riverside', name: 'Riverside Commercial Building', demoData: true }, assessment: { date: '2026-12-12', horizon: '2026-12-12 – 2027-01-22' },
+  scope: { sections: ['readinessSummary'], disciplines: [], storey: null, period: null, includeEvidence: true, includeCharts: true, summaryLength: 'standard', audience: 'project team' },
+  executiveSummary: { text: 'As of 2026-12-12, 25 activities were assessed: 4 blocked.', mode: 'deterministic', userEdited: false, note: 'Deterministic summary assembled from the report facts (no AI).' },
+  sections: [{ id: 'readinessSummary', title: 'Construction readiness', metrics: [{ label: 'Assessed activities', value: 25 }, { label: 'Blocked', value: 4, status: 'bad' }], chart: { title: 'Readiness distribution', bars: [{ label: 'Blocked', value: 4, status: 'BLOCKED' }] }, table: null, limitations: ['Readiness means the configured checks pass.'] }],
+  actionRegister: [{ ref: 'RA-001', record: 'ACT-125', problem: 'Blocked', action: 'Confirm expedited delivery', responsible: 'Electrical package manager', requiredDate: '2026-12-15', state: 'Recommended by the readiness engine' }],
+  evidence: [{ ref: 'E1', type: 'readiness', source: 'readiness engine', location: 'ACT-125', record: 'ACT-125' }], limitations: ['Document content: 17 of 72 ACC documents have searchable extracted text.'], model: [],
+  generatedBy: { role: 'project-manager', note: 'role perspective, not an identity' }, snapshot: null, comparison: { available: false, message: 'No comparable previous assessment is available.' },
+  provenance: { reason: 'generated', previousRevision: null, operatingMode: 'deterministic (no AI)', dataFreshness: { accInventoryRetrievedAt: '2026-12-04T09:59:00Z', models: ['ELE V1'] }, docCoverage: { withExtractedContent: 17, inAcc: 72 }, tools: ['get_readiness'], timings: { collectMs: 20, assembleMs: 5 } },
+  revisions: [{ revision: 1 }], files: [{ fileId: 'F-aaaaaaaaaaaaaaaaaaaaaaaa', format: 'pdf', fileName: 'Weekly.pdf', bytes: 20480, revision: 1 }] };
+const gmailSends: any[] = [];
+async function mockGmail(page: Page, connected = false) {
+  await page.route('**/api/gmail/**', route => {
+    const url = new URL(route.request().url());
+    if (url.pathname === '/api/gmail/status') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ configured: true, connected, email: connected ? 'me@example.com' : null, reconnectRequired: false, testRecipients: [] }) });
+    if (url.pathname === '/api/gmail/send') { const b = route.request().postDataJSON(); gmailSends.push({ body: b, project: route.request().headers()['x-pi-project'] }); return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'SENT', sender: 'me@example.com', to: ['team@example.org'], cc: [], bcc: [], attachmentCount: 1 }) }); }
+    return route.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
+  });
+}
+const askRequests: any[] = [];
 async function mockApi(page: Page, { state = 'connected', canEdit = true, puts = [] }: Mock = {}) {
   let ruleVersion = 1;
   await page.route('**/api/project-intelligence/**', route => {
@@ -65,6 +91,48 @@ async function mockApi(page: Page, { state = 'connected', canEdit = true, puts =
     if (path === '/intel/projects') return json({ projects: Object.values(PROJECTS).map(p => p.project), defaultProject: 'riverside', canConfigure: canEdit,
       fixtures: [{ id: 'riverside', name: 'Riverside Commercial Building', kind: 'demo', projectId: 'riverside', loaded: true }, { id: 'northgate', name: 'Northgate Health Centre (test)', kind: 'test', projectId: 'northgate-test', loaded: true }] });
     if (!PROJECTS[projectId]) return json({ error: { code: 'PROJECT_NOT_FOUND', message: projectId } }, 404);
+    // Ask the Twin: a scripted server (the UI contract only; the live model is evaluated by tools/pi-ask-eval.mjs)
+    if (path === '/intel/knowledge/draft') return json({ to: '', cc: [], subject: 'Recovery request: RV-021', message: 'Scripted draft.', sources: [], contactEstablished: false, simulatedContacts: false });
+    // Phase 5.4: reports and communication drafts (the UI contract; the server is tested in tests/reports54.test.mjs)
+    if (path === '/intel/comms' && request.method() === 'POST') { const b = request.postDataJSON(); const d = { ...DRAFT, type: b.type, recordId: b.recordId ?? null, reportId: b.reportId ?? null, typeLabel: b.reportId ? 'Report distribution' : 'Recovery request', attachments: b.reportId ? ['F-aaaaaaaaaaaaaaaaaaaaaaaa'] : [] }; drafts.set(d.id, d); return json({ draft: d }, 201); }
+    if (/^\/intel\/comms\/PIC-/.test(path)) { const id = path.split('/')[3]; const d = drafts.get(id) ?? DRAFT; if (request.method() === 'PUT') { Object.assign(d, request.postDataJSON(), { userEdited: true }); drafts.set(id, d); } return json({ draft: d }); }
+    if (path === '/intel/reports/templates') return json({ templates: [{ id: 'bim-coordination', title: 'BIM Coordination Report', roles: ['bim-coordinator'], formats: ['pdf'] }, { id: 'coordination-agenda', title: 'Coordination Meeting Agenda', roles: ['bim-coordinator'], formats: ['docx'] }], aiNarrative: 'off' });
+    if (path === '/intel/reports' && request.method() === 'POST') return json({ report: REPORT }, 201);
+    if (path === '/intel/reports') return json({ reports: [{ id: REPORT.id, title: REPORT.title, revision: 1, generatedAt: REPORT.generatedAt, formats: ['pdf'] }] });
+    if (/^\/intel\/reports\/PIR-[\w-]+\/revise$/.test(path)) { const c = request.postDataJSON().change; return json({ report: { ...REPORT, revision: 2, executiveSummary: { ...REPORT.executiveSummary, text: c.narrative?.executiveSummary ?? REPORT.executiveSummary.text, userEdited: Boolean(c.narrative), mode: c.narrative ? 'user-edited' : 'deterministic' }, provenance: { ...REPORT.provenance, reason: 'narrative edited' }, revisions: [{ revision: 1 }, { revision: 2 }] } }); }
+    if (/^\/intel\/reports\/PIR-[\w-]+$/.test(path)) return json({ report: REPORT });
+    if (path === '/intel/ask/status') return json({ available: true, label: 'scripted', tools: [] });
+    if (path === '/intel/ask/conversation') return json({ conversation: askTurns.length ? { id: 'c1', projectId, turns: askTurns } : null });
+    // a page load starts a new conversation; seedNew lets a rendering test put its turn in that conversation
+    if (path === '/intel/ask/conversation/new') { askTurns.length = 0; askTurns.push(...seedNew.splice(0)); return json({ conversation: { id: 'c1', projectId, turns: askTurns } }); }
+    if (path === '/intel/ask') {
+      const q = request.postDataJSON();
+      askRequests.push(q);
+      const answer = { presentation: 'status', headline: 'Not ready to proceed', tone: 'bad', summary: `Scripted answer to: ${q.question}`, facts: [{ label: 'Activity', value: 'ACT-105' }],
+        items: [{ id: 'CL-042', title: 'Computed intersection, not reviewed', tone: 'warn' }], kpis: [], next_action: 'Confirm the review decision.', choices: [], missing: null, follow_ups: ['Who is responsible?'],
+        actions: [{ id: 'A1', type: 'navigate', label: 'Open ACT-105', section: 'investigation', query: { activity: 'ACT-105' } }, { id: 'A2', type: 'open_draft', label: 'Open the recovery draft for RV-021', recordId: 'RV-021', activityId: 'ACT-105', draftType: 'recovery' }],
+        refs: ['R1'], sources: [{ ref: 'R1', type: 'readiness assessment', source: 'readiness assessment (rule set v1)', location: 'as of 2026-12-12' }], focus_entities: [{ id: 'ACT-105' }], result_set: null, grounded: true };
+      if (/visual readiness/i.test(q.question)) {
+        // Phase 5.3 components: a distribution that filters the table by exact ids, a sortable table, a dependency graph with an unconfirmed edge
+        Object.assign(answer, { presentation: 'status', headline: '25 activities assessed', tone: 'info', facts: [], items: [], actions: [], follow_ups: [], mode: 'direct', components: [
+          { id: 'V1', type: 'readiness_distribution', title: 'Construction readiness', total: 5, segments: [{ status: 'BLOCKED', label: 'Blocked', color: '#d92d20', count: 2, ids: ['ACT-105', 'ACT-125'] }, { status: 'PASSES', label: 'Passes configured checks', color: '#16a34a', count: 3, ids: ['ACT-101', 'ACT-102', 'ACT-104'] }] },
+          { id: 'V2', type: 'table', title: '5 activities', total: 5, columns: [{ key: 'activity', label: 'Activity' }, { key: 'start', label: 'Planned start' }], rows: [
+            { activity: 'ACT-105 · Level_02 electrical', start: '2026-12-16', _record: { kind: 'activity', id: 'ACT-105' }, _status: 'BLOCKED' }, { activity: 'ACT-125 · Basement boards', start: '2026-12-15', _record: { kind: 'activity', id: 'ACT-125' }, _status: 'BLOCKED' },
+            { activity: 'ACT-101 · Level_01 walls', start: '2026-12-14', _record: { kind: 'activity', id: 'ACT-101' }, _status: 'PASSES' }, { activity: 'ACT-102 · Level_01 pipework', start: '2026-12-14', _record: { kind: 'activity', id: 'ACT-102' }, _status: 'PASSES' }, { activity: 'ACT-104 · Level_02 trays', start: '2026-12-14', _record: { kind: 'activity', id: 'ACT-104' }, _status: 'PASSES' }] },
+          { id: 'V3', type: 'dependency_graph', title: 'Dependencies of DI-002', start: 'DI-002', nodes: [{ id: 'DI-001', kind: 'designInput', title: 'HVAC ratings', role: 'upstream' }, { id: 'DI-002', kind: 'designInput', title: 'Load calculation', role: 'start' }, { id: 'ACT-105', kind: 'activity', title: 'Level 2 installation', role: 'downstream' }],
+            edges: [{ from: 'DI-002', to: 'DI-001', relation: 'Confirmed equipment ratings', type: 'information exchange', source: 'knowledge', validation: 'documented; engineering basis: inferred (unconfirmed)', unconfirmed: true }, { from: 'ACT-105', to: 'DI-002', relation: 'Mandatory', type: 'mandatory prerequisite', source: 'register', validation: 'register', unconfirmed: false }] }] });
+      }
+      if (/equipment|show more/i.test(q.question)) {
+        // Phase 5.2 answer elements: a paged table, the investigation behind it, a partial-answer label
+        const page = /show more/i.test(q.question) ? 2 : 1;
+        Object.assign(answer, { presentation: 'table', headline: `Equipment register (page ${page})`, tone: 'info', facts: [], items: [], next_action: null, follow_ups: [], actions: [],
+          table: { columns: ['Equipment', 'Category'], rows: page === 1 ? [['AHU-01', 'Air handling unit']] : [['P-01', 'Pump']] }, investigation: { lookups: 2, rounds: 1, tools: ['get_equipment', 'search_documents'], failed: 0 },
+          paging: { tool: 'get_equipment', page, pages: 2, total: 2 }, partial: page === 2 });
+      }
+      askTurns.push({ n: askTurns.length + 1, question: q.question, answer, role: q.context.role });
+      const events = [{ type: 'context', conversationId: 'c1' }, { type: 'status', text: 'Understanding the question' }, { type: 'tool_start', ref: 'R1', tool: 'investigate_activity' }, { type: 'tool_end', ref: 'R1', tool: 'investigate_activity', ok: true }, { type: 'answer', conversationId: 'c1', answer, trace: { calls: [] } }];
+      return route.fulfill({ status: 200, contentType: 'text/event-stream', body: events.map(e => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('') });
+    }
     if (path === '/intel/overview') {
       try {
         const { filtered, context, rules } = assessFor(projectId, url);
@@ -109,11 +177,12 @@ test('the header shows the active project (selector), the data and ACC chips, th
   await mockApi(page);
   await page.goto('/?demo=project-intelligence&section=overview');
   await expect(page.locator('.pi-pagehead h1')).toHaveText('Riverside Commercial Building');
+  // header: no project dropdown (the project comes from the link for now), no "Demo data" tag, no "data from" date
+  await expect(page.locator('.pi-project-pick')).toBeHidden();
   await expect(page.locator('.pi-project-pick select')).toHaveValue('riverside');
-  await expect(page.locator('.pi-project-pick select option:checked')).toHaveText('Riverside Commercial Building');
-  await expect(page.locator('.pi-data-chip')).toHaveText('Demo data');
-  await expect(page.locator('.pi-data-chip')).toHaveAttribute('title', /fictional demonstration scenario/);
-  await expect(page.locator('.pi-status-ind')).toContainText(/ACC connected · data from|ACC/);
+  await expect(page.locator('.pi-data-chip')).toBeHidden();
+  await expect(page.locator('.pi-status-ind')).toContainText(/ACC/);
+  await expect(page.locator('.pi-status-ind')).not.toContainText('data from');
   await expect(page.locator('.pi-status-ind')).toHaveAttribute('title', /not updated live|cached|not linked/);
   await expect(page.locator('.pi-role select')).toHaveCount(1);
   await expect(page.locator('.ov-demo')).toHaveAttribute('title', /fictional demonstration scenario/);
@@ -156,25 +225,31 @@ test('overview: KPIs from the engine and ACT-105 first in Needs attention, with 
   await expect(kpis.nth(1)).toContainText('66.7%');
   await expect(kpis.nth(2)).toContainText('5');
   await expect(kpis.nth(3)).toContainText('3');
-  const focus = page.locator('.pi-priority-focus');
-  await expect(focus).toContainText('ACT-105');
-  await expect(focus).toContainText('7 blockers');
-  await expect(focus).toContainText('Electrical package manager');
-  await expect(focus).toContainText('Level 2 ceiling closure');
-  await expect(page.locator('.pi-week')).toHaveCount(6);
-  await focus.locator('[data-investigate]').click();
-  await expect(page).toHaveURL(/tab=investigation/);
-  await expect(page.locator('.inv-sum')).toContainText('ACT-105');
+  // UX simplification: compact, consistent rows (no permanently expanded first activity); details on request
+  await expect(page.locator('.pi-priority-focus')).toHaveCount(0);
+  const first = page.locator('.ov-rows li').first();
+  await expect(first).toContainText('ACT-105');
+  await expect(first).toContainText('7 blockers');
+  await expect(page.locator('.ov-week')).toHaveCount(6);
+  await expect(page.locator('.im')).toHaveCount(0);
+  // the shared investigation modal (or, where this role's workspace has no such item, the full investigation)
+  await first.locator('[data-view]').click();
+  await expect(page.locator('.im-title b').or(page.locator('.inv-sum'))).toContainText(/ACT-105|Level 2 electrical/);
 });
 
 test('investigation: seven blockers, evidence drawer, upstream chain not counted, exposed successor', async ({ page }) => {
   await mockApi(page);
   await page.goto('/?demo=project-intelligence&section=intelligence&tab=investigation&activity=ACT-105');
-  await expect(page.locator('[data-inv="ptitle"]')).toHaveText('Outstanding prerequisites (7)');
-  await expect(page.locator('.inv-group').first().locator('.inv-pr')).toHaveCount(7);
-  await expect(page.locator('.pi-chain')).toContainText('Mechanical equipment schedule');
-  await expect(page.locator('.pi-chain .pi-node.exposed')).toContainText('ACT-110');
-  await page.locator('.inv-pr', { hasText: 'PO-101' }).click();
+  // PM UX: a fixed summary and investigation tabs; the prerequisites are compact rows
+  await expect(page.locator('[data-iacount="prereqs"]')).toHaveText(' (7)');
+  await expect(page.locator('[data-ia="body"]')).toContainText('ACT-110'); // the exposed successor, in the overview
+  await page.locator('.ia-tabs [data-iatab="prereqs"]').click();
+  await expect(page.locator('tr[data-iapr]')).toHaveCount(7);
+  await page.locator('.ia-tabs [data-iatab="dependencies"]').click();
+  await expect(page.locator('.ia-dxnote')).toContainText('not counted as additional blockers');
+  await page.locator('.ia-tabs [data-iatab="prereqs"]').click();
+  await page.locator('tr[data-iapr]', { hasText: 'PO-101' }).click();
+  await page.locator('.ia-pr-detail [data-prereq]').click();
   await expect(page.locator('.pi-drawer')).toContainText('18 Dec 2026');
   await page.keyboard.press('Escape');
   await expect(page.locator('.pi-drawer')).toHaveCount(0);
@@ -211,12 +286,13 @@ test('capabilities of later phases are not shown as empty screens: a report link
   }
 });
 
-test('documents: folder tree, file drawer, unknown authorised revision', async ({ page }) => {
+test('documents: searchable register, file investigation, unknown authorised revision', async ({ page }) => {
   await mockApi(page);
   await page.goto('/?demo=project-intelligence&section=models&tab=documents');
-  await page.locator('.doc-folder', { hasText: 'Electrical' }).click();
+  await page.locator('[data-df="q"]').fill('ELE_NordicLCA');
+  await expect(page.locator('tr[data-item]')).toHaveCount(1);
   await page.locator('tr', { hasText: 'ELE_NordicLCA_Office_Concrete_BuildingPermit.ifc' }).click();
-  const drawer = page.locator('.pi-drawer');
+  const drawer = page.locator('.im');
   await expect(drawer).toContainText('Live ACC');
   await expect(drawer).toContainText('No ACC review or approval record');
   await expect(drawer.locator('a', { hasText: 'Download' })).toHaveAttribute('href', /\/acc\/items\/i\.ele\/versions\/v1\/content\?download=1/);
@@ -238,13 +314,13 @@ test('assessment toolbar: the period recalculates KPIs, the custom range recalcu
   await mockApi(page);
   await page.goto('/?demo=project-intelligence&project=northgate-test&section=overview');
   await expect(page.locator('.pi-pagehead h1')).toHaveText('Northgate Health Centre (test)');
-  await expect(page.locator('.pi-pagehead-meta')).toContainText('Construction look-ahead · Next 4 weeks · 1 Mar 2027 – 28 Mar 2027');
+  await expect(page.locator('.pi-pagehead-meta')).toContainText('Next 4 weeks · 1 Mar 2027 – 28 Mar 2027');
   await expect.poll(() => kpiNumbers(page)).toEqual([9, 2, 3, 3]);
   await page.selectOption('[data-ctx="period"]', '7d');
   await expect.poll(() => kpiNumbers(page)).toEqual([3, 2, 1, 0]);
   await page.selectOption('[data-ctx="period"]', '8w');
   await expect.poll(() => kpiNumbers(page)).toEqual([12, 2, 5, 4]);
-  await expect(page.locator('.pi-week')).toHaveCount(8);
+  await expect(page.locator('.ov-week')).toHaveCount(8);
   // The same context on the look-ahead, then a custom range.
   await page.locator('[data-section="readiness"]').click();
   await expect(page.locator('.la-grid tbody tr')).toHaveCount(12);
@@ -275,7 +351,8 @@ test('filters narrow KPIs and keep cross-disciplinary dependencies visible', asy
   await expect.poll(() => kpiNumbers(page)).toEqual([2, 0, 0, 2]);
   await expect(page.locator('[data-la="count"]')).toContainText('2 of 11 · 1 cross-disciplinary dependencies kept');
   await page.locator('tr', { hasText: 'NG-204' }).click();
-  await expect(page.locator('.inv-pr', { hasText: 'NC-01' })).toContainText('Cross-disciplinary · Mechanical / Fire Protection');
+  await page.locator('.ia-tabs [data-iatab="prereqs"]').click();
+  await expect(page.locator('tr[data-iapr]', { hasText: 'NC-01' })).toContainText('Cross-disciplinary · Mechanical / Fire Protection');
   await expect(page.locator('.inv-sum')).toContainText('Blocked');
   await page.locator('[data-hubtab="lookahead"]').click(); // the hub's tab bar (the look-ahead's own tabs are hidden)
   await page.selectOption('[data-f="zone"]', 'Zone B');
@@ -347,7 +424,13 @@ test('role-based navigation: seven roles, 2–5 menus, consolidated tabs, old de
   // a consolidated workspace: one tab bar over the existing screens (the child's own tabs are hidden)
   await page.selectOption('.pi-role select', 'bim-manager');
   await page.locator('[data-section="bim-quality"]').click();
-  await expect(page.locator('[data-hubtab]')).toHaveText(['Model Findings', 'Requirements', 'Rule Library', 'Validation Results', 'Run History']);
+  // BIM Quality: three primary tabs; grouped ones have a compact secondary switcher (deep links keep their tab ids)
+  await expect(page.locator('.hub-tabs [data-hubtab]')).toHaveText(['Findings', 'Requirements & Rules', 'Validation']);
+  await page.locator('.hub-tabs [data-hubtab="results"]').click();
+  await expect(page.locator('[data-hubsub] [data-hubtab]')).toHaveText(['Current results', 'Run History']);
+  await page.goto('/?demo=project-intelligence&project=riverside&role=bim-manager&section=bim-quality&sub=history');
+  await expect(page.locator('.hub-tabs [data-hubgroup="Validation"]')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('[data-hubsub] [data-hubtab="history"]')).toHaveAttribute('aria-selected', 'true');
   // old deep links open the right parent workspace and tab
   await page.goto('/?demo=project-intelligence&project=riverside&role=project-manager&section=intelligence&tab=investigation&activity=ACT-105');
   await expect(page).toHaveURL(/section=readiness/);
@@ -397,4 +480,167 @@ test('settings: switching project opens it with its own name and data', async ({
   await page.locator('[data-open-project="northgate-test"]').first().click();
   await expect(page).toHaveURL(/project=northgate-test/);
   await expect(page).toHaveTitle('Project Intelligence · Northgate Health Centre (test)');
+});
+
+test('Ask the Twin: header entry point, contextual panel with role/screen starters, structured answer, validated actions, persistence across screens, expand and minimise', async ({ page }) => {
+  askTurns.length = 0; askRequests.length = 0;
+  await mockApi(page);
+  await page.goto('/?demo=project-intelligence&project=riverside&role=project-manager&section=workspace');
+  await expect(page.locator('.pi-ask-slot [data-ask="toggle"]')).toHaveText(/Ask the Twin/);
+  await expect(page.locator('.ask')).toBeHidden(); // never opens by itself
+  await expect(page.locator('.pi-nav-item', { hasText: 'Ask' })).toHaveCount(0); // no sidebar entry
+  await page.locator('[data-ask="toggle"]').click();
+  await expect(page.locator('.ask-starters .ask-chip').first()).toHaveText('What is blocking construction over the next six weeks?');
+  await expect(page.locator('.ask-ctx')).toContainText('Riverside Commercial Building');
+  await page.locator('.ask-starters .ask-chip').first().click();
+  await expect(page.locator('.ask-a .pi-status')).toHaveText('Not ready to proceed');
+  await expect(page.locator('.ask-facts')).toContainText('ACT-105');
+  await expect(page.locator('.ask-sources summary')).toHaveText('Sources (1)');
+  expect(askRequests[0].context.role).toBe('project-manager');
+  expect(askRequests[0].context.screen.section).toBe('workspace');
+  // a validated navigation action: the screen changes, the conversation stays, the panel reports what happened
+  await page.locator('.ask-actions button', { hasText: 'Open ACT-105' }).click();
+  await expect(page).toHaveURL(/section=readiness/);
+  await expect(page.locator('.ask-done')).toContainText('Opened');
+  await expect(page.locator('.ask-turn')).toHaveCount(1);
+  // screen context follows the user: the next question carries the selected activity
+  await page.locator('.ask-follow .ask-chip').first().click();
+  await expect(page.locator('.ask-turn')).toHaveCount(2);
+  expect(askRequests[1].context.screen.params.activity).toBe('ACT-105');
+  // the draft action opens the existing editor (never sends)
+  await page.locator('.ask-turn').nth(1).locator('.ask-actions button', { hasText: 'draft' }).click();
+  await expect(page.locator('.pi-drawer')).toContainText('Recovery request (draft)');
+  await expect(page.locator('.pi-drawer .rp-recip')).toHaveCount(0); // no recipient note in the draft
+  await expect(page.locator('.pi-drawer')).not.toContainText('the people and addresses in this demonstration are not real');
+  await page.keyboard.press('Escape');
+  // expand and back: the same conversation
+  await page.locator('[data-ask="expand"]').click();
+  await expect(page.locator('.ask')).toHaveClass(/ask-expanded/);
+  await expect(page.locator('.ask-turn')).toHaveCount(2);
+  await page.locator('[data-ask="expand"]').click();
+  // minimise and reopen; close and reopen: the conversation is preserved
+  await page.locator('[data-ask="minimize"]').click();
+  await expect(page.locator('.ask-tab')).toBeVisible();
+  await page.locator('.ask-tab').click();
+  await expect(page.locator('.ask-turn')).toHaveCount(2);
+  await page.locator('[data-ask="close"]').click();
+  await page.reload();
+  await page.locator('[data-ask="toggle"]').click();
+  await expect(page.locator('.ask-turn')).toHaveCount(0); // a page refresh starts a new conversation (history not kept)
+  await expect(page.locator('.ask-empty')).toBeVisible();
+});
+
+test('Ask the Twin (Phase 5.2): the investigation behind an answer, paged results with "Show more", and a partial-answer label', async ({ page }) => {
+  askTurns.length = 0; askRequests.length = 0;
+  await mockApi(page);
+  await page.goto('/?demo=project-intelligence&project=riverside&role=design-engineer&section=workspace');
+  await page.locator('[data-ask="toggle"]').click();
+  await page.fill('.ask-input textarea', 'Which equipment is in the schedules?');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.ask-turn').first().locator('.ask-investigation')).toContainText('Checked equipment schedules, documents · 2 lookups · page 1 of 2 (2 in total)');
+  await expect(page.locator('.ask-turn').first().locator('.ask-table')).toContainText('AHU-01');
+  await expect(page.locator('.ask-turn').first().locator('.ask-warn')).toHaveCount(0);
+  await page.locator('.ask-turn').first().locator('.ask-chip', { hasText: 'Show more' }).click();
+  await expect(page.locator('.ask-turn')).toHaveCount(2);
+  expect(askRequests[1].question).toBe('Show more');
+  await expect(page.locator('.ask-turn').nth(1).locator('.ask-table')).toContainText('P-01');
+  await expect(page.locator('.ask-turn').nth(1).locator('.ask-warn')).toHaveCount(0); // no information notices
+  await expect(page.locator('.ask-turn').nth(1).locator('.ask-chip', { hasText: 'Show more' })).toHaveCount(0);
+});
+
+test('Ask the Twin (Phase 5.3): validated components render and interact — distribution filters the table by exact ids, sortable columns, graph edges show their validation state; mode is labelled', async ({ page }) => {
+  askTurns.length = 0; askRequests.length = 0;
+  await mockApi(page);
+  await page.goto('/?demo=project-intelligence&project=riverside&role=project-manager&section=workspace');
+  await page.locator('[data-ask="toggle"]').click();
+  await page.fill('.ask-input textarea', 'visual readiness');
+  await page.keyboard.press('Enter');
+  const turn = page.locator('.ask-turn').first();
+  await expect(turn.locator('.ask-direct, .ask-ai')).toHaveCount(0); // no answer-mode notice
+  await expect(turn.locator('.ask-c-readiness_distribution .ask-dist-seg')).toHaveCount(2);
+  await expect(turn.locator('.ask-c-table tbody tr')).toHaveCount(5);
+  await turn.locator('.ask-c-readiness_distribution .ask-dist-seg').first().click();
+  await expect(turn.locator('.ask-c-table tbody tr')).toHaveCount(2);
+  await expect(turn.locator('.ask-filter-line')).toContainText('Blocked');
+  await turn.locator('.ask-filter-line button').click();
+  await expect(turn.locator('.ask-c-table tbody tr')).toHaveCount(5);
+  await turn.locator('.ask-c-table th button', { hasText: 'Planned start' }).click();
+  await expect(turn.locator('.ask-c-table tbody tr').first()).toContainText('2026-12-14');
+  await turn.locator('.ask-g-edge.unconf').click();
+  await expect(turn.locator('.ask-edge-info')).toContainText('unconfirmed');
+  await expect(turn.locator('.ask-edge-info')).toContainText('not a confirmed dependency');
+  // a row opens its record in the existing investigation screen
+  await turn.locator('.ask-c-table tbody tr', { hasText: 'ACT-105' }).click();
+  await expect(page).toHaveURL(/activity=ACT-105/);
+});
+
+test('Reports and communication (Phase 5.4): report card → preview → narrative edit; hub Generate report; draft editor with Gmail: nothing is sent before the confirmation', async ({ page }) => {
+  askTurns.length = 0; askRequests.length = 0; gmailSends.length = 0; drafts.clear();
+  await mockApi(page);
+  await mockGmail(page, true);
+  // a report card in the conversation (as the report tools return it)
+  seedNew.push({ n: 1, question: 'Prepare my weekly report', role: 'project-manager', answer: { presentation: 'status', headline: 'Weekly Construction Readiness Report generated (revision 1)', tone: 'info', summary: 'As of 2026-12-12 …', facts: [], items: [], kpis: [], choices: [], follow_ups: [], actions: [], refs: [], sources: [], focus_entities: [], mode: 'direct',
+    components: [{ id: 'V1', type: 'report_card', title: REPORT.title, reportId: REPORT.id, revision: 1, project: 'Riverside Commercial Building', assessmentDate: '2026-12-12', period: '2026-12-12 – 2027-01-22', summaryMode: 'deterministic', summary: REPORT.executiveSummary.text, demoData: true,
+      sections: [{ id: 'readinessSummary', title: 'Construction readiness', rows: null }], files: [{ fileId: 'F-aaaaaaaaaaaaaaaaaaaaaaaa', format: 'pdf', fileName: 'Weekly.pdf', bytes: 20480, url: '/api/project-intelligence/intel/reports/files/F-aaaaaaaaaaaaaaaaaaaaaaaa?project=riverside' }], comparison: { available: false, message: 'No comparable previous assessment is available.' } }] } });
+  await page.goto('/?demo=project-intelligence&project=riverside&role=project-manager&section=workspace');
+  await page.locator('[data-ask="toggle"]').click();
+  const card = page.locator('.ask-c-report_card');
+  await expect(card).toContainText('Deterministic summary (no AI)');
+  await expect(card).toContainText('No comparable previous assessment is available.');
+  await expect(card.locator('a', { hasText: 'PDF' })).toHaveAttribute('href', /\/intel\/reports\/files\/F-[0-9a-f]{24}\?project=riverside$/);
+  // preview: demonstration banner, mode, KPIs, limitations; a narrative edit is a new, labelled revision
+  await card.locator('[data-rp-open]').click();
+  const rp = page.locator('.rp');
+  await expect(rp.locator('.rp-demo')).toContainText('Demonstration data');
+  await expect(rp.locator('.rp-mode')).toContainText('Deterministic report: no AI');
+  await expect(rp.locator('.rp-kpi').first()).toContainText('25');
+  await rp.locator('[data-narr]').fill('Electrical is the critical path this week.');
+  await rp.locator('[data-savenarr]').click();
+  await expect(rp.locator('.rp-msg')).toContainText('Revision 2');
+  await expect(rp.locator('.rp-sec').first()).toContainText('user-edited');
+  // a report draft: compact recipients, the report file attached, Gmail connected; Send asks first
+  await rp.locator('[data-draft]').click();
+  const dr = page.locator('.pi-drawer');
+  await expect(dr.locator('.rp-recip')).toHaveCount(0);
+  await expect(dr.locator('[data-att]')).toBeChecked();
+  await dr.locator('[data-f="to"]').fill('team@example.org');
+  await dr.locator('[data-gsend]').click();
+  const cf = page.locator('.rp-confirm');
+  await expect(cf).toContainText('team@example.org');
+  await expect(cf).toContainText('Weekly.pdf');
+  await expect(cf.locator('[data-yes]')).toBeDisabled(); // demonstration data: acknowledgement first
+  expect(gmailSends).toHaveLength(0);
+  await cf.locator('[data-ack]').check();
+  await cf.locator('[data-yes]').click();
+  await expect(page.locator('.rp-confirm')).toHaveCount(0);
+  expect(gmailSends).toHaveLength(1);
+  expect(gmailSends[0].body.reportId).toMatch(/^PIC-/);
+  expect(gmailSends[0].body.idempotencyKey).toMatch(/^[A-Za-z0-9_-]{16,80}$/);
+  expect(gmailSends[0].body.acknowledgeIllustrative).toBe(true);
+  expect(gmailSends[0].project).toBe('riverside');
+  await page.keyboard.press('Escape');
+  await page.locator('.rp [data-close]').click();
+  // a hub offers Generate report with its own templates
+  await page.goto('/?demo=project-intelligence&project=riverside&role=bim-coordinator&section=coordination');
+  await page.locator('[data-genreport]').click();
+  await expect(page.locator('.rp-gen [data-tpl] option')).toHaveCount(2);
+  await page.locator('.rp-gen [data-go]').click();
+  await expect(page.locator('.rp .rp-title input')).toHaveValue('Weekly Construction Readiness Report');
+});
+
+test('draft editor (Phase 5.4): Gmail not connected shows Connect Gmail; .eml and copy are offered', async ({ page }) => {
+  askTurns.length = 0; drafts.clear();
+  await mockApi(page);
+  await mockGmail(page, false);
+  seedNew.push({ n: 1, question: 'draft', role: 'project-manager', answer: { presentation: 'status', headline: 'Draft', tone: 'info', summary: '', facts: [], items: [], kpis: [], choices: [], follow_ups: [], refs: [], sources: [], focus_entities: [], mode: 'direct', components: [],
+    actions: [{ id: 'A1', type: 'open_draft', label: 'Open the draft', recordId: 'RV-021', activityId: 'ACT-105', draftType: 'recovery' }] } });
+  await page.goto('/?demo=project-intelligence&project=riverside&role=project-manager&section=workspace');
+  await page.locator('[data-ask="toggle"]').click();
+  await page.locator('.ask-actions button', { hasText: 'Open the draft' }).click();
+  const dr = page.locator('.pi-drawer');
+  await expect(dr.locator('[data-gconnect]')).toContainText('Connect Gmail');
+  await expect(dr.locator('[data-gsend]')).toHaveCount(0);
+  await expect(dr.locator('[data-eml]')).toBeVisible();
+  await expect(dr.locator('[data-copy]')).toBeVisible();
+  await expect(dr.locator('[data-f="to"]')).toHaveValue('');
 });

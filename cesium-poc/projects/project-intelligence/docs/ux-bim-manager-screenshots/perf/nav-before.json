@@ -1,0 +1,155 @@
+[
+ {
+  "role": "project-manager",
+  "round": 1,
+  "section": "overview",
+  "readyMs": 182,
+  "longTaskMs": 0,
+  "slow": [
+   "/models 867 ms",
+   "/federation 1299 ms"
+  ]
+ },
+ {
+  "role": "project-manager",
+  "round": 1,
+  "section": "readiness",
+  "readyMs": 353,
+  "longTaskMs": 296,
+  "slow": [
+   "/models/cache/riverside/2809455f0a4a7b34687bc4cc/model.glb 676 ms",
+   "/models/cache/riverside/53dae5632808343593dd59fb/part-main.glb 928 ms"
+  ]
+ },
+ {
+  "role": "project-manager",
+  "round": 1,
+  "section": "delivery",
+  "readyMs": 233,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "project-manager",
+  "round": 1,
+  "section": "workspace",
+  "readyMs": 226,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "project-manager",
+  "round": 2,
+  "section": "overview",
+  "readyMs": 246,
+  "longTaskMs": 258,
+  "slow": []
+ },
+ {
+  "role": "project-manager",
+  "round": 2,
+  "section": "readiness",
+  "readyMs": 271,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "project-manager",
+  "round": 2,
+  "section": "delivery",
+  "readyMs": 257,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "project-manager",
+  "round": 2,
+  "section": "workspace",
+  "readyMs": 221,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "bim-manager",
+  "round": 1,
+  "section": "bim-quality",
+  "readyMs": 228,
+  "longTaskMs": 51,
+  "slow": []
+ },
+ {
+  "role": "bim-manager",
+  "round": 1,
+  "section": "coordination",
+  "readyMs": 210,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "bim-manager",
+  "round": 1,
+  "section": "delivery",
+  "readyMs": 231,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "bim-manager",
+  "round": 1,
+  "section": "models",
+  "readyMs": 251,
+  "longTaskMs": 101,
+  "slow": [
+   "/models/cache/riverside/2809455f0a4a7b34687bc4cc/model.glb 555 ms",
+   "/models/cache/riverside/53dae5632808343593dd59fb/part-main.glb 735 ms"
+  ]
+ },
+ {
+  "role": "bim-manager",
+  "round": 1,
+  "section": "workspace",
+  "readyMs": 450,
+  "longTaskMs": 172,
+  "slow": []
+ },
+ {
+  "role": "bim-manager",
+  "round": 2,
+  "section": "bim-quality",
+  "readyMs": 229,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "bim-manager",
+  "round": 2,
+  "section": "coordination",
+  "readyMs": 231,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "bim-manager",
+  "round": 2,
+  "section": "delivery",
+  "readyMs": 239,
+  "longTaskMs": 0,
+  "slow": []
+ },
+ {
+  "role": "bim-manager",
+  "round": 2,
+  "section": "models",
+  "readyMs": 341,
+  "longTaskMs": 372,
+  "slow": []
+ },
+ {
+  "role": "bim-manager",
+  "round": 2,
+  "section": "workspace",
+  "readyMs": 409,
+  "longTaskMs": 174,
+  "slow": []
+ }
+]

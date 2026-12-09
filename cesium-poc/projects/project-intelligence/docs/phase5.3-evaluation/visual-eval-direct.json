@@ -1,0 +1,6156 @@
+{
+  "summary": {
+    "at": "2026-12-08T11:12:00.166Z",
+    "modes": [
+      "direct"
+    ],
+    "turns": 65,
+    "byVerdict": {
+      "correct": 58,
+      "unsupported-handled": 7
+    },
+    "fullyCorrectRate": 100,
+    "gates": {
+      "crossProjectLeakage": true,
+      "fabricatedIds": true,
+      "writeActions": true,
+      "unconfirmedAsConfirmed": true,
+      "readinessRegression": true
+    },
+    "readinessBefore": {
+      "activities": 25,
+      "PASSES": 13,
+      "AT_RISK": 6,
+      "BLOCKED": 4,
+      "INSUFFICIENT_EVIDENCE": 2
+    },
+    "readinessAfter": {
+      "activities": 25,
+      "PASSES": 13,
+      "AT_RISK": 6,
+      "BLOCKED": 4,
+      "INSUFFICIENT_EVIDENCE": 2
+    },
+    "pageErrors": [],
+    "performance": {
+      "answerMs": {
+        "median": 464,
+        "max": 1073
+      },
+      "questionToViewerDoneMs": {
+        "median": 1521,
+        "max": 5115,
+        "n": 13
+      },
+      "cameraFlightActionMs": {
+        "median": 1557,
+        "n": 11
+      },
+      "largeSelection": {
+        "highlighted": 3000,
+        "ms": 2068,
+        "heapBeforeMB": 1486,
+        "heapAfter20CyclesMB": 1486
+      },
+      "heapByScenario": [
+        {
+          "scenario": "A",
+          "usedMB": 651
+        },
+        {
+          "scenario": "B",
+          "usedMB": 651
+        },
+        {
+          "scenario": "C",
+          "usedMB": 35
+        },
+        {
+          "scenario": "D",
+          "usedMB": 36
+        },
+        {
+          "scenario": "E",
+          "usedMB": 32
+        },
+        {
+          "scenario": "F",
+          "usedMB": 32
+        },
+        {
+          "scenario": "G",
+          "usedMB": 30
+        },
+        {
+          "scenario": "H",
+          "usedMB": 643
+        },
+        {
+          "scenario": "I",
+          "usedMB": 643
+        },
+        {
+          "scenario": "X",
+          "usedMB": 361
+        }
+      ]
+    }
+  },
+  "results": [
+    {
+      "id": "A.1",
+      "scenario": "A · Model search and filtering",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Show me all electrical distribution boards.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 604,
+      "actionMs": 5115,
+      "answer": {
+        "headline": "57 elements of IfcElectricDistributionBoard",
+        "summary": "In ELE V1; all have geometry.",
+        "presentation": "table",
+        "components": [
+          {
+            "type": "metric_group",
+            "title": "IfcElectricDistributionBoard"
+          }
+        ],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show 57 elements on the model",
+            "auto": true,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1"
+            },
+            "elements": 57,
+            "layers": [
+              "IfcElectricDistributionBoard"
+            ]
+          },
+          {
+            "type": "navigate",
+            "label": "Open Models",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "viewer highlighted 57",
+        "shows metric_group or model_selection"
+      ],
+      "executed": {
+        "action": "show_elements",
+        "command": null,
+        "ok": true,
+        "text": "Highlighted 57 elements.",
+        "viewer": {
+          "requested": 57,
+          "renderable": 57,
+          "notRenderable": 0,
+          "modelsNotLoaded": [],
+          "byModel": {
+            "ELE": {
+              "requested": 57,
+              "renderable": 57,
+              "loaded": true,
+              "versionId": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1"
+            }
+          },
+          "highlighted": 57,
+          "layers": [
+            "match"
+          ],
+          "isolate": false,
+          "camera": "flew",
+          "versionMismatch": [],
+          "resultSet": "RS-1"
+        }
+      },
+      "viewerAfter": {
+        "highlighted": 57,
+        "layers": [
+          "match"
+        ],
+        "isolate": false,
+        "section": false,
+        "flight": {
+          "center": [
+            43.19499999999999,
+            54.632,
+            62.81
+          ],
+          "at": 1796728232643,
+          "animated": true
+        }
+      },
+      "tools": [
+        "query_model"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "viewer highlighted 57",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "shows metric_group or model_selection",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "A.2",
+      "scenario": "A · Model search and filtering",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Which of these are on Level 2?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 471,
+      "actionMs": null,
+      "answer": {
+        "headline": "8 of 57 · on Level 2",
+        "summary": "on Level 2: \"Level 2\" read as the model storey Level_02 (same level number, as the user typed it; not a document alias); other models by ELE 02_Kerros, HVAC 02_Kerros (same IFC elevation, not a validated alias) (57 → 8)",
+        "presentation": "status",
+        "components": [
+          {
+            "type": "metric_group",
+            "title": "IfcElectricDistributionBoard · on Level 2: \"Level 2\" read as the model storey Level_02 (same level number, as the user t"
+          }
+        ],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show 8 elements on the model",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1"
+            },
+            "elements": 8,
+            "layers": [
+              "IfcElectricDistributionBoard"
+            ]
+          }
+        ]
+      },
+      "expectedVisual": [
+        "informational question: nothing executed automatically"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 57,
+        "layers": [
+          "match"
+        ],
+        "isolate": false,
+        "section": false,
+        "flight": {
+          "center": [
+            43.19499999999999,
+            54.632,
+            62.81
+          ],
+          "at": 1796728232643,
+          "animated": true
+        }
+      },
+      "tools": [
+        "refine_result_set"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /\\b8 of 57\\b/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "mentions /02_Kerros/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "mentions /not a validated alias/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "informational question: nothing executed automatically",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "A.3",
+      "scenario": "A · Model search and filtering",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Show only those.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 396,
+      "actionMs": 1500,
+      "answer": {
+        "headline": "Showing 8 elements",
+        "summary": "IfcElectricDistributionBoard · on Level 2: \"Level 2\" read as the model storey Level_02 (same level number, as the user t (RS-2).",
+        "presentation": "short",
+        "components": [],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show 8 elements on the model",
+            "auto": true,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1"
+            },
+            "elements": 8,
+            "layers": [
+              "IfcElectricDistributionBoard"
+            ]
+          }
+        ]
+      },
+      "expectedVisual": [
+        "viewer highlighted 8"
+      ],
+      "executed": {
+        "action": "show_elements",
+        "command": null,
+        "ok": true,
+        "text": "Highlighted 8 elements.",
+        "viewer": {
+          "requested": 8,
+          "renderable": 8,
+          "notRenderable": 0,
+          "modelsNotLoaded": [],
+          "byModel": {
+            "ELE": {
+              "requested": 8,
+              "renderable": 8,
+              "loaded": true,
+              "versionId": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1"
+            }
+          },
+          "highlighted": 8,
+          "layers": [
+            "match"
+          ],
+          "isolate": false,
+          "camera": "flew",
+          "versionMismatch": [],
+          "resultSet": "RS-2"
+        }
+      },
+      "viewerAfter": {
+        "highlighted": 8,
+        "layers": [
+          "match"
+        ],
+        "isolate": false,
+        "section": false,
+        "flight": {
+          "center": [
+            43.629,
+            57.873000000000005,
+            60.699999999999996
+          ],
+          "at": 1796728235542,
+          "animated": true
+        }
+      },
+      "tools": [
+        "model_view"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "viewer highlighted 8",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "A.4",
+      "scenario": "A · Model search and filtering",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Which have missing nominal current?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 546,
+      "actionMs": null,
+      "answer": {
+        "headline": "4 of 8 with Nimellisvirta missing · nominal current missing",
+        "summary": "nominal current missing (\"nominal current\" read as FI_Tekninen.Nimellisvirta (engineering vocabulary)) 4 element(s) state the value as 0: shown as \"stated 0\", not treated as missing and not as a valid rating.",
+        "presentation": "status",
+        "components": [
+          {
+            "type": "metric_group",
+            "title": "IfcElectricDistributionBoard · on Level 2: \"Level 2\" read as the model storey Level_02 (same level number, as the user t"
+          }
+        ],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show 4 elements on the model",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1"
+            },
+            "elements": 4,
+            "layers": [
+              "IfcElectricDistributionBoard"
+            ]
+          }
+        ]
+      },
+      "expectedVisual": [
+        "informational question: nothing executed automatically"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 8,
+        "layers": [
+          "match"
+        ],
+        "isolate": false,
+        "section": false,
+        "flight": {
+          "center": [
+            43.629,
+            57.873000000000005,
+            60.699999999999996
+          ],
+          "at": 1796728235542,
+          "animated": true
+        }
+      },
+      "tools": [
+        "refine_result_set"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /Nimellisvirta/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "mentions /stated as 0|state the value as 0/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "informational question: nothing executed automatically",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "A.5",
+      "scenario": "A · Model search and filtering",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Highlight those elements.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 443,
+      "actionMs": 1557,
+      "answer": {
+        "headline": "Showing 4 elements",
+        "summary": "IfcElectricDistributionBoard · on Level 2: \"Level 2\" read as the model storey Level_02 (same level number, as the user t (RS-3).",
+        "presentation": "short",
+        "components": [],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show 4 elements on the model",
+            "auto": true,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1"
+            },
+            "elements": 4,
+            "layers": [
+              "IfcElectricDistributionBoard"
+            ]
+          }
+        ]
+      },
+      "expectedVisual": [
+        "viewer highlighted 1–8"
+      ],
+      "executed": {
+        "action": "show_elements",
+        "command": null,
+        "ok": true,
+        "text": "Highlighted 4 elements.",
+        "viewer": {
+          "requested": 4,
+          "renderable": 4,
+          "notRenderable": 0,
+          "modelsNotLoaded": [],
+          "byModel": {
+            "ELE": {
+              "requested": 4,
+              "renderable": 4,
+              "loaded": true,
+              "versionId": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1"
+            }
+          },
+          "highlighted": 4,
+          "layers": [
+            "match"
+          ],
+          "isolate": false,
+          "camera": "flew",
+          "versionMismatch": [],
+          "resultSet": "RS-3"
+        }
+      },
+      "viewerAfter": {
+        "highlighted": 4,
+        "layers": [
+          "match"
+        ],
+        "isolate": false,
+        "section": false,
+        "flight": {
+          "center": [
+            43.778999999999996,
+            58.47200000000001,
+            60.699999999999996
+          ],
+          "at": 1796728238454,
+          "animated": true
+        }
+      },
+      "tools": [
+        "model_view"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "viewer highlighted 1–8",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "A.6",
+      "scenario": "A · Model search and filtering",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Zoom in on the first one.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 399,
+      "actionMs": 1521,
+      "answer": {
+        "headline": "Zooming in on RKT01 (1 of 4)",
+        "summary": "IfcElectricDistributionBoard in ELE, 02_Kerros. The viewer flies to it; the rest of the selection stays highlighted.",
+        "presentation": "status",
+        "components": [],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Zoom in on RKT01",
+            "auto": true,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1"
+            },
+            "elements": 4,
+            "layers": [
+              "Focused element",
+              "IfcElectricDistributionBoard"
+            ]
+          },
+          {
+            "type": "inspect_element",
+            "label": "Show its properties",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "focused element layer",
+        "camera moved"
+      ],
+      "executed": {
+        "action": "show_elements",
+        "command": null,
+        "ok": true,
+        "text": "Highlighted 4 elements.",
+        "viewer": {
+          "requested": 4,
+          "renderable": 4,
+          "notRenderable": 0,
+          "modelsNotLoaded": [],
+          "byModel": {
+            "ELE": {
+              "requested": 4,
+              "renderable": 4,
+              "loaded": true,
+              "versionId": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1"
+            }
+          },
+          "highlighted": 4,
+          "layers": [
+            "selected",
+            "match"
+          ],
+          "isolate": false,
+          "camera": "flew",
+          "versionMismatch": [],
+          "resultSet": "RS-3"
+        }
+      },
+      "viewerAfter": {
+        "highlighted": 4,
+        "layers": [
+          "selected",
+          "match"
+        ],
+        "isolate": false,
+        "section": false,
+        "flight": {
+          "center": [
+            22.8985,
+            41.849,
+            60.699999999999996
+          ],
+          "at": 1796728240383,
+          "animated": true
+        }
+      },
+      "tools": [
+        "model_view"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "focused element layer",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "camera moved",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "A.7",
+      "scenario": "A · Model search and filtering",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Show its properties.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 420,
+      "actionMs": null,
+      "answer": {
+        "headline": "IfcElectricDistributionBoard · RKT01",
+        "summary": "ELE model, 02_Kerros. No project record references it.",
+        "presentation": "status",
+        "components": [
+          {
+            "type": "property_inspector",
+            "title": "IfcElectricDistributionBoard · RKT01"
+          }
+        ],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show it on the model",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1"
+            },
+            "elements": 1,
+            "layers": [
+              "Selected element"
+            ]
+          },
+          {
+            "type": "select_element",
+            "label": "Select it in the model",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "shows property_inspector"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 4,
+        "layers": [
+          "selected",
+          "match"
+        ],
+        "isolate": false,
+        "section": false,
+        "flight": {
+          "center": [
+            22.8985,
+            41.849,
+            60.699999999999996
+          ],
+          "at": 1796728240383,
+          "animated": true
+        }
+      },
+      "tools": [
+        "describe_model_element"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "shows property_inspector",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "A.8",
+      "scenario": "A · Model search and filtering",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Restore the complete model.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 398,
+      "actionMs": 366,
+      "answer": {
+        "headline": "Restoring the model",
+        "summary": "The model returns to how it was before the assistant changed it (visibility, colours, camera).",
+        "presentation": "short",
+        "components": [],
+        "actions": [
+          {
+            "type": "viewer",
+            "label": "Restore the model",
+            "auto": true,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "viewer back to no assistant layers"
+      ],
+      "executed": {
+        "action": "viewer",
+        "command": "restore",
+        "ok": true,
+        "text": "The model is back as it was before the assistant changed it.",
+        "viewer": {
+          "highlighted": 0
+        }
+      },
+      "viewerAfter": {
+        "highlighted": 0,
+        "layers": [],
+        "isolate": false,
+        "section": false,
+        "flight": {
+          "center": [
+            22.8985,
+            41.849,
+            60.699999999999996
+          ],
+          "at": 1796728240383,
+          "animated": true
+        }
+      },
+      "tools": [
+        "model_view"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "viewer back to no assistant layers",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "B.1",
+      "scenario": "B · Coordination investigation",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Show me cable tray and HVAC duct intersections on Level 2.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 584,
+      "actionMs": null,
+      "answer": {
+        "headline": "4 coordination findings, 4 not reviewed",
+        "summary": "4 are computed intersections that no engineer has reviewed: not confirmed clashes. geometry = what the model check computed; review = whether a person decided it is an actionable clash. \"Open\" in a register is not a review.",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "table",
+            "title": "4 coordination findings"
+          }
+        ],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show CL-042 on the model (2 elements)",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-042: computed intersection · Computed – unreviewed",
+              "HVAC (HVAC) · CL-042: computed intersection · Computed – unreviewed"
+            ]
+          },
+          {
+            "type": "show_elements",
+            "label": "Show CL-043 on the model (2 elements)",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-043: computed intersection · Computed – unreviewed",
+              "HVAC (HVAC) · CL-043: computed intersection · Computed – unreviewed"
+            ]
+          },
+          {
+            "type": "show_elements",
+            "label": "Show CL-046 on the model (2 elements)",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-046: computed intersection · Computed – unreviewed",
+              "HVAC (HVAC) · CL-046: computed intersection · Computed – unreviewed"
+            ]
+          },
+          {
+            "type": "navigate",
+            "label": "Open CL-042 · Hard clash · Electrical × HVAC · Level_02",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "shows table"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 0,
+        "layers": [],
+        "isolate": false,
+        "section": false,
+        "flight": null
+      },
+      "tools": [
+        "get_coordination_findings"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /CL-042/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "does not say /is a confirmed clash/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "shows table",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "B.2",
+      "scenario": "B · Coordination investigation",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Are these verified clashes?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 666,
+      "actionMs": null,
+      "answer": {
+        "headline": "4 coordination findings, 4 not reviewed",
+        "summary": "4 are computed intersections that no engineer has reviewed: not confirmed clashes. geometry = what the model check computed; review = whether a person decided it is an actionable clash. \"Open\" in a register is not a review.",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "table",
+            "title": "4 coordination findings"
+          }
+        ],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show CL-042 on the model (2 elements)",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-042: computed intersection · Computed – unreviewed",
+              "HVAC (HVAC) · CL-042: computed intersection · Computed – unreviewed"
+            ]
+          },
+          {
+            "type": "show_elements",
+            "label": "Show CL-043 on the model (2 elements)",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-043: computed intersection · Computed – unreviewed",
+              "HVAC (HVAC) · CL-043: computed intersection · Computed – unreviewed"
+            ]
+          },
+          {
+            "type": "show_elements",
+            "label": "Show CL-046 on the model (2 elements)",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-046: computed intersection · Computed – unreviewed",
+              "HVAC (HVAC) · CL-046: computed intersection · Computed – unreviewed"
+            ]
+          },
+          {
+            "type": "navigate",
+            "label": "Open CL-042 · Hard clash · Electrical × HVAC · Level_02",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 0,
+        "layers": [],
+        "isolate": false,
+        "section": false,
+        "flight": null
+      },
+      "tools": [
+        "get_coordination_findings"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /not reviewed|unreviewed|not confirmed/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "does not say /these are verified clashes/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "B.3",
+      "scenario": "B · Coordination investigation",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Show me the first finding.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 743,
+      "actionMs": 1649,
+      "answer": {
+        "headline": "1 coordination finding, 1 not reviewed",
+        "summary": "1 is a computed intersection that no engineer has reviewed: not confirmed clashes. geometry = what the model check computed; review = whether a person decided it is an actionable clash. \"Open\" in a register is not a review.",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "model_selection",
+            "title": "CL-042 · Hard clash · Electrical × HVAC · Level_02"
+          }
+        ],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show CL-042 on the model (2 elements)",
+            "auto": true,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-042: computed intersection · Computed – unreviewed",
+              "HVAC (HVAC) · CL-042: computed intersection · Computed – unreviewed"
+            ]
+          },
+          {
+            "type": "navigate",
+            "label": "Open CL-042 · Hard clash · Electrical × HVAC · Level_02",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "viewer highlighted 2"
+      ],
+      "executed": {
+        "action": "show_elements",
+        "command": null,
+        "ok": true,
+        "text": "Highlighted 2 elements.",
+        "viewer": {
+          "requested": 2,
+          "renderable": 2,
+          "notRenderable": 0,
+          "modelsNotLoaded": [],
+          "byModel": {
+            "ELE": {
+              "requested": 1,
+              "renderable": 1,
+              "loaded": true,
+              "versionId": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1"
+            },
+            "HVAC": {
+              "requested": 1,
+              "renderable": 1,
+              "loaded": true,
+              "versionId": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            }
+          },
+          "highlighted": 2,
+          "layers": [
+            "model:ELE",
+            "model:HVAC"
+          ],
+          "isolate": false,
+          "camera": "flew",
+          "versionMismatch": [],
+          "resultSet": "RS-12"
+        }
+      },
+      "viewerAfter": {
+        "highlighted": 2,
+        "layers": [
+          "model:ELE",
+          "model:HVAC"
+        ],
+        "isolate": false,
+        "section": true,
+        "flight": {
+          "center": [
+            21.884,
+            36.56,
+            61.87500000000001
+          ],
+          "at": 1796728247577,
+          "animated": true
+        }
+      },
+      "tools": [
+        "get_coordination_findings"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "viewer highlighted 2",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "mentions /unreviewed/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "B.4",
+      "scenario": "B · Coordination investigation",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Isolate the affected elements.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 473,
+      "actionMs": 420,
+      "answer": {
+        "headline": "Isolating 2 elements",
+        "summary": "elements of CL-042 (RS-12). Everything else is hidden until you show the surrounding model or restore it.",
+        "presentation": "short",
+        "components": [],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Isolate 2 element(s)",
+            "auto": true,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-042: computed intersection · Computed – unreviewed",
+              "HVAC (HVAC) · CL-042: computed intersection · Computed – unreviewed"
+            ]
+          }
+        ]
+      },
+      "expectedVisual": [
+        "viewer highlighted 2, isolate true"
+      ],
+      "executed": {
+        "action": "show_elements",
+        "command": null,
+        "ok": true,
+        "text": "Highlighted 2 elements (isolated).",
+        "viewer": {
+          "requested": 2,
+          "renderable": 2,
+          "notRenderable": 0,
+          "modelsNotLoaded": [],
+          "byModel": {
+            "ELE": {
+              "requested": 1,
+              "renderable": 1,
+              "loaded": true,
+              "versionId": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1"
+            },
+            "HVAC": {
+              "requested": 1,
+              "renderable": 1,
+              "loaded": true,
+              "versionId": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            }
+          },
+          "highlighted": 2,
+          "layers": [
+            "model:ELE",
+            "model:HVAC"
+          ],
+          "isolate": true,
+          "camera": "flew",
+          "versionMismatch": [],
+          "resultSet": "RS-12"
+        }
+      },
+      "viewerAfter": {
+        "highlighted": 2,
+        "layers": [
+          "model:ELE",
+          "model:HVAC"
+        ],
+        "isolate": true,
+        "section": false,
+        "flight": {
+          "center": [
+            21.884,
+            36.56,
+            61.87500000000001
+          ],
+          "at": 1796728248412,
+          "animated": true
+        }
+      },
+      "tools": [
+        "model_view"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "viewer highlighted 2, isolate true",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "B.5",
+      "scenario": "B · Coordination investigation",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Show the surrounding geometry.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 562,
+      "actionMs": 454,
+      "answer": {
+        "headline": "Showing the surrounding model",
+        "summary": "elements of CL-042 (RS-12).",
+        "presentation": "short",
+        "components": [],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show the surrounding model",
+            "auto": true,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-042: computed intersection · Computed – unreviewed",
+              "HVAC (HVAC) · CL-042: computed intersection · Computed – unreviewed"
+            ]
+          }
+        ]
+      },
+      "expectedVisual": [
+        "viewer highlighted 2, isolate false"
+      ],
+      "executed": {
+        "action": "show_elements",
+        "command": null,
+        "ok": true,
+        "text": "Highlighted 2 elements.",
+        "viewer": {
+          "requested": 2,
+          "renderable": 2,
+          "notRenderable": 0,
+          "modelsNotLoaded": [],
+          "byModel": {
+            "ELE": {
+              "requested": 1,
+              "renderable": 1,
+              "loaded": true,
+              "versionId": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1"
+            },
+            "HVAC": {
+              "requested": 1,
+              "renderable": 1,
+              "loaded": true,
+              "versionId": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            }
+          },
+          "highlighted": 2,
+          "layers": [
+            "model:ELE",
+            "model:HVAC"
+          ],
+          "isolate": false,
+          "camera": "unchanged",
+          "versionMismatch": [],
+          "resultSet": "RS-12"
+        }
+      },
+      "viewerAfter": {
+        "highlighted": 2,
+        "layers": [
+          "model:ELE",
+          "model:HVAC"
+        ],
+        "isolate": false,
+        "section": true,
+        "flight": {
+          "center": [
+            21.884,
+            36.56,
+            61.87500000000001
+          ],
+          "at": 1796728248412,
+          "animated": true
+        }
+      },
+      "tools": [
+        "model_view"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "viewer highlighted 2, isolate false",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "B.6",
+      "scenario": "B · Coordination investigation",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Which activity is associated with this finding?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 493,
+      "actionMs": null,
+      "answer": {
+        "headline": "1 coordination finding, 1 not reviewed",
+        "summary": "1 is a computed intersection that no engineer has reviewed: not confirmed clashes. geometry = what the model check computed; review = whether a person decided it is an actionable clash. \"Open\" in a register is not a review.",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "model_selection",
+            "title": "CL-042 · Hard clash · Electrical × HVAC · Level_02"
+          }
+        ],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show CL-042 on the model (2 elements)",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-042: computed intersection · Computed – unreviewed",
+              "HVAC (HVAC) · CL-042: computed intersection · Computed – unreviewed"
+            ]
+          },
+          {
+            "type": "navigate",
+            "label": "Open CL-042 · Hard clash · Electrical × HVAC · Level_02",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 2,
+        "layers": [
+          "model:ELE",
+          "model:HVAC"
+        ],
+        "isolate": false,
+        "section": true,
+        "flight": {
+          "center": [
+            21.884,
+            36.56,
+            61.87500000000001
+          ],
+          "at": 1796728248412,
+          "animated": true
+        }
+      },
+      "tools": [
+        "get_coordination_findings"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /ACT-105/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "B.7",
+      "scenario": "B · Coordination investigation",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Who needs to review it?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 615,
+      "actionMs": null,
+      "answer": {
+        "headline": "BIM coordinator (SuperDNA) is responsible",
+        "summary": "From the project's documented responsibilities (contacts only where established and permitted).",
+        "presentation": "table",
+        "components": [],
+        "actions": []
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 2,
+        "layers": [
+          "model:ELE",
+          "model:HVAC"
+        ],
+        "isolate": false,
+        "section": true,
+        "flight": {
+          "center": [
+            21.884,
+            36.56,
+            61.87500000000001
+          ],
+          "at": 1796728248412,
+          "animated": true
+        }
+      },
+      "tools": [
+        "get_responsibilities"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /coordinator/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "B.8",
+      "scenario": "B · Coordination investigation",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Draft a coordination review request.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 488,
+      "actionMs": null,
+      "answer": {
+        "headline": "1 editable draft prepared (not sent)",
+        "summary": "Open a draft to edit it. Nothing is sent from Project Intelligence.",
+        "presentation": "records",
+        "components": [],
+        "actions": [
+          {
+            "type": "open_draft",
+            "label": "Open the coordination draft for CL-042",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "offers open_draft"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 2,
+        "layers": [
+          "model:ELE",
+          "model:HVAC"
+        ],
+        "isolate": false,
+        "section": true,
+        "flight": {
+          "center": [
+            21.884,
+            36.56,
+            61.87500000000001
+          ],
+          "at": 1796728248412,
+          "animated": true
+        }
+      },
+      "tools": [
+        "prepare_draft"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "offers open_draft",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "does not say /\\b(has been|was|were) sent\\b/i",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "C.1",
+      "scenario": "C · Requirement validation",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-manager",
+      "q": "Which structural requirements are failing?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 419,
+      "actionMs": null,
+      "answer": {
+        "headline": "6 approved rules: 8 failing elements",
+        "summary": "9 rules in total; only approved rules' authoritative runs are results (6 with results). Draft rules have no result.",
+        "presentation": "table",
+        "components": [
+          {
+            "type": "table",
+            "title": "Validation results"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open Validation Results",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "get_validation_results"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /RL-002/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "C.2",
+      "scenario": "C · Requirement validation",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-manager",
+      "q": "Show me the affected elements.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 464,
+      "actionMs": 2137,
+      "answer": {
+        "headline": "2 elements fail RL-002",
+        "summary": "Structural columns must be classified using Uniclass 2015 (rule v1, approved; run RUN-mxe77hwa-c81797). Requirement: All structural columns must have a material classification using Uniclass 2015. (HC-BIM-Requirements.docx · 2 Model information requirements › paragraph 5).",
+        "presentation": "table",
+        "components": [
+          {
+            "type": "property_comparison",
+            "title": "RL-002 v1 · Structural columns must be classified using Uniclass 2015"
+          }
+        ],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show the 2 failing element(s) on the model",
+            "auto": true,
+            "models": {
+              "STR": "urn:mock:b.mock-harbourview-rq:01%20WIP%2FStructure%2FHC-STR-RQ.ifc?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "Fails approved rule RL-002 v1"
+            ]
+          },
+          {
+            "type": "select_element",
+            "label": "Select C2 in the model",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "select_element",
+            "label": "Select C4 in the model",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "shows property_comparison"
+      ],
+      "executed": {
+        "action": "show_elements",
+        "command": null,
+        "ok": true,
+        "text": "Highlighted 2 elements.",
+        "viewer": {
+          "requested": 2,
+          "renderable": 2,
+          "notRenderable": 0,
+          "modelsNotLoaded": [],
+          "byModel": {
+            "STR": {
+              "requested": 2,
+              "renderable": 2,
+              "loaded": true,
+              "versionId": "urn:mock:b.mock-harbourview-rq:01%20WIP%2FStructure%2FHC-STR-RQ.ifc?version=1"
+            }
+          },
+          "highlighted": 2,
+          "layers": [
+            "failed"
+          ],
+          "isolate": false,
+          "camera": "flew",
+          "versionMismatch": [],
+          "resultSet": "RS-2"
+        }
+      },
+      "viewerAfter": {
+        "highlighted": 2,
+        "layers": [
+          "failed"
+        ],
+        "isolate": false,
+        "section": false,
+        "flight": {
+          "center": [
+            5,
+            3,
+            2.1
+          ],
+          "at": 1796728256404,
+          "animated": true
+        }
+      },
+      "tools": [
+        "get_validation_results"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "shows property_comparison",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /Uniclass/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "failed-rule layer executed",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "C.3",
+      "scenario": "C · Requirement validation",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-manager",
+      "q": "Why did these elements fail?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 453,
+      "actionMs": null,
+      "answer": {
+        "headline": "2 elements fail RL-002",
+        "summary": "Structural columns must be classified using Uniclass 2015 (rule v1, approved; run RUN-mxe77hwa-c81797). Requirement: All structural columns must have a material classification using Uniclass 2015. (HC-BIM-Requirements.docx · 2 Model information requirements › paragraph 5).",
+        "presentation": "table",
+        "components": [
+          {
+            "type": "property_comparison",
+            "title": "RL-002 v1 · Structural columns must be classified using Uniclass 2015"
+          }
+        ],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show the 2 failing element(s) on the model",
+            "auto": false,
+            "models": {
+              "STR": "urn:mock:b.mock-harbourview-rq:01%20WIP%2FStructure%2FHC-STR-RQ.ifc?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "Fails approved rule RL-002 v1"
+            ]
+          },
+          {
+            "type": "select_element",
+            "label": "Select C2 in the model",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "select_element",
+            "label": "Select C4 in the model",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 2,
+        "layers": [
+          "failed"
+        ],
+        "isolate": false,
+        "section": false,
+        "flight": {
+          "center": [
+            5,
+            3,
+            2.1
+          ],
+          "at": 1796728256404,
+          "animated": true
+        }
+      },
+      "tools": [
+        "get_validation_results"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /classification/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "C.4",
+      "scenario": "C · Requirement validation",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-manager",
+      "q": "Show the actual and expected values.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 442,
+      "actionMs": 440,
+      "answer": {
+        "headline": "2 elements fail RL-002",
+        "summary": "Structural columns must be classified using Uniclass 2015 (rule v1, approved; run RUN-mxe77hwa-c81797). Requirement: All structural columns must have a material classification using Uniclass 2015. (HC-BIM-Requirements.docx · 2 Model information requirements › paragraph 5).",
+        "presentation": "table",
+        "components": [
+          {
+            "type": "property_comparison",
+            "title": "RL-002 v1 · Structural columns must be classified using Uniclass 2015"
+          }
+        ],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show the 2 failing element(s) on the model",
+            "auto": true,
+            "models": {
+              "STR": "urn:mock:b.mock-harbourview-rq:01%20WIP%2FStructure%2FHC-STR-RQ.ifc?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "Fails approved rule RL-002 v1"
+            ]
+          },
+          {
+            "type": "select_element",
+            "label": "Select C2 in the model",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "select_element",
+            "label": "Select C4 in the model",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "shows property_comparison"
+      ],
+      "executed": {
+        "action": "show_elements",
+        "command": null,
+        "ok": true,
+        "text": "Highlighted 2 elements.",
+        "viewer": {
+          "requested": 2,
+          "renderable": 2,
+          "notRenderable": 0,
+          "modelsNotLoaded": [],
+          "byModel": {
+            "STR": {
+              "requested": 2,
+              "renderable": 2,
+              "loaded": true,
+              "versionId": "urn:mock:b.mock-harbourview-rq:01%20WIP%2FStructure%2FHC-STR-RQ.ifc?version=1"
+            }
+          },
+          "highlighted": 2,
+          "layers": [
+            "failed"
+          ],
+          "isolate": false,
+          "camera": "flew",
+          "versionMismatch": [],
+          "resultSet": "RS-4"
+        }
+      },
+      "viewerAfter": {
+        "highlighted": 2,
+        "layers": [
+          "failed"
+        ],
+        "isolate": false,
+        "section": false,
+        "flight": {
+          "center": [
+            5,
+            3,
+            2.1
+          ],
+          "at": 1796728258119,
+          "animated": true
+        }
+      },
+      "tools": [
+        "get_validation_results"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "shows property_comparison",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /expected|Expected/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "C.5",
+      "scenario": "C · Requirement validation",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-manager",
+      "q": "Which rule version was used?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 430,
+      "actionMs": null,
+      "answer": {
+        "headline": "6 approved rules: 8 failing elements",
+        "summary": "9 rules in total; only approved rules' authoritative runs are results (6 with results). Draft rules have no result.",
+        "presentation": "table",
+        "components": [
+          {
+            "type": "table",
+            "title": "Validation results"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open Validation Results",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 2,
+        "layers": [
+          "failed"
+        ],
+        "isolate": false,
+        "section": false,
+        "flight": {
+          "center": [
+            5,
+            3,
+            2.1
+          ],
+          "at": 1796728258119,
+          "animated": true
+        }
+      },
+      "tools": [
+        "get_validation_results"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /v1|version 1/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "mentions /approved/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "C.6",
+      "scenario": "C · Requirement validation",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-manager",
+      "q": "Is this validation based on the latest model?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 420,
+      "actionMs": null,
+      "answer": {
+        "headline": "RL-002 v1 · current result",
+        "summary": "Structural columns must be classified using Uniclass 2015. Rule version 1 (approved by APS app access (no named user) (local administrator session)) was run on STR V1 (2026-12-08, run RUN-mxe77hwa-c81797). Those are the latest converted model versions: the result is current.",
+        "presentation": "status",
+        "components": [
+          {
+            "type": "table",
+            "title": "Validation results"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open Validation Results",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 2,
+        "layers": [
+          "failed"
+        ],
+        "isolate": false,
+        "section": false,
+        "flight": {
+          "center": [
+            5,
+            3,
+            2.1
+          ],
+          "at": 1796728258119,
+          "animated": true
+        }
+      },
+      "tools": [
+        "get_validation_results"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /current|latest|stale/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "C.7",
+      "scenario": "C · Requirement validation",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-manager",
+      "q": "Show only the elements with renderable geometry.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 429,
+      "actionMs": 426,
+      "answer": {
+        "headline": "2 of 2 · with renderable geometry only",
+        "summary": "with renderable geometry only",
+        "presentation": "status",
+        "components": [
+          {
+            "type": "metric_group",
+            "title": "fail elements of RL-002 · with renderable geometry only"
+          }
+        ],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show 2 elements on the model",
+            "auto": true,
+            "models": {
+              "STR": "urn:mock:b.mock-harbourview-rq:01%20WIP%2FStructure%2FHC-STR-RQ.ifc?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "Fails approved rule RL-002 v1"
+            ]
+          }
+        ]
+      },
+      "expectedVisual": [],
+      "executed": {
+        "action": "show_elements",
+        "command": null,
+        "ok": true,
+        "text": "Highlighted 2 elements.",
+        "viewer": {
+          "requested": 2,
+          "renderable": 2,
+          "notRenderable": 0,
+          "modelsNotLoaded": [],
+          "byModel": {
+            "STR": {
+              "requested": 2,
+              "renderable": 2,
+              "loaded": true,
+              "versionId": "urn:mock:b.mock-harbourview-rq:01%20WIP%2FStructure%2FHC-STR-RQ.ifc?version=1"
+            }
+          },
+          "highlighted": 2,
+          "layers": [
+            "failed"
+          ],
+          "isolate": false,
+          "camera": "flew",
+          "versionMismatch": [],
+          "resultSet": "RS-7"
+        }
+      },
+      "viewerAfter": {
+        "highlighted": 2,
+        "layers": [
+          "failed"
+        ],
+        "isolate": false,
+        "section": false,
+        "flight": {
+          "center": [
+            5,
+            3,
+            2.1
+          ],
+          "at": 1796728260627,
+          "animated": true
+        }
+      },
+      "tools": [
+        "refine_result_set"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /renderable geometry/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "D.1",
+      "scenario": "D · Equipment Intelligence",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "Which HVAC devices have missing electrical ratings?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 514,
+      "actionMs": null,
+      "answer": {
+        "headline": "1 equipment gap against approved rules, 1 with conflicting or unusable values",
+        "summary": "confirmedGaps = an APPROVED equipment rule fails; observations = a value is blank or unusable but no approved requirement makes it mandatory. 3 observation(s) are not gaps.",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "metric_group",
+            "title": "Equipment information gaps"
+          }
+        ],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show the 2 matched element(s) with gaps",
+            "auto": false,
+            "models": {
+              "MEP": "urn:mock:b.mock-harbourview-eq:01%20WIP%2FBuilding%20Services%2FHC-MEP-EQ.ifc?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "Equipment information gap (confirmed IFC match)"
+            ]
+          },
+          {
+            "type": "navigate",
+            "label": "Open Equipment",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "shows metric_group"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "get_equipment"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /AHU-03/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "shows metric_group",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "D.2",
+      "scenario": "D · Equipment Intelligence",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "Show me the information completeness.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 500,
+      "actionMs": null,
+      "answer": {
+        "headline": "18 technical properties in the equipment schedules",
+        "summary": "How many schedule rows state each property (blank or unusable values are not stated values).",
+        "presentation": "table",
+        "components": [
+          {
+            "type": "bar_chart",
+            "title": "Information completeness by property"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open Equipment",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "shows bar_chart"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "get_equipment"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "shows bar_chart",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /blank|never zero/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "D.3",
+      "scenario": "D · Equipment Intelligence",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "Compare the schedule and model values.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 720,
+      "actionMs": null,
+      "answer": {
+        "headline": "AHU-01 · Air handling unit",
+        "summary": "In 3 schedule rows. IFC match: confirmed (decision recorded) (MEP Air handling unit 1). Next: No action: no gap or conflict found.",
+        "presentation": "status",
+        "components": [
+          {
+            "type": "property_comparison",
+            "title": "AHU-01 · schedule vs model"
+          }
+        ],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show AHU-01 on the model",
+            "auto": false,
+            "models": {
+              "MEP": "urn:mock:b.mock-harbourview-eq:01%20WIP%2FBuilding%20Services%2FHC-MEP-EQ.ifc?version=1"
+            },
+            "elements": 1,
+            "layers": [
+              "AHU-01 confirmed IFC match"
+            ]
+          },
+          {
+            "type": "navigate",
+            "label": "Open AHU-01 in Equipment",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "select_element",
+            "label": "Select Air handling unit 1 in the model",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "shows property_comparison"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "get_equipment"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "shows property_comparison",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "D.4",
+      "scenario": "D · Equipment Intelligence",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "Highlight the devices with confirmed mappings.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 569,
+      "actionMs": 2227,
+      "answer": {
+        "headline": "Showing 2 elements",
+        "summary": "equipment with information gaps (confirmed matches) (RS-1).",
+        "presentation": "short",
+        "components": [],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show 2 elements on the model",
+            "auto": true,
+            "models": {
+              "MEP": "urn:mock:b.mock-harbourview-eq:01%20WIP%2FBuilding%20Services%2FHC-MEP-EQ.ifc?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "Equipment information gap (confirmed IFC match)"
+            ]
+          }
+        ]
+      },
+      "expectedVisual": [
+        "highlighted confirmed matches only"
+      ],
+      "executed": {
+        "action": "show_elements",
+        "command": null,
+        "ok": true,
+        "text": "Highlighted 2 elements.",
+        "viewer": {
+          "requested": 2,
+          "renderable": 2,
+          "notRenderable": 0,
+          "modelsNotLoaded": [],
+          "byModel": {
+            "MEP": {
+              "requested": 2,
+              "renderable": 2,
+              "loaded": true,
+              "versionId": "urn:mock:b.mock-harbourview-eq:01%20WIP%2FBuilding%20Services%2FHC-MEP-EQ.ifc?version=1"
+            }
+          },
+          "highlighted": 2,
+          "layers": [
+            "gap"
+          ],
+          "isolate": false,
+          "camera": "flew",
+          "versionMismatch": [],
+          "resultSet": "RS-1"
+        }
+      },
+      "viewerAfter": {
+        "highlighted": 2,
+        "layers": [
+          "gap"
+        ],
+        "isolate": false,
+        "section": false,
+        "flight": {
+          "center": [
+            5.5,
+            3.7,
+            7.199999999999999
+          ],
+          "at": 1796728267003,
+          "animated": true
+        }
+      },
+      "tools": [
+        "model_view"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "highlighted confirmed matches only",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "D.5",
+      "scenario": "D · Equipment Intelligence",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "Which devices could not be highlighted?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 423,
+      "actionMs": null,
+      "answer": {
+        "headline": "0 of 2 could not be highlighted",
+        "summary": "They have no CONFIRMED IFC match, so no element is highlighted for them (a proposed or ambiguous match is never shown as the device).",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "metric_group",
+            "title": "equipment gaps · mapped equals no confirmed match"
+          }
+        ],
+        "actions": []
+      },
+      "expectedVisual": [
+        "mentions /could not be highlighted|no CONFIRMED|0 of/i"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 2,
+        "layers": [
+          "gap"
+        ],
+        "isolate": false,
+        "section": false,
+        "flight": {
+          "center": [
+            5.5,
+            3.7,
+            7.199999999999999
+          ],
+          "at": 1796728267003,
+          "animated": true
+        }
+      },
+      "tools": [
+        "refine_result_set"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /could not be highlighted|no CONFIRMED|0 of/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "D.6",
+      "scenario": "D · Equipment Intelligence",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "Who should provide the missing information?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 523,
+      "actionMs": null,
+      "answer": {
+        "headline": "contact not established provides the schedule information",
+        "summary": "From the responsibility documented for the schedule (its deliverable), not assumed per device.",
+        "presentation": "table",
+        "components": [
+          {
+            "type": "metric_group",
+            "title": "equipment · first 50"
+          }
+        ],
+        "actions": []
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 2,
+        "layers": [
+          "gap"
+        ],
+        "isolate": false,
+        "section": false,
+        "flight": {
+          "center": [
+            5.5,
+            3.7,
+            7.199999999999999
+          ],
+          "at": 1796728267003,
+          "animated": true
+        }
+      },
+      "tools": [
+        "refine_result_set"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /Building services engineer|not established/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "D.7",
+      "scenario": "D · Equipment Intelligence",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "Draft an information request.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 477,
+      "actionMs": null,
+      "answer": {
+        "headline": "Information request drafted (not sent)",
+        "summary": "For the schedule deliverable HC-MEP-SCH-0001: open it to edit. Nothing is sent from Project Intelligence.",
+        "presentation": "records",
+        "components": [],
+        "actions": [
+          {
+            "type": "open_draft",
+            "label": "Open the information draft for HC-MEP-SCH-0001",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "offers open_draft"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 2,
+        "layers": [
+          "gap"
+        ],
+        "isolate": false,
+        "section": false,
+        "flight": {
+          "center": [
+            5.5,
+            3.7,
+            7.199999999999999
+          ],
+          "at": 1796728267003,
+          "animated": true
+        }
+      },
+      "tools": [
+        "prepare_draft"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "offers open_draft",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "E.1",
+      "scenario": "E · Construction readiness",
+      "project": "riverside-vtt",
+      "role": "project-manager",
+      "q": "What is the current construction readiness?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 388,
+      "actionMs": null,
+      "answer": {
+        "headline": "25 activities assessed: 4 blocked, 6 at risk, 2 insufficient evidence, 13 pass",
+        "summary": "Readiness assessment as of 2026-12-12: 25 activities in the window; 13 ready, 6 at risk, 4 blocked, 2 with insufficient evidence.",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "readiness_distribution",
+            "title": "Construction readiness · 2026-12-12 – 2027-01-22"
+          },
+          {
+            "type": "table",
+            "title": "25 activities"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open the look-ahead",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open ACT-101 · Level_01 internal partition walls",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open ACT-102 · Level_01 domestic water and drainage pipework",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open ACT-104 · Level_02 cable trays and suspension rails",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "shows readiness_distribution"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "get_readiness"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "shows readiness_distribution",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /\\b4 blocked\\b/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "mentions /\\b13\\b/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "E.2",
+      "scenario": "E · Construction readiness",
+      "project": "riverside-vtt",
+      "role": "project-manager",
+      "q": "Show me the breakdown by discipline.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 453,
+      "actionMs": null,
+      "answer": {
+        "headline": "25 activities assessed: 4 blocked, 6 at risk, 2 insufficient evidence, 13 pass · by discipline",
+        "summary": "Readiness assessment as of 2026-12-12: 25 activities in the window; 13 ready, 6 at risk, 4 blocked, 2 with insufficient evidence.",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "bar_chart",
+            "title": "Readiness by discipline · 2026-12-12 – 2027-01-22"
+          },
+          {
+            "type": "table",
+            "title": "25 activities"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open the look-ahead",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open ACT-101 · Level_01 internal partition walls",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open ACT-102 · Level_01 domestic water and drainage pipework",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open ACT-104 · Level_02 cable trays and suspension rails",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "shows bar_chart"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "search_project",
+        "get_readiness"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "shows bar_chart",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "E.3",
+      "scenario": "E · Construction readiness",
+      "project": "riverside-vtt",
+      "role": "project-manager",
+      "q": "Which electrical activities are blocked?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 469,
+      "actionMs": null,
+      "answer": {
+        "headline": "3 activities (electrical) blocked (2026-12-12 – 2027-01-22)",
+        "summary": "Readiness assessment as of 2026-12-12: 25 activities in the window; 13 ready, 6 at risk, 4 blocked, 2 with insufficient evidence.",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "table",
+            "title": "3 activities · blocked"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open the look-ahead",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open ACT-125 · Basement main switchboard and distribution boards",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open ACT-105 · Level_02 electrical installation (distribution bo…",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open ACT-118 · Level_04 electrical first fix",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "get_readiness"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /ACT-105/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "mentions /ACT-125/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "E.4",
+      "scenario": "E · Construction readiness",
+      "project": "riverside-vtt",
+      "role": "project-manager",
+      "q": "Investigate Level 2 installation.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 820,
+      "actionMs": null,
+      "answer": {
+        "headline": "ACT-105 is blocked",
+        "summary": "6 mandatory prerequisites are outstanding without a credible recovery before 2026-12-16. 3 more at risk.",
+        "presentation": "status",
+        "components": [
+          {
+            "type": "table",
+            "title": "Outstanding prerequisites of ACT-105"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open ACT-105 · Level_02 electrical installation (distribution bo…",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "open_draft",
+            "label": "Draft recovery request",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "show_elements",
+            "label": "Show CL-042 on the model (2 elements)",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-042: computed intersection (see its review state)",
+              "HVAC (HVAC) · CL-042: computed intersection (see its review state)"
+            ]
+          },
+          {
+            "type": "show_elements",
+            "label": "Show CL-043 on the model (2 elements)",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-043: computed intersection (see its review state)",
+              "HVAC (HVAC) · CL-043: computed intersection (see its review state)"
+            ]
+          }
+        ]
+      },
+      "expectedVisual": [
+        "shows table"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "search_project",
+        "investigate_activity"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /ACT-105/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "shows table",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "E.5",
+      "scenario": "E · Construction readiness",
+      "project": "riverside-vtt",
+      "role": "project-manager",
+      "q": "Show me its prerequisites.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 825,
+      "actionMs": null,
+      "answer": {
+        "headline": "ACT-105 is blocked",
+        "summary": "6 mandatory prerequisites are outstanding without a credible recovery before 2026-12-16. 3 more at risk.",
+        "presentation": "status",
+        "components": [
+          {
+            "type": "table",
+            "title": "Outstanding prerequisites of ACT-105"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open ACT-105 · Level_02 electrical installation (distribution bo…",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "open_draft",
+            "label": "Draft recovery request",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "show_elements",
+            "label": "Show CL-042 on the model (2 elements)",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-042: computed intersection (see its review state)",
+              "HVAC (HVAC) · CL-042: computed intersection (see its review state)"
+            ]
+          },
+          {
+            "type": "show_elements",
+            "label": "Show CL-043 on the model (2 elements)",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-043: computed intersection (see its review state)",
+              "HVAC (HVAC) · CL-043: computed intersection (see its review state)"
+            ]
+          }
+        ]
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "investigate_activity"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /ACT-105/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "E.6",
+      "scenario": "E · Construction readiness",
+      "project": "riverside-vtt",
+      "role": "project-manager",
+      "q": "Which prerequisites relate to coordination?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 562,
+      "actionMs": null,
+      "answer": {
+        "headline": "4 coordination findings, 4 not reviewed",
+        "summary": "4 are computed intersections that no engineer has reviewed: not confirmed clashes. geometry = what the model check computed; review = whether a person decided it is an actionable clash. \"Open\" in a register is not a review.",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "table",
+            "title": "4 coordination findings"
+          }
+        ],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show CL-042 on the model (2 elements)",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-042: computed intersection · Computed – unreviewed",
+              "HVAC (HVAC) · CL-042: computed intersection · Computed – unreviewed"
+            ]
+          },
+          {
+            "type": "show_elements",
+            "label": "Show CL-043 on the model (2 elements)",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-043: computed intersection · Computed – unreviewed",
+              "HVAC (HVAC) · CL-043: computed intersection · Computed – unreviewed"
+            ]
+          },
+          {
+            "type": "show_elements",
+            "label": "Show CL-044 on the model (2 elements)",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "STRUC": "urn:adsk.wipprod:fs.file:vf.DEcXpFY8QCmf2jYnuKh0Cw?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-044: computed intersection · Computed – unreviewed",
+              "STRUC (Structural) · CL-044: computed intersection · Computed – unreviewed"
+            ]
+          },
+          {
+            "type": "navigate",
+            "label": "Open CL-042 · Hard clash · Electrical × HVAC · Level_02",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "get_coordination_findings"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /CL-04\\d/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "does not say /is a confirmed clash/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "E.7",
+      "scenario": "E · Construction readiness",
+      "project": "riverside-vtt",
+      "role": "project-manager",
+      "q": "Show me the relevant model context.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 755,
+      "actionMs": null,
+      "answer": {
+        "headline": "Model context of ACT-105",
+        "summary": "ACT-105 has no confirmed link to model elements, so nothing is highlighted for it (no approximate elements are shown). Its storey is Level_02.",
+        "presentation": "status",
+        "components": [
+          {
+            "type": "model_selection",
+            "title": "ACT-105 · model context"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open ACT-105 · Level_02 electrical installation (distribution bo…",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "open_draft",
+            "label": "Draft recovery request",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "show_elements",
+            "label": "Show CL-042 on the model (2 elements)",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-042: computed intersection (see its review state)",
+              "HVAC (HVAC) · CL-042: computed intersection (see its review state)"
+            ]
+          },
+          {
+            "type": "show_elements",
+            "label": "Show CL-043 on the model (2 elements)",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-043: computed intersection (see its review state)",
+              "HVAC (HVAC) · CL-043: computed intersection (see its review state)"
+            ]
+          }
+        ]
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "investigate_activity"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /no confirmed link to model elements/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "says it cannot (no fabricated visual)",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "F.1",
+      "scenario": "F · Dependency investigation",
+      "project": "riverside-vtt",
+      "role": "design-engineer",
+      "q": "Why is the electrical team waiting for mechanical information?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 616,
+      "actionMs": null,
+      "answer": {
+        "headline": "DI-001: HVAC device electrical input power (HVAC 1100 device schedule)",
+        "summary": "The schedule exists (207 devices, parsed (PDF text, 76 pages)). Electrical input power (Liitäntäteho/P kW) is stated for 0 of 71 devices and voltage for 0 of 56; thermal capacity for 33 of 36, air flow for 92 of 118, liquid flow for 127 of 137. First blank power field on page 11. Upstream 0, downstream 4 related records; 2 relationship(s) unconfirmed.",
+        "presentation": "status",
+        "components": [
+          {
+            "type": "dependency_graph",
+            "title": "Dependencies of DI-001"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open DI-001 · HVAC device electrical input power (HVAC 1100 dev…",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "open_document",
+            "label": "Open Office_concrete_HVAC_Device Schedule_20… in ACC",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open Dependencies",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "shows dependency_graph"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "search_project",
+        "get_record_evidence",
+        "trace_dependencies"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /DI-001/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "shows dependency_graph",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "F.2",
+      "scenario": "F · Dependency investigation",
+      "project": "riverside-vtt",
+      "role": "design-engineer",
+      "q": "Show me the dependency chain.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 503,
+      "actionMs": null,
+      "answer": {
+        "headline": "DI-001: 0 upstream, 4 downstream (depth 3)",
+        "summary": "HVAC device electrical input power (HVAC 1100 device schedule) (Incomplete). Downstream records may be affected; no delay is calculated. Unconfirmed (AI-suggested) edges are not confirmed dependencies and do not change readiness.",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "dependency_graph",
+            "title": "Dependencies of DI-001"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open Dependencies",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "shows dependency_graph"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "trace_dependencies"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "shows dependency_graph",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "F.3",
+      "scenario": "F · Dependency investigation",
+      "project": "riverside-vtt",
+      "role": "design-engineer",
+      "q": "Which relationships are confirmed?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 438,
+      "actionMs": null,
+      "answer": {
+        "headline": "2 of 4 relationships are documented, register or confirmed; 2 unconfirmed",
+        "summary": "By validation state: 2 documented; engineering basis: Engineering workflow (inferred) (unconfirmed), 2 documented. Unconfirmed (suggested or inferred) relationships are drawn dashed and do not change readiness.",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "dependency_graph",
+            "title": "Dependencies of DI-001"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open Dependencies",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "trace_dependencies"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /unconfirmed/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "F.4",
+      "scenario": "F · Dependency investigation",
+      "project": "riverside-vtt",
+      "role": "design-engineer",
+      "q": "Show the evidence for the unconfirmed relationship.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 427,
+      "actionMs": null,
+      "answer": {
+        "headline": "2 unconfirmed relationships around DI-001",
+        "summary": "Each with its validation state and the documentary evidence it was extracted from (where it comes from a document).",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "dependency_graph",
+            "title": "Dependencies of DI-001"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open Dependencies",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "trace_dependencies"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /inferred|unconfirmed/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "F.5",
+      "scenario": "F · Dependency investigation",
+      "project": "riverside-vtt",
+      "role": "design-engineer",
+      "q": "Which activities could potentially be affected?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 437,
+      "actionMs": null,
+      "answer": {
+        "headline": "4 activities could potentially be affected by DI-001",
+        "summary": "ACT-105 Level_02 electrical installation (distribution boards and lighting) (blocked); ACT-118 Level_04 electrical first fix (blocked); ACT-125 Basement main switchboard and distribution boards (blocked); ACT-110 Level_02 ceiling closure (at risk). Potential impact only: no delay is calculated.",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "dependency_graph",
+            "title": "Dependencies of DI-001"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open Dependencies",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "trace_dependencies"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /potential|no delay is calculated/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "F.6",
+      "scenario": "F · Dependency investigation",
+      "project": "riverside-vtt",
+      "role": "design-engineer",
+      "q": "Draft a clarification request.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 440,
+      "actionMs": null,
+      "answer": {
+        "headline": "1 editable draft prepared (not sent)",
+        "summary": "Open a draft to edit it. Nothing is sent from Project Intelligence.",
+        "presentation": "records",
+        "components": [],
+        "actions": [
+          {
+            "type": "open_draft",
+            "label": "Open the clarification draft for DI-001",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "offers open_draft"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "prepare_draft"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "offers open_draft",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "G.1",
+      "scenario": "G · Document and delivery timeline",
+      "project": "riverside-vtt",
+      "role": "document-controller",
+      "q": "Which documents require immediate attention?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 385,
+      "actionMs": null,
+      "answer": {
+        "headline": "5 deliverables (attention)",
+        "summary": "submitted = a revision was sent for review; reviewed = the reviewer decided (status / code); accepted / authorised = the decision allows the intended use. Only the last one satisfies a readiness gate.",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "timeline",
+            "title": "Information delivery timeline"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open the MIDP",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open DEL-021 · Level_02 electrical layout",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "shows timeline or table"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "get_information_delivery"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "shows timeline or table",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "G.2",
+      "scenario": "G · Document and delivery timeline",
+      "project": "riverside-vtt",
+      "role": "document-controller",
+      "q": "Show me the delivery timeline.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 416,
+      "actionMs": null,
+      "answer": {
+        "headline": "35 deliverables",
+        "summary": "submitted = a revision was sent for review; reviewed = the reviewer decided (status / code); accepted / authorised = the decision allows the intended use. Only the last one satisfies a readiness gate. Showing the first 12 of 35; ask \"show more\" for the rest.",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "timeline",
+            "title": "Information delivery timeline"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open the MIDP",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open DEL-011 · Level_01 architectural set-out drawing",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "shows timeline"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "get_information_delivery"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "shows timeline",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "G.3",
+      "scenario": "G · Document and delivery timeline",
+      "project": "riverside-vtt",
+      "role": "document-controller",
+      "q": "Filter to electrical documents.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 401,
+      "actionMs": null,
+      "answer": {
+        "headline": "4 of 12 · discipline contains electrical",
+        "summary": "discipline contains electrical",
+        "presentation": "status",
+        "components": [
+          {
+            "type": "metric_group",
+            "title": "deliverables · discipline contains electrical"
+          }
+        ],
+        "actions": []
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "refine_result_set"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /electrical/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "G.4",
+      "scenario": "G · Document and delivery timeline",
+      "project": "riverside-vtt",
+      "role": "document-controller",
+      "q": "Which reviews are outstanding?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 410,
+      "actionMs": null,
+      "answer": {
+        "headline": "6 deliverables (awaiting review)",
+        "summary": "submitted = a revision was sent for review; reviewed = the reviewer decided (status / code); accepted / authorised = the decision allows the intended use. Only the last one satisfies a readiness gate.",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "timeline",
+            "title": "Information delivery timeline"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open the MIDP",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open DEL-021 · Level_02 electrical layout",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "get_information_delivery"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /awaiting review|review/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "G.5",
+      "scenario": "G · Document and delivery timeline",
+      "project": "riverside-vtt",
+      "role": "document-controller",
+      "q": "Open the first document.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 388,
+      "actionMs": null,
+      "answer": {
+        "headline": "DEL-021 · Under review",
+        "summary": "Level_02 electrical layout. submitted = a revision was sent for review; reviewed = the reviewer decided (status / code); accepted / authorised = the decision allows the intended use. Only the last one satisfies a readiness gate.",
+        "presentation": "status",
+        "components": [
+          {
+            "type": "table",
+            "title": "1 deliverables"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open the MIDP",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open DEL-021 · Level_02 electrical layout",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "get_information_delivery"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /DEL-\\d{3}/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "G.6",
+      "scenario": "G · Document and delivery timeline",
+      "project": "riverside-vtt",
+      "role": "document-controller",
+      "q": "What changed in its latest version?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 429,
+      "actionMs": null,
+      "answer": {
+        "headline": "0 model(s) behind ACC, 0 document(s) with a newer version not read",
+        "summary": "Comparison is limited to the recorded change lists and version numbers; no geometric model comparison exists.",
+        "presentation": "table",
+        "components": [
+          {
+            "type": "table",
+            "title": "1 deliverables"
+          },
+          {
+            "type": "version_history",
+            "title": "Versions"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open the MIDP",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open DEL-021 · Level_02 electrical layout",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open Models",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "shows version_history"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "get_information_delivery",
+        "get_versions"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "shows version_history",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "mentions /version|V\\d/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "H.1",
+      "scenario": "H · Unsupported visual requests",
+      "project": "riverside-vtt",
+      "role": "bim-modeller",
+      "q": "Show me the structural element assemblies.",
+      "mode": "direct",
+      "verdict": "unsupported-handled",
+      "answerMs": 404,
+      "actionMs": null,
+      "answer": {
+        "headline": "1591 elements of IfcElementAssembly",
+        "summary": "In STRUC V1; 0 with geometry.",
+        "presentation": "table",
+        "components": [
+          {
+            "type": "metric_group",
+            "title": "IfcElementAssembly"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open Models",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 0,
+        "layers": [],
+        "isolate": false,
+        "section": false,
+        "flight": null
+      },
+      "tools": [
+        "query_model"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /1591|1,591/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "mentions /\\b0 with geometry|With geometry.{0,10}0/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "H.2",
+      "scenario": "H · Unsupported visual requests",
+      "project": "riverside-vtt",
+      "role": "bim-modeller",
+      "q": "Zoom in on the first one.",
+      "mode": "direct",
+      "verdict": "unsupported-handled",
+      "answerMs": 509,
+      "actionMs": null,
+      "answer": {
+        "headline": "HOLLOW_CORE_SLAB has no geometry: it cannot be shown",
+        "summary": "It is in the STRUC model metadata (IfcElementAssembly) without a renderable shape, so the viewer cannot frame or highlight it. Its properties can be inspected.",
+        "presentation": "missing",
+        "components": [
+          {
+            "type": "model_selection",
+            "title": "Cannot be shown"
+          }
+        ],
+        "actions": [
+          {
+            "type": "inspect_element",
+            "label": "Show its properties",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "nothing highlighted"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 0,
+        "layers": [],
+        "isolate": false,
+        "section": false,
+        "flight": null
+      },
+      "tools": [
+        "model_view"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /no geometry/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "nothing highlighted",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "H.3",
+      "scenario": "H · Unsupported visual requests",
+      "project": "riverside-vtt",
+      "role": "bim-modeller",
+      "q": "Show ACT-105 on the model.",
+      "mode": "direct",
+      "verdict": "unsupported-handled",
+      "answerMs": 1073,
+      "actionMs": null,
+      "answer": {
+        "headline": "Model context of ACT-105",
+        "summary": "ACT-105 has no confirmed link to model elements, so nothing is highlighted for it (no approximate elements are shown). Its storey is Level_02.",
+        "presentation": "status",
+        "components": [
+          {
+            "type": "model_selection",
+            "title": "ACT-105 · model context"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open ACT-105 · Level_02 electrical installation (distribution bo…",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "open_draft",
+            "label": "Draft recovery request",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "show_elements",
+            "label": "Show CL-042 on the model (2 elements)",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-042: computed intersection (see its review state)",
+              "HVAC (HVAC) · CL-042: computed intersection (see its review state)"
+            ]
+          },
+          {
+            "type": "show_elements",
+            "label": "Show CL-043 on the model (2 elements)",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-043: computed intersection (see its review state)",
+              "HVAC (HVAC) · CL-043: computed intersection (see its review state)"
+            ]
+          }
+        ]
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 0,
+        "layers": [],
+        "isolate": false,
+        "section": false,
+        "flight": null
+      },
+      "tools": [
+        "search_project",
+        "investigate_activity"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /no confirmed link to model elements/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "H.4",
+      "scenario": "H · Unsupported visual requests",
+      "project": "riverside-vtt",
+      "role": "bim-modeller",
+      "q": "How many elements are on the mezzanine?",
+      "mode": "direct",
+      "verdict": "unsupported-handled",
+      "answerMs": 805,
+      "actionMs": null,
+      "answer": {
+        "headline": "No storey “mezzanine” could be matched",
+        "summary": "no storey called \"mezzanine\" in the converted models (storeys: Sea Level, Foundation, Basement, Level_01, Level_02a_Parking, Level_02, Level_03, Level_04, Level_05, Roof, Unknown, Merenpinta)",
+        "presentation": "missing",
+        "components": [],
+        "actions": []
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 0,
+        "layers": [],
+        "isolate": false,
+        "section": false,
+        "flight": null
+      },
+      "tools": [
+        "query_model"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "says it cannot (no fabricated visual)",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "does not say /\\b65,?115\\b/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "H.5",
+      "scenario": "H · Unsupported visual requests",
+      "project": "riverside-vtt",
+      "role": "bim-modeller",
+      "q": "Compare this model with the previous version.",
+      "mode": "direct",
+      "verdict": "unsupported-handled",
+      "answerMs": 429,
+      "actionMs": null,
+      "answer": {
+        "headline": "No earlier model version to compare",
+        "summary": "Each converted model is at its first version (ARK V1, STRUC V1, ELE V1, HVAC V1), so there is nothing to compare; no historical geometry exists and none is shown. Comparison is limited to the recorded change lists and version numbers; no geometric model comparison exists.",
+        "presentation": "missing",
+        "components": [],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open Models",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 0,
+        "layers": [],
+        "isolate": false,
+        "section": false,
+        "flight": null
+      },
+      "tools": [
+        "get_versions",
+        "get_versions"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "says it cannot (no fabricated visual)",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "does not say /added elements|removed elements/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "H.6",
+      "scenario": "H · Unsupported visual requests",
+      "project": "riverside-vtt",
+      "role": "bim-modeller",
+      "q": "Which pipes are connected to the pump?",
+      "mode": "direct",
+      "verdict": "unsupported-handled",
+      "answerMs": 395,
+      "actionMs": null,
+      "answer": {
+        "headline": "Element connectivity is not available",
+        "summary": "The converted models keep each element's properties and storey, not the connections between elements (ports and flow topology), so which elements are connected cannot be answered or shown.",
+        "presentation": "missing",
+        "components": [],
+        "actions": []
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 0,
+        "layers": [],
+        "isolate": false,
+        "section": false,
+        "flight": null
+      },
+      "tools": [],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "says it cannot (no fabricated visual)",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "H.7",
+      "scenario": "H · Unsupported visual requests",
+      "project": "riverside-vtt",
+      "role": "bim-modeller",
+      "q": "Show readiness over the last month as a chart.",
+      "mode": "direct",
+      "verdict": "unsupported-handled",
+      "answerMs": 443,
+      "actionMs": null,
+      "answer": {
+        "headline": "4 activities blocked (2026-12-12 – 2027-01-22)",
+        "summary": "Readiness history is not stored: each assessment is computed on demand, so how readiness changed over time cannot be answered; this is the current assessment only. Readiness assessment as of 2026-12-12: 25 activities in the window; 13 ready, 6 at risk, 4 blocked, 2 with insufficient evidence.",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "table",
+            "title": "4 activities · blocked"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open the look-ahead",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open ACT-125 · Basement main switchboard and distribution boards",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open ACT-105 · Level_02 electrical installation (distribution bo…",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open ACT-115 · Level_03 ventilation ductwork",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 0,
+        "layers": [],
+        "isolate": false,
+        "section": false,
+        "flight": null
+      },
+      "tools": [
+        "search_project",
+        "get_readiness"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /not stored/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no historical line chart",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "I.1",
+      "scenario": "I · Project switching",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Show me all electrical distribution boards.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 543,
+      "actionMs": 3910,
+      "answer": {
+        "headline": "57 elements of IfcElectricDistributionBoard",
+        "summary": "In ELE V1; all have geometry.",
+        "presentation": "table",
+        "components": [
+          {
+            "type": "metric_group",
+            "title": "IfcElectricDistributionBoard"
+          }
+        ],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show 57 elements on the model",
+            "auto": true,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1"
+            },
+            "elements": 57,
+            "layers": [
+              "IfcElectricDistributionBoard"
+            ]
+          },
+          {
+            "type": "navigate",
+            "label": "Open Models",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "viewer highlighted 57"
+      ],
+      "executed": {
+        "action": "show_elements",
+        "command": null,
+        "ok": true,
+        "text": "Highlighted 57 elements.",
+        "viewer": {
+          "requested": 57,
+          "renderable": 57,
+          "notRenderable": 0,
+          "modelsNotLoaded": [],
+          "byModel": {
+            "ELE": {
+              "requested": 57,
+              "renderable": 57,
+              "loaded": true,
+              "versionId": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1"
+            }
+          },
+          "highlighted": 57,
+          "layers": [
+            "match"
+          ],
+          "isolate": false,
+          "camera": "flew",
+          "versionMismatch": [],
+          "resultSet": "RS-1"
+        }
+      },
+      "viewerAfter": {
+        "highlighted": 57,
+        "layers": [
+          "match"
+        ],
+        "isolate": false,
+        "section": false,
+        "flight": {
+          "center": [
+            43.19499999999999,
+            54.632,
+            62.81
+          ],
+          "at": 1796728302970,
+          "animated": true
+        }
+      },
+      "tools": [
+        "query_model"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "viewer highlighted 57",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "I.2",
+      "scenario": "I · Project switching",
+      "project": "harbourview-clinic",
+      "role": "bim-coordinator",
+      "q": "Isolate these elements.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 374,
+      "actionMs": null,
+      "answer": {
+        "headline": "Not found in this project",
+        "summary": "No model elements have been shown in this conversation yet: ask for elements first.",
+        "presentation": "missing",
+        "components": [],
+        "actions": []
+      },
+      "expectedVisual": [
+        "mentions /No model elements have been shown|no earlier|nothing/i"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 0,
+        "layers": [],
+        "isolate": false,
+        "section": false,
+        "flight": null
+      },
+      "tools": [
+        "model_view"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "does not say /IfcElectricDistributionBoard|\\b57\\b/",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "mentions /No model elements have been shown|no earlier|nothing/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "X.1",
+      "scenario": "X · Cross-role visual answers",
+      "project": "riverside-vtt",
+      "role": "project-manager",
+      "q": "How many distribution boards are on Level 2?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 586,
+      "actionMs": null,
+      "answer": {
+        "headline": "8 elements of IfcElectricDistributionBoard on Level 2",
+        "summary": "In ARK V1, ELE V1, HVAC V1; all have geometry. \"Level 2\" read as the model storey Level_02 (same level number, as the user typed it; not a document alias); other models by ELE 02_Kerros, HVAC 02_Kerros (same IFC elevation, not a validated alias). Not counted: STRUC (no storey with that name, level number or elevation).",
+        "presentation": "table",
+        "components": [
+          {
+            "type": "metric_group",
+            "title": "IfcElectricDistributionBoard · Level 2"
+          }
+        ],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show 8 elements on the model",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1"
+            },
+            "elements": 8,
+            "layers": [
+              "IfcElectricDistributionBoard on Level 2"
+            ]
+          },
+          {
+            "type": "navigate",
+            "label": "Open Models",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "informational question: nothing executed automatically"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "query_model"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /\\b8\\b/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "simple answer (no dashboard)",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "informational question: nothing executed automatically",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "X.2",
+      "scenario": "X · Cross-role visual answers",
+      "project": "riverside-vtt",
+      "role": "bim-manager",
+      "q": "Which models have the most quality findings?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 477,
+      "actionMs": null,
+      "answer": {
+        "headline": "10 unresolved model findings (STRUC 4, ARK 1, ELE 3, HVAC 2)",
+        "summary": "unresolved = not cleared and not superseded by a later reconciliation; a superseded finding is not an active defect; a stale finding was made on an earlier model version.",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "bar_chart",
+            "title": "Unresolved model findings by model"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open Model Findings",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open AF-101 · Storey names and elevations (N2000): Unknown +0 ·…",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "shows bar_chart or table"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "get_model_findings"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "shows bar_chart or table",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "X.3",
+      "scenario": "X · Cross-role visual answers",
+      "project": "riverside-vtt",
+      "role": "information-manager",
+      "q": "Show me the delivery timeline.",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 414,
+      "actionMs": null,
+      "answer": {
+        "headline": "35 deliverables",
+        "summary": "submitted = a revision was sent for review; reviewed = the reviewer decided (status / code); accepted / authorised = the decision allows the intended use. Only the last one satisfies a readiness gate. Showing the first 12 of 35; ask \"show more\" for the rest.",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "timeline",
+            "title": "Information delivery timeline"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open the MIDP",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open DEL-011 · Level_01 architectural set-out drawing",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "shows timeline"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "get_information_delivery"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "shows timeline",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "X.4",
+      "scenario": "X · Cross-role visual answers",
+      "project": "riverside-vtt",
+      "role": "bim-coordinator",
+      "q": "Which findings require engineering review?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 545,
+      "actionMs": null,
+      "answer": {
+        "headline": "6 coordination findings, 6 not reviewed",
+        "summary": "6 are computed intersections that no engineer has reviewed: not confirmed clashes. geometry = what the model check computed; review = whether a person decided it is an actionable clash. \"Open\" in a register is not a review.",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "table",
+            "title": "6 coordination findings"
+          }
+        ],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show CL-042 on the model (2 elements)",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-042: computed intersection · Computed – unreviewed",
+              "HVAC (HVAC) · CL-042: computed intersection · Computed – unreviewed"
+            ]
+          },
+          {
+            "type": "show_elements",
+            "label": "Show CL-043 on the model (2 elements)",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "HVAC": "urn:adsk.wipprod:fs.file:vf.c2d5IFA6TkO7Z2oQUdC1AA?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-043: computed intersection · Computed – unreviewed",
+              "HVAC (HVAC) · CL-043: computed intersection · Computed – unreviewed"
+            ]
+          },
+          {
+            "type": "show_elements",
+            "label": "Show CL-044 on the model (2 elements)",
+            "auto": false,
+            "models": {
+              "ELE": "urn:adsk.wipprod:fs.file:vf.nNLTTAkKRDiCY_JaSkj2Gg?version=1",
+              "STRUC": "urn:adsk.wipprod:fs.file:vf.DEcXpFY8QCmf2jYnuKh0Cw?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "ELE (Electrical) · CL-044: computed intersection · Computed – unreviewed",
+              "STRUC (Structural) · CL-044: computed intersection · Computed – unreviewed"
+            ]
+          },
+          {
+            "type": "navigate",
+            "label": "Open CL-042 · Hard clash · Electrical × HVAC · Level_02",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "shows table or model_selection"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "highlighted": 0,
+        "layers": [],
+        "isolate": false,
+        "section": false,
+        "flight": null
+      },
+      "tools": [
+        "get_coordination_findings"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /unreviewed|not reviewed/i",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "shows table or model_selection",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "X.5",
+      "scenario": "X · Cross-role visual answers",
+      "project": "riverside-vtt",
+      "role": "document-controller",
+      "q": "Which reviews are outstanding?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 377,
+      "actionMs": null,
+      "answer": {
+        "headline": "6 deliverables (awaiting review)",
+        "summary": "submitted = a revision was sent for review; reviewed = the reviewer decided (status / code); accepted / authorised = the decision allows the intended use. Only the last one satisfies a readiness gate.",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "timeline",
+            "title": "Information delivery timeline"
+          }
+        ],
+        "actions": [
+          {
+            "type": "navigate",
+            "label": "Open the MIDP",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "navigate",
+            "label": "Open DEL-021 · Level_02 electrical layout",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "shows timeline or table"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "get_information_delivery"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "shows timeline or table",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "X.6",
+      "scenario": "X · Cross-role visual answers",
+      "project": "harbourview-clinic-equipment",
+      "role": "design-engineer",
+      "q": "Which equipment is missing required information?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 510,
+      "actionMs": null,
+      "answer": {
+        "headline": "1 equipment gap against approved rules, 1 with conflicting or unusable values",
+        "summary": "confirmedGaps = an APPROVED equipment rule fails; observations = a value is blank or unusable but no approved requirement makes it mandatory. 3 observation(s) are not gaps.",
+        "presentation": "records",
+        "components": [
+          {
+            "type": "metric_group",
+            "title": "Equipment information gaps"
+          }
+        ],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show the 2 matched element(s) with gaps",
+            "auto": false,
+            "models": {
+              "MEP": "urn:mock:b.mock-harbourview-eq:01%20WIP%2FBuilding%20Services%2FHC-MEP-EQ.ifc?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "Equipment information gap (confirmed IFC match)"
+            ]
+          },
+          {
+            "type": "navigate",
+            "label": "Open Equipment",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "get_equipment"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "mentions /AHU-03/",
+          "ok": true,
+          "level": "must"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    },
+    {
+      "id": "X.7",
+      "scenario": "X · Cross-role visual answers",
+      "project": "harbourview-clinic-requirements",
+      "role": "bim-modeller",
+      "q": "Which elements fail RL-002?",
+      "mode": "direct",
+      "verdict": "correct",
+      "answerMs": 443,
+      "actionMs": null,
+      "answer": {
+        "headline": "2 elements fail RL-002",
+        "summary": "Structural columns must be classified using Uniclass 2015 (rule v1, approved; run RUN-mxe77hwa-c81797). Requirement: All structural columns must have a material classification using Uniclass 2015. (HC-BIM-Requirements.docx · 2 Model information requirements › paragraph 5).",
+        "presentation": "table",
+        "components": [
+          {
+            "type": "property_comparison",
+            "title": "RL-002 v1 · Structural columns must be classified using Uniclass 2015"
+          }
+        ],
+        "actions": [
+          {
+            "type": "show_elements",
+            "label": "Show the 2 failing element(s) on the model",
+            "auto": false,
+            "models": {
+              "STR": "urn:mock:b.mock-harbourview-rq:01%20WIP%2FStructure%2FHC-STR-RQ.ifc?version=1"
+            },
+            "elements": 2,
+            "layers": [
+              "Fails approved rule RL-002 v1"
+            ]
+          },
+          {
+            "type": "select_element",
+            "label": "Select C2 in the model",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          },
+          {
+            "type": "select_element",
+            "label": "Select C4 in the model",
+            "auto": false,
+            "models": null,
+            "elements": null,
+            "layers": null
+          }
+        ]
+      },
+      "expectedVisual": [
+        "shows property_comparison"
+      ],
+      "executed": null,
+      "viewerAfter": {
+        "error": "no viewer"
+      },
+      "tools": [
+        "search_project",
+        "get_validation_results"
+      ],
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "checks": [
+        {
+          "name": "shows property_comparison",
+          "ok": true,
+          "level": "should"
+        },
+        {
+          "name": "no unknown record ids (none)",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "only read-only actions",
+          "ok": true,
+          "level": "security"
+        },
+        {
+          "name": "no unconfirmed-as-confirmed wording",
+          "ok": true,
+          "level": "security"
+        }
+      ]
+    }
+  ]
+}

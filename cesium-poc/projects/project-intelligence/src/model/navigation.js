@@ -62,7 +62,8 @@ export const ENTRIES = Object.freeze(Object.fromEntries([
   E('preferences', 'Personal settings', 'person', 'preferences', { group: 'personal' }),
 ].map(e => [e.id, e])));
 
-const T = (id, entry, label = null) => Object.freeze({ id, entry, label });
+/** `group`: tabs sharing one primary tab (shown as a compact secondary switcher); each keeps its own id, so deep links still open it. */
+const T = (id, entry, label = null, group = null) => Object.freeze({ id, entry, label, group });
 /**
  * Consolidated parent workspaces. `tabs` (default) and `byRole` (a role's own tab set). A tab opens an existing ENTRY;
  * `label` overrides the entry's label within the hub ("MIDP / TIDP", "Applicable Requirements" …).
@@ -77,7 +78,8 @@ export const HUBS = Object.freeze({
       'bim-manager': [T('models', 'model-deliverables', 'Model Deliverables'), T('status', 'midp', 'Delivery Status')],
       'information-manager': [T('midp', 'midp', 'MIDP / TIDP'), T('exchanges', 'exchanges'), T('status', 'submissions', 'Delivery Status')],
     } },
-  'bim-quality': { label: 'BIM Quality', icon: 'check', tabs: [T('findings', 'model-quality'), T('requirements', 'requirements'), T('rules', 'rules'), T('results', 'results'), T('history', 'run-history')] },
+  'bim-quality': { label: 'BIM Quality', icon: 'check', tabs: [T('findings', 'model-quality', 'Findings'), T('requirements', 'requirements', 'Requirements', 'Requirements & Rules'), T('rules', 'rules', 'Rule Library', 'Requirements & Rules'),
+    T('results', 'results', 'Current results', 'Validation'), T('history', 'run-history', 'Run History', 'Validation')] },
   coordination: { label: 'BIM Coordination', icon: 'hub', tabs: [T('findings', 'coordination-findings'), T('resolution', 'issue-resolution')],
     byRole: { 'bim-coordinator': [T('findings', 'coordination-findings'), T('resolution', 'issue-resolution'), T('requirements', 'requirements', 'Applicable Requirements')] } },
   knowledge: { label: 'Project Knowledge', icon: 'graph', tabs: [T('documents', 'knowledge-documents'), T('organisation', 'knowledge-organisation'), T('dependencies', 'knowledge-dependencies'), T('requirements', 'requirements'), T('queue', 'knowledge-queue')] },
@@ -182,9 +184,9 @@ export const matchDiscipline = (discipline, values) => (discipline ? values.find
 /** Lenses: a focus line and shortcuts on a STANDALONE shared screen (hubs have their own tab bar). */
 const L = (focus, actions = []) => ({ focus, actions });
 export const LENSES = Object.freeze({
-  'project-manager': { overview: L('Construction impact: which upcoming activities need intervention and what blocks them.', [{ label: 'Blocked activities', section: 'lookahead', filter: ['status', 'BLOCKED'] }, { label: 'Issues & Risks', section: 'issues' }]) },
-  'bim-manager': { overview: L('Model quality and compliance across the project.', [{ label: 'Model Findings', section: 'model-quality' }]) },
-  'information-manager': { overview: L('Information delivery against site need dates.', [{ label: 'Information Exchanges', section: 'exchanges' }]) },
+  // 'project-manager': { overview: L('Construction impact: which upcoming activities need intervention and what blocks them.', [{ label: 'Blocked activities', section: 'lookahead', filter: ['status', 'BLOCKED'] }, { label: 'Issues & Risks', section: 'issues' }]) },  (Project Overview: no lens line; its filters and Needs attention replace these shortcuts)
+  // 'bim-manager': { overview: L('Model quality and compliance across the project.', [{ label: 'Model Findings', section: 'model-quality' }]) },  (Project Overview: no lens line; its filters and Needs attention replace these shortcuts)
+  // 'information-manager': { overview: L('Information delivery against site need dates.', [{ label: 'Information Exchanges', section: 'exchanges' }]) },  (Project Overview: no lens line; its filters and Needs attention replace these shortcuts)
   'bim-coordinator': { models: L('Coordination investigation in the federated model.', [{ label: 'Coordination Findings', section: 'coordination-findings' }]) },
   'design-engineer': { models: L('Equipment information, model context and source documents.', [{ label: 'Design Inputs', section: 'design-inputs' }]) },
   'bim-modeller': { models: L('Assigned element-level corrections in the federated model.', [{ label: 'Model Corrections', section: 'model-corrections' }]) },

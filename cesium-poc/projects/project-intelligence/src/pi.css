@@ -248,7 +248,9 @@ button.pi-node { cursor: pointer; } button.pi-node:hover { border-color: var(--p
 .pi-vstatus { position: absolute; inset: 0; display: grid; place-items: center; z-index: 4; pointer-events: none; }
 .pi-vstatus > div { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.94); border-radius: var(--pi-r); padding: 10px 16px; box-shadow: var(--pi-shadow); font-size: 13px; pointer-events: auto; max-width: 70%; }
 .pi-vbanner { position: absolute; left: 62px; right: 174px; top: 12px; z-index: 5; display: flex; align-items: center; gap: 10px; background: var(--pi-surface); border-radius: var(--pi-r); box-shadow: var(--pi-shadow-pop); padding: 7px 12px; font-size: 12.5px; border-left: 4px solid #ff7a00; }
-.pi-vbanner.required { border-left-color: #e3a008; } .pi-vbanner .pi-grow { line-height: 1.35; }
+.pi-vbanner.required { border-left-color: #e3a008; } .pi-vbanner.t-ok { border-left-color: #12b76a; } .pi-vbanner.t-warn { border-left-color: #e3a008; } .pi-vbanner.t-unk { border-left-color: #98a2b3; } .pi-vbanner.t-bad { border-left-color: #d92d20; } .pi-vbanner.t-info { border-left-color: var(--pi-primary); }
+.pi-vbusy { position: absolute; right: 12px; bottom: 12px; z-index: 6; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: var(--pi-r); background: rgba(255,255,255,.94); box-shadow: var(--pi-shadow); font-size: 12.5px; } .pi-vbusy[hidden] { display: none; }
+.pi-vstatus > div .pi-btn { margin-left: 8px; } .pi-vbanner .pi-grow { line-height: 1.35; }
 .pi-vfoot { position: absolute; left: 12px; bottom: 10px; z-index: 5; display: flex; gap: 8px; align-items: center; font-size: 11.5px; color: var(--pi-text-2); background: rgba(255,255,255,.88); padding: 4px 10px; border-radius: 12px; max-width: 55%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pi-vlegend { position: absolute; right: 12px; bottom: 10px; z-index: 5; display: flex; gap: 10px; font-size: 11.5px; color: var(--pi-text-2); background: rgba(255,255,255,.88); padding: 4px 10px; border-radius: 12px; }
 .pi-vlegend span { display: inline-flex; align-items: center; gap: 5px; } .pi-vlegend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
@@ -355,3 +357,7 @@ button.pi-node { cursor: pointer; } button.pi-node:hover { border-color: var(--p
 .pi-menu-sep { height: 1px; background: var(--pi-outline); margin: 6px 4px; }
 button.pi-preview-chip { border: 0; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; }
 .pi-topbar-tools { margin-left: 0; }
+/* hub: a compact secondary switcher for grouped tabs (BIM Quality: Requirements & Rules, Validation) */
+.hub-sub { padding: 10px 22px 0; } .hub-sub[hidden] { display: none; }
+
+.pi-project-pick[hidden] { display: none; }

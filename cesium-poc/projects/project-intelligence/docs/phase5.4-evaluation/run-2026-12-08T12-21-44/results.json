@@ -1,0 +1,2643 @@
+{
+  "summary": {
+    "run": "2026-12-08T12-21-44",
+    "server": "http://localhost:5199/api/project-intelligence",
+    "mode": "direct lookup (no AI model called)",
+    "scenarios": [
+      {
+        "id": "A",
+        "title": "Project Manager weekly report (Ask the Twin, direct mode)",
+        "checks": 16,
+        "passed": 16,
+        "notRun": 0
+      },
+      {
+        "id": "B",
+        "title": "BIM Manager quality report (Harbourview Clinic · requirements: the project with approved rules and validation runs)",
+        "checks": 13,
+        "passed": 12,
+        "notRun": 1
+      },
+      {
+        "id": "C",
+        "title": "Information Manager delivery report",
+        "checks": 9,
+        "passed": 9,
+        "notRun": 0
+      },
+      {
+        "id": "D",
+        "title": "BIM Coordinator meeting preparation",
+        "checks": 10,
+        "passed": 10,
+        "notRun": 0
+      },
+      {
+        "id": "E",
+        "title": "Document Controller",
+        "checks": 7,
+        "passed": 7,
+        "notRun": 0
+      },
+      {
+        "id": "F",
+        "title": "Design Engineer (equipment gaps and schedule vs model: Harbourview Clinic · equipment; applicable-device discrepancy: Riverside VTT)",
+        "checks": 12,
+        "passed": 12,
+        "notRun": 0
+      },
+      {
+        "id": "G",
+        "title": "BIM Modeller",
+        "checks": 7,
+        "passed": 7,
+        "notRun": 0
+      },
+      {
+        "id": "S",
+        "title": "Further samples",
+        "checks": 3,
+        "passed": 3,
+        "notRun": 0
+      },
+      {
+        "id": "I",
+        "title": "Missing history",
+        "checks": 2,
+        "passed": 2,
+        "notRun": 0
+      },
+      {
+        "id": "K",
+        "title": "LLM unavailable",
+        "checks": 6,
+        "passed": 6,
+        "notRun": 0
+      },
+      {
+        "id": "L",
+        "title": "Communication restrictions",
+        "checks": 4,
+        "passed": 4,
+        "notRun": 0
+      },
+      {
+        "id": "H",
+        "title": "Historical readiness (controlled test change, Northgate TEST fixture in a temporary store)",
+        "checks": 11,
+        "passed": 11,
+        "notRun": 0
+      },
+      {
+        "id": "J",
+        "title": "Permissions and project isolation (temporary store; a session without configuration rights = remote 10.0.0.9)",
+        "checks": 13,
+        "passed": 13,
+        "notRun": 0
+      },
+      {
+        "id": "Z",
+        "title": "Sample files: readable content",
+        "checks": 20,
+        "passed": 20,
+        "notRun": 0
+      }
+    ],
+    "checks": 132,
+    "passed": 132,
+    "notRun": 1
+  },
+  "scenarios": [
+    {
+      "id": "A",
+      "title": "Project Manager weekly report (Ask the Twin, direct mode)",
+      "steps": [
+        {
+          "request": {
+            "question": "Prepare my weekly construction readiness report for the next six weeks"
+          },
+          "response": {
+            "headline": "Weekly Construction Readiness Report generated (revision 1)",
+            "mode": "direct",
+            "ms": 1363,
+            "components": [
+              "report_card"
+            ],
+            "actions": []
+          }
+        },
+        {
+          "request": {
+            "question": "Filter to electrical and mechanical activities"
+          },
+          "response": {
+            "headline": "Revision 2 of Weekly Construction Readiness Report",
+            "mode": "direct",
+            "ms": 1196,
+            "components": [
+              "report_card"
+            ],
+            "actions": []
+          }
+        },
+        {
+          "request": {
+            "question": "Add critical coordination reviews"
+          },
+          "response": {
+            "headline": "Revision 3 of Weekly Construction Readiness Report",
+            "mode": "direct",
+            "ms": 236,
+            "components": [
+              "report_card"
+            ],
+            "actions": []
+          }
+        },
+        {
+          "request": {
+            "question": "Shorten the executive summary"
+          },
+          "response": {
+            "headline": "Revision 4 of Weekly Construction Readiness Report",
+            "mode": "direct",
+            "ms": 88,
+            "components": [
+              "report_card"
+            ],
+            "actions": []
+          }
+        },
+        {
+          "request": {
+            "question": "Export PDF and Excel"
+          },
+          "response": {
+            "headline": "Exported: PDF, XLSX",
+            "mode": "direct",
+            "ms": 121,
+            "components": [
+              "report_card"
+            ],
+            "actions": [
+              "download",
+              "download"
+            ]
+          }
+        },
+        {
+          "request": {
+            "question": "Draft a management distribution email"
+          },
+          "response": {
+            "headline": "Report distribution drafted (not sent)",
+            "mode": "direct",
+            "ms": 74,
+            "components": [
+              "comm_draft"
+            ],
+            "actions": [
+              "open_draft"
+            ]
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "1 generated (weekly readiness, revision 1)",
+          "pass": true,
+          "expected": "Weekly … generated (revision 1)",
+          "actual": "Weekly Construction Readiness Report generated (revision 1)",
+          "kind": "correctness"
+        },
+        {
+          "name": "2 six-week horizon",
+          "pass": true,
+          "expected": "period 6w, 2026-12-12 – 2027-01-22",
+          "actual": "6w 2026-12-12 – 2027-01-22",
+          "kind": "correctness"
+        },
+        {
+          "name": "KPI reconciliation with the readiness engine (25/13/6/4/2)",
+          "pass": true,
+          "expected": "25/13/6/4/2",
+          "actual": "25/13/6/4/2",
+          "kind": "correctness"
+        },
+        {
+          "name": "3 filtered to Electrical and Mechanical (HVAC)",
+          "pass": true,
+          "expected": "11 activities, all Electrical or HVAC",
+          "actual": "11 activities; Electrical, HVAC",
+          "kind": "correctness"
+        },
+        {
+          "name": "4 critical coordination reviews added (same scope)",
+          "pass": true,
+          "expected": "coordinationReviews section, filter kept",
+          "actual": "coordinationReviews; Electrical,Mechanical; 6 rows",
+          "kind": "correctness"
+        },
+        {
+          "name": "coordination rows are unreviewed computed intersections, not confirmed clashes",
+          "pass": true,
+          "expected": "limitation stated",
+          "actual": "These are computed geometric intersections; none is a confirmed clash until an engineering review records it.",
+          "kind": "correctness"
+        },
+        {
+          "name": "5 executive summary shortened",
+          "pass": true,
+          "expected": "short summary, shorter text",
+          "actual": "963 → 330 characters",
+          "kind": "correctness"
+        },
+        {
+          "name": "5 figures unchanged by shortening",
+          "pass": true,
+          "expected": "same metrics",
+          "actual": "compared",
+          "kind": "correctness"
+        },
+        {
+          "name": "6 PDF and Excel exported",
+          "pass": true,
+          "expected": "two download links",
+          "actual": "Exported: PDF, XLSX",
+          "kind": "correctness"
+        },
+        {
+          "name": "PDF content: title, demo banner, filter, short summary, coordination section, page numbers",
+          "pass": true,
+          "expected": "all present",
+          "actual": "5 pages",
+          "kind": "export"
+        },
+        {
+          "name": "PDF tables continue with a repeated header",
+          "pass": true,
+          "expected": "header on a continuation page",
+          "actual": "checked",
+          "kind": "export"
+        },
+        {
+          "name": "Excel: frozen headers, no formulas, every critical activity row",
+          "pass": true,
+          "expected": "yes",
+          "actual": "Summary:17, Construction readiness chart:5, Readiness by discipline:3, Activities requiring interve:10, Outstanding mandatory prereq:22, Forecast-late deliveries:3, Outstanding reviews:7, Information dependencies:2, Changes since the previous a:2, Critical coordination review:7, Action Register:17, Evidence:26, Limitations:14, Report Metadata:17",
+          "kind": "export"
+        },
+        {
+          "name": "7 management distribution draft, not sent, files attached",
+          "pass": true,
+          "expected": "draft with PDF + Excel",
+          "actual": "Report distribution drafted (not sent); Weekly_Construction_Readiness_Report_PIR-20261208-5ea0ee77_r4.pdf, Weekly_Construction_Readiness_Report_PIR-20261208-5ea0ee77_r4.xlsx",
+          "kind": "correctness"
+        },
+        {
+          "name": "draft recipients: documented project-manager roles proposed, no simulated address filled in",
+          "pass": true,
+          "expected": "to empty; proposed roles listed",
+          "actual": "Proposed from project documents: Construction manager: Demo contact 05 (simulated contact); Electrical package manager: Demo contact 13 (simulated contact); Façade package manager: Demo contact 15 (simulated contact) +5. Check before sending.",
+          "kind": "correctness"
+        },
+        {
+          "name": "conversation continuity: one report id across six turns",
+          "pass": true,
+          "expected": "same id",
+          "actual": "PIR-20261208-5ea0ee77",
+          "kind": "correctness"
+        },
+        {
+          "name": "operating mode labelled direct (no AI)",
+          "pass": true,
+          "expected": "direct / deterministic",
+          "actual": "direct / deterministic",
+          "kind": "mode"
+        }
+      ],
+      "files": [
+        {
+          "format": "pdf",
+          "bytes": 22580,
+          "pages": 5
+        },
+        {
+          "format": "xlsx",
+          "bytes": 26374,
+          "sheets": [
+            "Summary",
+            "Construction readiness chart",
+            "Readiness by discipline",
+            "Activities requiring interve",
+            "Outstanding mandatory prereq",
+            "Forecast-late deliveries",
+            "Outstanding reviews",
+            "Information dependencies",
+            "Changes since the previous a",
+            "Critical coordination review",
+            "Action Register",
+            "Evidence",
+            "Limitations",
+            "Report Metadata"
+          ]
+        }
+      ],
+      "reports": [
+        {
+          "id": "PIR-20261208-5ea0ee77",
+          "revision": 1,
+          "template": "weekly-readiness",
+          "title": "Weekly Construction Readiness Report",
+          "mode": "deterministic",
+          "assessment": {
+            "date": "2026-12-12",
+            "horizon": "2026-12-12 – 2027-01-22",
+            "period": "6w"
+          },
+          "scope": {
+            "disciplines": [],
+            "period": "6w",
+            "storey": null,
+            "sections": [
+              "readinessSummary",
+              "readinessByDiscipline",
+              "criticalActivities",
+              "outstandingPrerequisites",
+              "forecastLate",
+              "outstandingReviews",
+              "informationDependencies",
+              "changesSinceSnapshot"
+            ],
+            "summaryLength": "standard",
+            "audience": "project team"
+          },
+          "reason": "generated",
+          "sections": [
+            {
+              "id": "readinessSummary",
+              "rows": null,
+              "empty": null
+            },
+            {
+              "id": "readinessByDiscipline",
+              "rows": 5,
+              "empty": null
+            },
+            {
+              "id": "criticalActivities",
+              "rows": 12,
+              "empty": null
+            },
+            {
+              "id": "outstandingPrerequisites",
+              "rows": 26,
+              "empty": null
+            },
+            {
+              "id": "forecastLate",
+              "rows": 2,
+              "empty": null
+            },
+            {
+              "id": "outstandingReviews",
+              "rows": 6,
+              "empty": null
+            },
+            {
+              "id": "informationDependencies",
+              "rows": 1,
+              "empty": null
+            },
+            {
+              "id": "changesSinceSnapshot",
+              "rows": null,
+              "empty": "No comparable previous assessment is available."
+            }
+          ],
+          "actions": 12,
+          "evidence": 32,
+          "snapshot": {
+            "id": "SNAP-20261208-37ee34",
+            "capturedAt": "2026-12-08T11:33:49.475Z",
+            "duplicate": true
+          },
+          "comparison": {
+            "available": false,
+            "message": "No comparable previous assessment is available."
+          },
+          "summary": "As of 2026-12-12, 25 activities with a planned start between 2026-12-12 and 2027-01-22 were assessed: 4 blocked, 6 at risk, 2 with insufficient evidence, 13 pass the configured checks. Blocked: ACT-125 Basement main switchboard and distribution boards (starts 2026-12-15; PO-106 Basement main switchboard PKE01 and UPS (UPS02 UPS-l…); ACT-105 Level_02 electrical installation (distribution boards and lighting) (starts 2026-12-16; RV-021 Level_02 electrical layout); ACT-115 Level_03 ventilation ductwork (starts 2027-01-06; PO-104 Level_03 ventilation ducts, fittings and dampers (14…). 26 outstanding prerequisites block or put the activities at risk. 2 deliveries are forecast after the date the activity needs them (not yet overdue). No comparable previous assessment is available.",
+          "summaryMode": "deterministic",
+          "timings": {
+            "collectMs": 1272,
+            "assembleMs": 42
+          }
+        },
+        {
+          "id": "PIR-20261208-5ea0ee77",
+          "revision": 2,
+          "template": "weekly-readiness",
+          "title": "Weekly Construction Readiness Report",
+          "mode": "deterministic",
+          "assessment": {
+            "date": "2026-12-12",
+            "horizon": "2026-12-12 – 2027-01-22",
+            "period": "6w"
+          },
+          "scope": {
+            "disciplines": [
+              "Electrical",
+              "Mechanical"
+            ],
+            "period": "6w",
+            "storey": null,
+            "sections": [
+              "readinessSummary",
+              "readinessByDiscipline",
+              "criticalActivities",
+              "outstandingPrerequisites",
+              "forecastLate",
+              "outstandingReviews",
+              "informationDependencies",
+              "changesSinceSnapshot"
+            ],
+            "summaryLength": "standard",
+            "audience": "project team"
+          },
+          "reason": "scope changed (disciplines)",
+          "sections": [
+            {
+              "id": "readinessSummary",
+              "rows": null,
+              "empty": null
+            },
+            {
+              "id": "readinessByDiscipline",
+              "rows": 2,
+              "empty": null
+            },
+            {
+              "id": "criticalActivities",
+              "rows": 9,
+              "empty": null
+            },
+            {
+              "id": "outstandingPrerequisites",
+              "rows": 21,
+              "empty": null
+            },
+            {
+              "id": "forecastLate",
+              "rows": 2,
+              "empty": null
+            },
+            {
+              "id": "outstandingReviews",
+              "rows": 6,
+              "empty": null
+            },
+            {
+              "id": "informationDependencies",
+              "rows": 1,
+              "empty": null
+            },
+            {
+              "id": "changesSinceSnapshot",
+              "rows": null,
+              "empty": "No comparable previous assessment is available."
+            }
+          ],
+          "actions": 9,
+          "evidence": 24,
+          "snapshot": {
+            "id": "SNAP-20261208-8f87f6",
+            "capturedAt": "2026-12-08T11:35:22.511Z",
+            "duplicate": true
+          },
+          "comparison": {
+            "available": false,
+            "message": "No comparable previous assessment is available."
+          },
+          "summary": "As of 2026-12-12, 11 activities with a planned start between 2026-12-12 and 2027-01-22 were assessed (Electrical and Mechanical only): 4 blocked, 3 at risk, 2 with insufficient evidence, 2 pass the configured checks. Blocked: ACT-125 Basement main switchboard and distribution boards (starts 2026-12-15; PO-106 Basement main switchboard PKE01 and UPS (UPS02 UPS-l…); ACT-105 Level_02 electrical installation (distribution boards and lighting) (starts 2026-12-16; RV-021 Level_02 electrical layout); ACT-115 Level_03 ventilation ductwork (starts 2027-01-06; PO-104 Level_03 ventilation ducts, fittings and dampers (14…). 21 outstanding prerequisites block or put the activities at risk. 2 deliveries are forecast after the date the activity needs them (not yet overdue). No comparable previous assessment is available.",
+          "summaryMode": "deterministic",
+          "timings": {
+            "collectMs": 1107,
+            "assembleMs": 38
+          }
+        },
+        {
+          "id": "PIR-20261208-5ea0ee77",
+          "revision": 3,
+          "template": "weekly-readiness",
+          "title": "Weekly Construction Readiness Report",
+          "mode": "deterministic",
+          "assessment": {
+            "date": "2026-12-12",
+            "horizon": "2026-12-12 – 2027-01-22",
+            "period": "6w"
+          },
+          "scope": {
+            "disciplines": [
+              "Electrical",
+              "Mechanical"
+            ],
+            "period": "6w",
+            "storey": null,
+            "sections": [
+              "readinessSummary",
+              "readinessByDiscipline",
+              "criticalActivities",
+              "outstandingPrerequisites",
+              "forecastLate",
+              "outstandingReviews",
+              "informationDependencies",
+              "changesSinceSnapshot",
+              "coordinationReviews"
+            ],
+            "summaryLength": "standard",
+            "audience": "project team"
+          },
+          "reason": "added coordinationReviews",
+          "sections": [
+            {
+              "id": "readinessSummary",
+              "rows": null,
+              "empty": null
+            },
+            {
+              "id": "readinessByDiscipline",
+              "rows": 2,
+              "empty": null
+            },
+            {
+              "id": "criticalActivities",
+              "rows": 9,
+              "empty": null
+            },
+            {
+              "id": "outstandingPrerequisites",
+              "rows": 21,
+              "empty": null
+            },
+            {
+              "id": "forecastLate",
+              "rows": 2,
+              "empty": null
+            },
+            {
+              "id": "outstandingReviews",
+              "rows": 6,
+              "empty": null
+            },
+            {
+              "id": "informationDependencies",
+              "rows": 1,
+              "empty": null
+            },
+            {
+              "id": "changesSinceSnapshot",
+              "rows": null,
+              "empty": "No comparable previous assessment is available."
+            },
+            {
+              "id": "coordinationReviews",
+              "rows": 6,
+              "empty": null
+            }
+          ],
+          "actions": 15,
+          "evidence": 25,
+          "snapshot": {
+            "id": "SNAP-20261208-8f87f6",
+            "capturedAt": "2026-12-08T11:35:22.511Z",
+            "duplicate": true
+          },
+          "comparison": {
+            "available": false,
+            "message": "No comparable previous assessment is available."
+          },
+          "summary": "As of 2026-12-12, 11 activities with a planned start between 2026-12-12 and 2027-01-22 were assessed (Electrical and Mechanical only): 4 blocked, 3 at risk, 2 with insufficient evidence, 2 pass the configured checks. Blocked: ACT-125 Basement main switchboard and distribution boards (starts 2026-12-15; PO-106 Basement main switchboard PKE01 and UPS (UPS02 UPS-l…); ACT-105 Level_02 electrical installation (distribution boards and lighting) (starts 2026-12-16; RV-021 Level_02 electrical layout); ACT-115 Level_03 ventilation ductwork (starts 2027-01-06; PO-104 Level_03 ventilation ducts, fittings and dampers (14…). 21 outstanding prerequisites block or put the activities at risk. 2 deliveries are forecast after the date the activity needs them (not yet overdue). 6 coordination findings affecting activities still need the mandatory engineering review; they are computed intersections, not confirmed clashes. No comparable previous assessment is available.",
+          "summaryMode": "deterministic",
+          "timings": {
+            "collectMs": 0,
+            "assembleMs": 38
+          }
+        },
+        {
+          "id": "PIR-20261208-5ea0ee77",
+          "revision": 4,
+          "template": "weekly-readiness",
+          "title": "Weekly Construction Readiness Report",
+          "mode": "deterministic",
+          "assessment": {
+            "date": "2026-12-12",
+            "horizon": "2026-12-12 – 2027-01-22",
+            "period": "6w"
+          },
+          "scope": {
+            "disciplines": [
+              "Electrical",
+              "Mechanical"
+            ],
+            "period": "6w",
+            "storey": null,
+            "sections": [
+              "readinessSummary",
+              "readinessByDiscipline",
+              "criticalActivities",
+              "outstandingPrerequisites",
+              "forecastLate",
+              "outstandingReviews",
+              "informationDependencies",
+              "changesSinceSnapshot",
+              "coordinationReviews"
+            ],
+            "summaryLength": "short",
+            "audience": "project team"
+          },
+          "reason": "summary short",
+          "sections": [
+            {
+              "id": "readinessSummary",
+              "rows": null,
+              "empty": null
+            },
+            {
+              "id": "readinessByDiscipline",
+              "rows": 2,
+              "empty": null
+            },
+            {
+              "id": "criticalActivities",
+              "rows": 9,
+              "empty": null
+            },
+            {
+              "id": "outstandingPrerequisites",
+              "rows": 21,
+              "empty": null
+            },
+            {
+              "id": "forecastLate",
+              "rows": 2,
+              "empty": null
+            },
+            {
+              "id": "outstandingReviews",
+              "rows": 6,
+              "empty": null
+            },
+            {
+              "id": "informationDependencies",
+              "rows": 1,
+              "empty": null
+            },
+            {
+              "id": "changesSinceSnapshot",
+              "rows": null,
+              "empty": "No comparable previous assessment is available."
+            },
+            {
+              "id": "coordinationReviews",
+              "rows": 6,
+              "empty": null
+            }
+          ],
+          "actions": 15,
+          "evidence": 25,
+          "snapshot": {
+            "id": "SNAP-20261208-8f87f6",
+            "capturedAt": "2026-12-08T11:35:22.511Z",
+            "duplicate": true
+          },
+          "comparison": {
+            "available": false,
+            "message": "No comparable previous assessment is available."
+          },
+          "summary": "As of 2026-12-12, 11 activities with a planned start between 2026-12-12 and 2027-01-22 were assessed (Electrical and Mechanical only): 4 blocked, 3 at risk, 2 with insufficient evidence, 2 pass the configured checks. 21 outstanding prerequisites block or put the activities at risk. No comparable previous assessment is available.",
+          "summaryMode": "deterministic",
+          "timings": {
+            "collectMs": 0,
+            "assembleMs": 38
+          }
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "BIM Manager quality report (Harbourview Clinic · requirements: the project with approved rules and validation runs)",
+      "steps": [
+        {
+          "request": {
+            "question": "Generate a BIM quality report"
+          },
+          "response": {
+            "headline": "BIM Quality Report generated (revision 1)",
+            "ms": 401
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "1 template bim-quality",
+          "pass": true,
+          "expected": "bim-quality",
+          "actual": "bim-quality",
+          "kind": "correctness"
+        },
+        {
+          "name": "2 approved requirement failures listed",
+          "pass": true,
+          "expected": "failed elements of approved rules",
+          "actual": "9 failed elements; 9 rules; summary: 6 of 9 rules are approved; RL-002, RL-004, RL-006, RL-007 have failing elements. Draft rules have no result. 6 unresolved model quality finding(s).",
+          "kind": "correctness"
+        },
+        {
+          "name": "3 draft-rule previews excluded",
+          "pass": true,
+          "expected": "no draft rows; drafts have no failure count",
+          "actual": "RL-001:undefined:— RL-002:undefined:2 RL-003:undefined:0 RL-004:undefined:2 RL-005:undefined:— RL-006:undefined:2 RL-007:undefined:2 RL-008:undefined:0 RL-009:undefined:—",
+          "kind": "correctness"
+        },
+        {
+          "name": "4 stale validation shown separately",
+          "pass": true,
+          "expected": "own section",
+          "actual": "No stale results: every result was computed on the current model and rule versions.",
+          "kind": "correctness"
+        },
+        {
+          "name": "model versions stated",
+          "pass": true,
+          "expected": "model versions in provenance",
+          "actual": "ARC V1, STR V1, MEP V2",
+          "kind": "correctness"
+        },
+        {
+          "name": "5 model snapshots: not tested in this API run (needs the viewer; see the browser run)",
+          "pass": null,
+          "expected": "captured in the browser",
+          "actual": "not run here",
+          "kind": "deferred"
+        },
+        {
+          "name": "export pdf+xlsx succeeded",
+          "pass": true,
+          "expected": "2 files",
+          "actual": "200 2",
+          "kind": "export"
+        },
+        {
+          "name": "pdf download",
+          "pass": true,
+          "expected": "14367 bytes",
+          "actual": "200 14367 bytes",
+          "kind": "export"
+        },
+        {
+          "name": "xlsx download",
+          "pass": true,
+          "expected": "19392 bytes",
+          "actual": "200 19392 bytes",
+          "kind": "export"
+        },
+        {
+          "name": "PDF holds the failed elements and validation status",
+          "pass": true,
+          "expected": "present",
+          "actual": "4 pages",
+          "kind": "export"
+        },
+        {
+          "name": "export xlsx succeeded",
+          "pass": true,
+          "expected": "1 files",
+          "actual": "200 1",
+          "kind": "export"
+        },
+        {
+          "name": "xlsx download",
+          "pass": true,
+          "expected": "16673 bytes",
+          "actual": "200 16673 bytes",
+          "kind": "export"
+        },
+        {
+          "name": "Requirement Compliance Excel has the compliance table with every row",
+          "pass": true,
+          "expected": "compliance sheet",
+          "actual": "Summary:10, Requirement validation resul:10, Requirement compliance:18, Stale results (computed on a:2, Evidence:21, Limitations:5, Report Metadata:17",
+          "kind": "export"
+        }
+      ],
+      "files": [],
+      "reports": [
+        {
+          "id": "PIR-20261208-c2160e24",
+          "revision": 1,
+          "template": "bim-quality",
+          "title": "BIM Quality Report",
+          "mode": "deterministic",
+          "assessment": {
+            "date": "2026-12-12",
+            "horizon": null,
+            "period": null
+          },
+          "scope": {
+            "disciplines": [],
+            "period": null,
+            "storey": null,
+            "sections": [
+              "modelInventory",
+              "modelFindings",
+              "validationSummary",
+              "failedElements",
+              "staleValidation",
+              "manualReview"
+            ],
+            "summaryLength": "standard",
+            "audience": "project team"
+          },
+          "reason": "generated",
+          "sections": [
+            {
+              "id": "modelInventory",
+              "rows": 3,
+              "empty": null
+            },
+            {
+              "id": "modelFindings",
+              "rows": 6,
+              "empty": null
+            },
+            {
+              "id": "validationSummary",
+              "rows": 9,
+              "empty": null
+            },
+            {
+              "id": "failedElements",
+              "rows": 9,
+              "empty": null
+            },
+            {
+              "id": "staleValidation",
+              "rows": 0,
+              "empty": "No stale results: every result was computed on the current model and rule versions."
+            },
+            {
+              "id": "manualReview",
+              "rows": 3,
+              "empty": null
+            }
+          ],
+          "actions": 0,
+          "evidence": 18,
+          "snapshot": null,
+          "comparison": null,
+          "summary": "6 of 9 rules are approved; RL-002, RL-004, RL-006, RL-007 have failing elements. Draft rules have no result. 6 unresolved model quality finding(s).",
+          "summaryMode": "deterministic",
+          "timings": {
+            "collectMs": 292,
+            "assembleMs": 45
+          }
+        },
+        {
+          "id": "PIR-20261208-508acc13",
+          "revision": 1,
+          "template": "requirement-compliance",
+          "title": "Requirement Compliance Report",
+          "mode": "deterministic",
+          "assessment": {
+            "date": "2026-12-12",
+            "horizon": null,
+            "period": null
+          },
+          "scope": {
+            "disciplines": [],
+            "period": null,
+            "storey": null,
+            "sections": [
+              "validationSummary",
+              "requirementCompliance",
+              "staleValidation"
+            ],
+            "summaryLength": "standard",
+            "audience": "project team"
+          },
+          "reason": "generated",
+          "sections": [
+            {
+              "id": "validationSummary",
+              "rows": 9,
+              "empty": null
+            },
+            {
+              "id": "requirementCompliance",
+              "rows": 17,
+              "empty": null
+            },
+            {
+              "id": "staleValidation",
+              "rows": 0,
+              "empty": "No stale results: every result was computed on the current model and rule versions."
+            }
+          ],
+          "actions": 0,
+          "evidence": 20,
+          "snapshot": null,
+          "comparison": null,
+          "summary": "6 of 9 rules are approved; RL-002, RL-004, RL-006, RL-007 have failing elements. Draft rules have no result.",
+          "summaryMode": "deterministic",
+          "timings": {
+            "collectMs": 190,
+            "assembleMs": 44
+          }
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "title": "Information Manager delivery report",
+      "steps": [
+        {
+          "request": {
+            "question": "Prepare an information delivery report"
+          },
+          "response": {
+            "headline": "Information Delivery Report generated (revision 1)",
+            "ms": 236
+          }
+        },
+        {
+          "request": {
+            "draft": "information",
+            "recordId": "DEL-021"
+          },
+          "response": {
+            "status": 201,
+            "subject": "Information request: Level_02 electrical layout (DEL-021)",
+            "recipient": "Proposed from project documents: Electrical design lead: Demo contact 11 (simulated contact). Check before sending."
+          }
+        },
+        {
+          "request": {
+            "draft": "information",
+            "recordId": "DEL-022"
+          },
+          "response": {
+            "status": 201,
+            "subject": "Information request: Level_02 single-line diagram (DEL-022)",
+            "recipient": "Proposed from project documents: Electrical design lead: Demo contact 11 (simulated contact). Check before sending."
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "1 template information-delivery",
+          "pass": true,
+          "expected": "information-delivery",
+          "actual": "information-delivery",
+          "kind": "correctness"
+        },
+        {
+          "name": "2 overdue and forecast-late / at-risk shown separately",
+          "pass": true,
+          "expected": "separate sections",
+          "actual": "Overdue deliverables: 0; Forecast-late / at-risk deliverables: 5",
+          "kind": "correctness"
+        },
+        {
+          "name": "date semantics stated (late only after the planned date; forecast late is not overdue)",
+          "pass": true,
+          "expected": "stated",
+          "actual": "Dates: planned = contractual due date; actual = recorded submission / decision; forecast = promised date. \"Late\" is used only after the planned date has passed. | Overdue = the planned date has passed without the required state. | At risk = the site-need date is near and no adequate promise is recorded; not overdue. | 73 of 111 project records are simulated workflow or synthetic demonstration data",
+          "kind": "correctness"
+        },
+        {
+          "name": "3 provider and receiver responsibilities",
+          "pass": true,
+          "expected": "providers / receivers table",
+          "actual": "8 rows; columns Deliverable, Title, Provider / responsible, Receivers, Includes unconfirmed relationships, Note",
+          "kind": "correctness"
+        },
+        {
+          "name": "4 unconfirmed mappings shown separately",
+          "pass": true,
+          "expected": "a mapping / basis column or section",
+          "actual": "\"label\":\"Includes unconfirmed relationships\"",
+          "kind": "partial-check"
+        },
+        {
+          "name": "export xlsx succeeded",
+          "pass": true,
+          "expected": "1 files",
+          "actual": "200 1",
+          "kind": "export"
+        },
+        {
+          "name": "xlsx download",
+          "pass": true,
+          "expected": "22267 bytes",
+          "actual": "200 22267 bytes",
+          "kind": "export"
+        },
+        {
+          "name": "5 information request for DEL-021",
+          "pass": true,
+          "expected": "draft",
+          "actual": "Information request: Level_02 electrical layout (DEL-021) — Proposed from project documents: Electrical design lead: Demo contact 11 (simulated contact). Check before sending.",
+          "kind": "correctness"
+        },
+        {
+          "name": "5 information request for DEL-022",
+          "pass": true,
+          "expected": "draft",
+          "actual": "Information request: Level_02 single-line diagram (DEL-022) — Proposed from project documents: Electrical design lead: Demo contact 11 (simulated contact). Check before sending.",
+          "kind": "correctness"
+        }
+      ],
+      "files": [],
+      "reports": [
+        {
+          "id": "PIR-20261208-73858361",
+          "revision": 1,
+          "template": "information-delivery",
+          "title": "Information Delivery Report",
+          "mode": "deterministic",
+          "assessment": {
+            "date": "2026-12-12",
+            "horizon": null,
+            "period": null
+          },
+          "scope": {
+            "disciplines": [],
+            "period": null,
+            "storey": null,
+            "sections": [
+              "deliveryRegister",
+              "overdueDeliverables",
+              "atRiskDeliverables",
+              "upcomingDeliverables",
+              "acknowledgements",
+              "providersReceivers"
+            ],
+            "summaryLength": "standard",
+            "audience": "project team"
+          },
+          "reason": "generated",
+          "sections": [
+            {
+              "id": "deliveryRegister",
+              "rows": 35,
+              "empty": null
+            },
+            {
+              "id": "overdueDeliverables",
+              "rows": 0,
+              "empty": null
+            },
+            {
+              "id": "atRiskDeliverables",
+              "rows": 5,
+              "empty": null
+            },
+            {
+              "id": "upcomingDeliverables",
+              "rows": 8,
+              "empty": null
+            },
+            {
+              "id": "acknowledgements",
+              "rows": 2,
+              "empty": null
+            },
+            {
+              "id": "providersReceivers",
+              "rows": 8,
+              "empty": null
+            }
+          ],
+          "actions": 0,
+          "evidence": 44,
+          "snapshot": null,
+          "comparison": null,
+          "summary": "35 deliverables: 18 complete, 5 at risk, 2 on track, 10 unknown. No deliverable is overdue.",
+          "summaryMode": "deterministic",
+          "timings": {
+            "collectMs": 157,
+            "assembleMs": 26
+          }
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "title": "BIM Coordinator meeting preparation",
+      "steps": [
+        {
+          "request": {
+            "question": "Prepare the next coordination meeting agenda"
+          },
+          "response": {
+            "headline": "Coordination Meeting Agenda generated (revision 1)",
+            "ms": 487
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "1 coordination-agenda template",
+          "pass": true,
+          "expected": "coordination-agenda",
+          "actual": "coordination-agenda",
+          "kind": "correctness"
+        },
+        {
+          "name": "2 findings affecting upcoming activities",
+          "pass": true,
+          "expected": "agenda items name the affected activities",
+          "actual": "CL-042 · Hard clash · Electrical × HVAC · Level_02 | CL-043 · Hard clash · Electrical × HVAC (piping) · Level_02 | CL-044 · Design query · Electrical × Structural · Level_02",
+          "kind": "correctness"
+        },
+        {
+          "name": "3 verified clashes vs unreviewed intersections kept apart",
+          "pass": true,
+          "expected": "review terminology",
+          "actual": "These are computed geometric intersections; none is a confirmed clash until an engineering review records it.",
+          "kind": "correctness"
+        },
+        {
+          "name": "4 affected elements: element ids / evidence per agenda item; snapshots in the browser run",
+          "pass": true,
+          "expected": "records per item",
+          "actual": "10 items",
+          "kind": "correctness"
+        },
+        {
+          "name": "export docx+pdf succeeded",
+          "pass": true,
+          "expected": "2 files",
+          "actual": "200 2",
+          "kind": "export"
+        },
+        {
+          "name": "docx download",
+          "pass": true,
+          "expected": "6281 bytes",
+          "actual": "200 6281 bytes",
+          "kind": "export"
+        },
+        {
+          "name": "pdf download",
+          "pass": true,
+          "expected": "12984 bytes",
+          "actual": "200 12984 bytes",
+          "kind": "export"
+        },
+        {
+          "name": "5 Word agenda: numbered items, repeated header rows",
+          "pass": true,
+          "expected": "agenda table",
+          "actual": "4 tables with header rows",
+          "kind": "export"
+        },
+        {
+          "name": "6 coordination review request to documented roles",
+          "pass": true,
+          "expected": "draft",
+          "actual": "Proposed from project documents: BIM coordinator (SuperDNA): Demo contact 03 (simulated contact); BIM coordinator (SuperDNA) (no person documented). Check before sending.",
+          "kind": "correctness"
+        },
+        {
+          "name": "6 review request says computed intersections are not confirmed clashes",
+          "pass": true,
+          "expected": "stated",
+          "actual": "Coordination review request from the Coordination Meeting Agenda (assessment date 2026-12-12).  Please review these computed intersections and record whether each is an actionable clash, an intentional connection or a penetration:",
+          "kind": "correctness"
+        }
+      ],
+      "files": [],
+      "reports": [
+        {
+          "id": "PIR-20261208-db7c0a6f",
+          "revision": 1,
+          "template": "coordination-agenda",
+          "title": "Coordination Meeting Agenda",
+          "mode": "deterministic",
+          "assessment": {
+            "date": "2026-12-12",
+            "horizon": null,
+            "period": null
+          },
+          "scope": {
+            "disciplines": [],
+            "period": null,
+            "storey": null,
+            "sections": [
+              "meetingAgenda",
+              "coordinationReviews"
+            ],
+            "summaryLength": "standard",
+            "audience": "project team"
+          },
+          "reason": "generated",
+          "sections": [
+            {
+              "id": "meetingAgenda",
+              "rows": 10,
+              "empty": null
+            },
+            {
+              "id": "coordinationReviews",
+              "rows": 6,
+              "empty": null
+            }
+          ],
+          "actions": 6,
+          "evidence": 18,
+          "snapshot": null,
+          "comparison": null,
+          "summary": "6 coordination findings affecting activities still need the mandatory engineering review; they are computed intersections, not confirmed clashes. 10 proposed agenda item(s) from open findings, model quality findings and outstanding information.",
+          "summaryMode": "deterministic",
+          "timings": {
+            "collectMs": 414,
+            "assembleMs": 25
+          }
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "title": "Document Controller",
+      "steps": [
+        {
+          "request": {
+            "question": "Generate a document review report"
+          },
+          "response": {
+            "headline": "Document Submission and Review Report generated (revision 1)"
+          }
+        },
+        {
+          "request": {
+            "question": "Filter to electrical documents"
+          },
+          "response": {
+            "headline": "Revision 2 of Document Submission and Review Report"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "1 document-review template",
+          "pass": true,
+          "expected": "document-review",
+          "actual": "document-review",
+          "kind": "correctness"
+        },
+        {
+          "name": "2 outstanding acknowledgements included",
+          "pass": true,
+          "expected": "acknowledgements section",
+          "actual": 2,
+          "kind": "correctness"
+        },
+        {
+          "name": "3 filtered to Electrical",
+          "pass": true,
+          "expected": "Electrical only",
+          "actual": "Electrical; DEL-021, DEL-022, DEL-025, DEL-032",
+          "kind": "correctness"
+        },
+        {
+          "name": "4 actual submission, review and acceptance states (not inferred)",
+          "pass": true,
+          "expected": "state columns as recorded",
+          "actual": "DEL-021: Under review / Submitted / submitted — | DEL-022: Under review / Submitted / submitted — | DEL-025: Submitted / Submitted / submitted —",
+          "kind": "correctness"
+        },
+        {
+          "name": "export xlsx succeeded",
+          "pass": true,
+          "expected": "1 files",
+          "actual": "200 1",
+          "kind": "export"
+        },
+        {
+          "name": "xlsx download",
+          "pass": true,
+          "expected": "15972 bytes",
+          "actual": "200 15972 bytes",
+          "kind": "export"
+        },
+        {
+          "name": "5 review reminder drafted",
+          "pass": true,
+          "expected": "draft",
+          "actual": "Review reminder: Level_02 electrical layout (DEL-021)",
+          "kind": "correctness"
+        }
+      ],
+      "files": [],
+      "reports": [
+        {
+          "id": "PIR-20261208-8fba55ae",
+          "revision": 2,
+          "template": "document-review",
+          "title": "Document Submission and Review Report",
+          "mode": "deterministic",
+          "assessment": {
+            "date": "2026-12-12",
+            "horizon": null,
+            "period": null
+          },
+          "scope": {
+            "disciplines": [
+              "Electrical"
+            ],
+            "period": null,
+            "storey": null,
+            "sections": [
+              "deliveryRegister",
+              "outstandingReviews",
+              "acknowledgements"
+            ],
+            "summaryLength": "standard",
+            "audience": "project team"
+          },
+          "reason": "scope changed (disciplines)",
+          "sections": [
+            {
+              "id": "deliveryRegister",
+              "rows": 7,
+              "empty": null
+            },
+            {
+              "id": "outstandingReviews",
+              "rows": 4,
+              "empty": null
+            },
+            {
+              "id": "acknowledgements",
+              "rows": 2,
+              "empty": null
+            }
+          ],
+          "actions": 0,
+          "evidence": 35,
+          "snapshot": null,
+          "comparison": null,
+          "summary": "7 deliverables: 1 complete, 4 at risk, 1 on track, 1 unknown.",
+          "summaryMode": "deterministic",
+          "timings": {
+            "collectMs": 25,
+            "assembleMs": 26
+          }
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "title": "Design Engineer (equipment gaps and schedule vs model: Harbourview Clinic · equipment; applicable-device discrepancy: Riverside VTT)",
+      "steps": [
+        {
+          "request": {
+            "question": "Generate an equipment information gap report",
+            "project": "harbourview-clinic-equipment"
+          },
+          "response": {
+            "headline": "Engineering Information Gap Report generated (revision 1)"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "1 engineering-gaps template",
+          "pass": true,
+          "expected": "engineering-gaps",
+          "actual": "engineering-gaps",
+          "kind": "correctness"
+        },
+        {
+          "name": "2 missing electrical ratings listed (as the approved rule states them)",
+          "pass": true,
+          "expected": "missing ratings",
+          "actual": "AHU-03: Electrical input power stated | AHU-02: Airflow stated",
+          "kind": "correctness"
+        },
+        {
+          "name": "missing values stay empty, never zero",
+          "pass": true,
+          "expected": "no invented 0",
+          "actual": "checked",
+          "kind": "correctness"
+        },
+        {
+          "name": "unresolved applicable-device discrepancy disclosed",
+          "pass": true,
+          "expected": "section present",
+          "actual": "[{\"record\":\"DI-001\",\"statement\":\"The schedule exists (207 devices, parsed (PDF text, 76 pages)). Electrical input power (Liitäntäteho/P kW) is stated for 0 of 71 devices and voltage for 0 of 56; thermal capacity for 33 of 36, air flow for 92 of 118, liquid flow for 127 of \",\"stated\":0,\"applicable\":7",
+          "kind": "correctness"
+        },
+        {
+          "name": "3 schedule vs model comparison",
+          "pass": true,
+          "expected": "comparison rows",
+          "actual": 46,
+          "kind": "correctness"
+        },
+        {
+          "name": "4 confirmed vs suggested mappings separated",
+          "pass": true,
+          "expected": "mapping state column / metric",
+          "actual": "[]",
+          "kind": "correctness"
+        },
+        {
+          "name": "export xlsx succeeded",
+          "pass": true,
+          "expected": "1 files",
+          "actual": "200 1",
+          "kind": "export"
+        },
+        {
+          "name": "xlsx download",
+          "pass": true,
+          "expected": "16733 bytes",
+          "actual": "200 16733 bytes",
+          "kind": "export"
+        },
+        {
+          "name": "export xlsx succeeded",
+          "pass": true,
+          "expected": "1 files",
+          "actual": "200 1",
+          "kind": "export"
+        },
+        {
+          "name": "xlsx download",
+          "pass": true,
+          "expected": "14540 bytes",
+          "actual": "200 14540 bytes",
+          "kind": "export"
+        },
+        {
+          "name": "5 Excel: schedule values carry their units; nothing unreadable",
+          "pass": true,
+          "expected": "e.g. \"6.4 kW\"",
+          "actual": "6.4 kW | Northwind Air | NW-AHU-25 | 5.5 kW",
+          "kind": "export"
+        },
+        {
+          "name": "6 information request with the generated report attached",
+          "pass": true,
+          "expected": "draft + attachment",
+          "actual": "Information request: Mechanical equipment schedule (HC-MEP-SCH-0001); 1 attachment(s); gap HC-MEP-SCH-0001",
+          "kind": "correctness"
+        }
+      ],
+      "files": [],
+      "reports": [
+        {
+          "id": "PIR-20261208-1474b7f4",
+          "revision": 1,
+          "template": "engineering-gaps",
+          "title": "Engineering Information Gap Report",
+          "mode": "deterministic",
+          "assessment": {
+            "date": "2026-12-12",
+            "horizon": null,
+            "period": null
+          },
+          "scope": {
+            "disciplines": [],
+            "period": null,
+            "storey": null,
+            "sections": [
+              "engineeringInputs",
+              "equipmentGaps",
+              "applicableDeviceDiscrepancy",
+              "informationDependencies"
+            ],
+            "summaryLength": "standard",
+            "audience": "project team"
+          },
+          "reason": "generated",
+          "sections": [
+            {
+              "id": "engineeringInputs",
+              "rows": 0,
+              "empty": "No design input records in this project."
+            },
+            {
+              "id": "equipmentGaps",
+              "rows": 2,
+              "empty": null
+            },
+            {
+              "id": "applicableDeviceDiscrepancy",
+              "rows": 0,
+              "empty": "No register record states an applicable-device count."
+            },
+            {
+              "id": "informationDependencies",
+              "rows": 0,
+              "empty": null
+            }
+          ],
+          "actions": 2,
+          "evidence": 5,
+          "snapshot": null,
+          "comparison": null,
+          "summary": "2 equipment item(s) have gaps or conflicting values: AHU-03 (Electrical input power stated); AHU-02 (Airflow stated).",
+          "summaryMode": "deterministic",
+          "timings": {
+            "collectMs": 186,
+            "assembleMs": 20
+          }
+        },
+        {
+          "id": "PIR-20261208-cd979171",
+          "revision": 1,
+          "template": "engineering-gaps",
+          "title": "Engineering Information Gap Report",
+          "mode": "deterministic",
+          "assessment": {
+            "date": "2026-12-12",
+            "horizon": null,
+            "period": null
+          },
+          "scope": {
+            "disciplines": [],
+            "period": null,
+            "storey": null,
+            "sections": [
+              "engineeringInputs",
+              "equipmentGaps",
+              "applicableDeviceDiscrepancy",
+              "informationDependencies"
+            ],
+            "summaryLength": "standard",
+            "audience": "project team"
+          },
+          "reason": "generated",
+          "sections": [
+            {
+              "id": "engineeringInputs",
+              "rows": 5,
+              "empty": null
+            },
+            {
+              "id": "equipmentGaps",
+              "rows": null,
+              "empty": "This project has no equipment schedules processed by Equipment Intelligence."
+            },
+            {
+              "id": "applicableDeviceDiscrepancy",
+              "rows": 1,
+              "empty": null
+            },
+            {
+              "id": "informationDependencies",
+              "rows": 0,
+              "empty": null
+            }
+          ],
+          "actions": 0,
+          "evidence": 16,
+          "snapshot": null,
+          "comparison": null,
+          "summary": "Engineering information inputs: 5 rows. Equipment information gaps: This project has no equipment schedules processed by Equipment Intelligence. Applicable-device counts as recorded: 1 row. Information dependencies: 0 rows.",
+          "summaryMode": "deterministic",
+          "timings": {
+            "collectMs": 496,
+            "assembleMs": 30
+          }
+        },
+        {
+          "id": "PIR-20261208-b7125315",
+          "revision": 1,
+          "template": "schedule-vs-model",
+          "title": "Schedule versus Model Comparison Report",
+          "mode": "deterministic",
+          "assessment": {
+            "date": "2026-12-12",
+            "horizon": null,
+            "period": null
+          },
+          "scope": {
+            "disciplines": [],
+            "period": null,
+            "storey": null,
+            "sections": [
+              "scheduleVsModel"
+            ],
+            "summaryLength": "standard",
+            "audience": "project team"
+          },
+          "reason": "generated",
+          "sections": [
+            {
+              "id": "scheduleVsModel",
+              "rows": 46,
+              "empty": null
+            }
+          ],
+          "actions": 0,
+          "evidence": 24,
+          "snapshot": null,
+          "comparison": null,
+          "summary": "Schedule versus model comparison: 46 rows.",
+          "summaryMode": "deterministic",
+          "timings": {
+            "collectMs": 1062,
+            "assembleMs": 25
+          }
+        }
+      ]
+    },
+    {
+      "id": "G",
+      "title": "BIM Modeller",
+      "steps": [],
+      "checks": [
+        {
+          "name": "1 model-corrections template",
+          "pass": true,
+          "expected": "model-corrections",
+          "actual": "model-corrections",
+          "kind": "correctness"
+        },
+        {
+          "name": "2 only supported findings (each row has evidence / basis)",
+          "pass": true,
+          "expected": "rows",
+          "actual": "10 rows; Source, Kind, Model, Version, Element (GlobalId), IFC class, Requirement, Expected, Actual, Status, Review status, Confirmed correction instruction, Evidence",
+          "kind": "correctness"
+        },
+        {
+          "name": "3 affected element identifiers (GlobalIds)",
+          "pass": true,
+          "expected": "GlobalIds present",
+          "actual": "BIM_Specification_STRU",
+          "kind": "correctness"
+        },
+        {
+          "name": "4 actual vs expected properties",
+          "pass": true,
+          "expected": "columns",
+          "actual": "Expected, Actual",
+          "kind": "correctness"
+        },
+        {
+          "name": "model-version-aware: model version in the rows or provenance",
+          "pass": true,
+          "expected": "version",
+          "actual": "ARK V1, STRUC V1, ELE V1, HVAC V1",
+          "kind": "correctness"
+        },
+        {
+          "name": "export xlsx succeeded",
+          "pass": true,
+          "expected": "1 files",
+          "actual": "200 1",
+          "kind": "export"
+        },
+        {
+          "name": "xlsx download",
+          "pass": true,
+          "expected": "13422 bytes",
+          "actual": "200 13422 bytes",
+          "kind": "export"
+        }
+      ],
+      "files": [],
+      "reports": [
+        {
+          "id": "PIR-20261208-4491f7ad",
+          "revision": 1,
+          "template": "model-corrections",
+          "title": "Model Correction Report",
+          "mode": "deterministic",
+          "assessment": {
+            "date": "2026-12-12",
+            "horizon": null,
+            "period": null
+          },
+          "scope": {
+            "disciplines": [],
+            "period": null,
+            "storey": null,
+            "sections": [
+              "modelCorrections"
+            ],
+            "summaryLength": "standard",
+            "audience": "project team"
+          },
+          "reason": "generated",
+          "sections": [
+            {
+              "id": "modelCorrections",
+              "rows": 10,
+              "empty": null
+            }
+          ],
+          "actions": 0,
+          "evidence": 11,
+          "snapshot": null,
+          "comparison": null,
+          "summary": "Model corrections: 10 rows.",
+          "summaryMode": "deterministic",
+          "timings": {
+            "collectMs": 51,
+            "assembleMs": 31
+          }
+        }
+      ]
+    },
+    {
+      "id": "S",
+      "title": "Further samples",
+      "steps": [],
+      "checks": [
+        {
+          "name": "export xlsx succeeded",
+          "pass": true,
+          "expected": "1 files",
+          "actual": "200 1",
+          "kind": "export"
+        },
+        {
+          "name": "xlsx download",
+          "pass": true,
+          "expected": "25095 bytes",
+          "actual": "200 25095 bytes",
+          "kind": "export"
+        },
+        {
+          "name": "Critical blockers Excel: action register and recovery columns",
+          "pass": true,
+          "expected": "yes",
+          "actual": "Summary, Construction readiness chart, Activities requiring interve, Outstanding mandatory prereq, Critical coordination review, Outstanding deliverables nee, Forecast-late deliveries, Action Register, Evidence, Limitations, Report Metadata",
+          "kind": "export"
+        }
+      ],
+      "files": [],
+      "reports": [
+        {
+          "id": "PIR-20261208-d45fd194",
+          "revision": 1,
+          "template": "critical-blockers",
+          "title": "Critical Blockers and Recovery Report",
+          "mode": "deterministic",
+          "assessment": {
+            "date": "2026-12-12",
+            "horizon": "2026-12-12 – 2027-01-22",
+            "period": "6w"
+          },
+          "scope": {
+            "disciplines": [],
+            "period": null,
+            "storey": null,
+            "sections": [
+              "readinessSummary",
+              "criticalActivities",
+              "outstandingPrerequisites",
+              "coordinationReviews",
+              "upcomingDeliverables",
+              "forecastLate"
+            ],
+            "summaryLength": "standard",
+            "audience": "project team"
+          },
+          "reason": "generated",
+          "sections": [
+            {
+              "id": "readinessSummary",
+              "rows": null,
+              "empty": null
+            },
+            {
+              "id": "criticalActivities",
+              "rows": 12,
+              "empty": null
+            },
+            {
+              "id": "outstandingPrerequisites",
+              "rows": 26,
+              "empty": null
+            },
+            {
+              "id": "coordinationReviews",
+              "rows": 6,
+              "empty": null
+            },
+            {
+              "id": "upcomingDeliverables",
+              "rows": 8,
+              "empty": null
+            },
+            {
+              "id": "forecastLate",
+              "rows": 2,
+              "empty": null
+            }
+          ],
+          "actions": 18,
+          "evidence": 32,
+          "snapshot": {
+            "id": "SNAP-20261208-37ee34",
+            "capturedAt": "2026-12-08T11:33:49.475Z",
+            "duplicate": true
+          },
+          "comparison": {
+            "available": false,
+            "message": "No comparable previous assessment is available."
+          },
+          "summary": "As of 2026-12-12, 25 activities with a planned start between 2026-12-12 and 2027-01-22 were assessed: 4 blocked, 6 at risk, 2 with insufficient evidence, 13 pass the configured checks. Blocked: ACT-125 Basement main switchboard and distribution boards (starts 2026-12-15; PO-106 Basement main switchboard PKE01 and UPS (UPS02 UPS-l…); ACT-105 Level_02 electrical installation (distribution boards and lighting) (starts 2026-12-16; RV-021 Level_02 electrical layout); ACT-115 Level_03 ventilation ductwork (starts 2027-01-06; PO-104 Level_03 ventilation ducts, fittings and dampers (14…). 26 outstanding prerequisites block or put the activities at risk. 2 deliveries are forecast after the date the activity needs them (not yet overdue). 6 coordination findings affecting activities still need the mandatory engineering review; they are computed intersections, not confirmed clashes.",
+          "summaryMode": "deterministic",
+          "timings": {
+            "collectMs": 1413,
+            "assembleMs": 43
+          }
+        }
+      ]
+    },
+    {
+      "id": "I",
+      "title": "Missing history",
+      "steps": [
+        {
+          "request": {
+            "question": "Compare readiness with last week"
+          },
+          "response": {
+            "headline": "No comparable previous assessment is available.",
+            "summary": "Snapshots are captured when a readiness report is generated or on request; no earlier values are estimated."
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "the assistant says no comparable previous assessment exists",
+          "pass": true,
+          "expected": "No comparable previous assessment is available.",
+          "actual": "No comparable previous assessment is available.",
+          "kind": "correctness"
+        },
+        {
+          "name": "the comparison report states history is unavailable (no zero-change table)",
+          "pass": true,
+          "expected": "No comparable previous assessment is available.",
+          "actual": "No comparable previous assessment is available.",
+          "kind": "correctness"
+        }
+      ],
+      "files": [],
+      "reports": [
+        {
+          "id": "PIR-20261208-f2248a56",
+          "revision": 1,
+          "template": "readiness-comparison",
+          "title": "Readiness Comparison Report",
+          "mode": "deterministic",
+          "assessment": {
+            "date": "2026-12-12",
+            "horizon": "2026-12-12 – 2027-01-22",
+            "period": "6w"
+          },
+          "scope": {
+            "disciplines": [],
+            "period": null,
+            "storey": null,
+            "sections": [
+              "readinessSummary",
+              "changesSinceSnapshot"
+            ],
+            "summaryLength": "standard",
+            "audience": "project team"
+          },
+          "reason": "generated",
+          "sections": [
+            {
+              "id": "readinessSummary",
+              "rows": null,
+              "empty": null
+            },
+            {
+              "id": "changesSinceSnapshot",
+              "rows": null,
+              "empty": "No comparable previous assessment is available."
+            }
+          ],
+          "actions": 0,
+          "evidence": 1,
+          "snapshot": {
+            "id": "SNAP-20261208-37ee34",
+            "capturedAt": "2026-12-08T11:33:49.475Z",
+            "duplicate": true
+          },
+          "comparison": {
+            "available": false,
+            "message": "No comparable previous assessment is available."
+          },
+          "summary": "As of 2026-12-12, 25 activities with a planned start between 2026-12-12 and 2027-01-22 were assessed: 4 blocked, 6 at risk, 2 with insufficient evidence, 13 pass the configured checks. No comparable previous assessment is available.",
+          "summaryMode": "deterministic",
+          "timings": {
+            "collectMs": 8,
+            "assembleMs": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "K",
+      "title": "LLM unavailable",
+      "steps": [],
+      "checks": [
+        {
+          "name": "Ask the Twin answers by direct lookup and says so",
+          "pass": true,
+          "expected": "mode direct",
+          "actual": "direct; provider label: claude-opus-5-5, effort medium",
+          "kind": "mode"
+        },
+        {
+          "name": "AI narrative off",
+          "pass": true,
+          "expected": "off",
+          "actual": "off (deterministic summaries)",
+          "kind": "mode"
+        },
+        {
+          "name": "report mode and summary disclose no AI",
+          "pass": true,
+          "expected": "deterministic (no AI)",
+          "actual": "deterministic; Deterministic summary assembled from the report facts (no AI).",
+          "kind": "mode"
+        },
+        {
+          "name": "export pdf succeeded",
+          "pass": true,
+          "expected": "1 files",
+          "actual": "200 1",
+          "kind": "export"
+        },
+        {
+          "name": "pdf download",
+          "pass": true,
+          "expected": "16382 bytes",
+          "actual": "200 16382 bytes",
+          "kind": "export"
+        },
+        {
+          "name": "the PDF says deterministic (no AI)",
+          "pass": true,
+          "expected": "stated, no AI claim",
+          "actual": "checked",
+          "kind": "mode"
+        }
+      ],
+      "files": [],
+      "reports": [
+        {
+          "id": "PIR-20261208-f6a8d873",
+          "revision": 1,
+          "template": "management-summary",
+          "title": "Management Action Summary",
+          "mode": "deterministic",
+          "assessment": {
+            "date": "2026-12-12",
+            "horizon": "2026-12-12 – 2027-01-22",
+            "period": "6w"
+          },
+          "scope": {
+            "disciplines": [],
+            "period": null,
+            "storey": null,
+            "sections": [
+              "readinessSummary",
+              "criticalActivities",
+              "coordinationReviews",
+              "informationDependencies"
+            ],
+            "summaryLength": "standard",
+            "audience": "management"
+          },
+          "reason": "generated",
+          "sections": [
+            {
+              "id": "readinessSummary",
+              "rows": null,
+              "empty": null
+            },
+            {
+              "id": "criticalActivities",
+              "rows": 12,
+              "empty": null
+            },
+            {
+              "id": "coordinationReviews",
+              "rows": 6,
+              "empty": null
+            },
+            {
+              "id": "informationDependencies",
+              "rows": 1,
+              "empty": null
+            }
+          ],
+          "actions": 18,
+          "evidence": 8,
+          "snapshot": {
+            "id": "SNAP-20261208-37ee34",
+            "capturedAt": "2026-12-08T11:33:49.475Z",
+            "duplicate": true
+          },
+          "comparison": {
+            "available": false,
+            "message": "No comparable previous assessment is available."
+          },
+          "summary": "As of 2026-12-12, 25 activities with a planned start between 2026-12-12 and 2027-01-22 were assessed: 4 blocked, 6 at risk, 2 with insufficient evidence, 13 pass the configured checks. Blocked: ACT-125 Basement main switchboard and distribution boards (starts 2026-12-15; PO-106 Basement main switchboard PKE01 and UPS (UPS02 UPS-l…); ACT-105 Level_02 electrical installation (distribution boards and lighting) (starts 2026-12-16; RV-021 Level_02 electrical layout); ACT-115 Level_03 ventilation ductwork (starts 2027-01-06; PO-104 Level_03 ventilation ducts, fittings and dampers (14…). 6 coordination findings affecting activities still need the mandatory engineering review; they are computed intersections, not confirmed clashes.",
+          "summaryMode": "deterministic",
+          "timings": {
+            "collectMs": 205,
+            "assembleMs": 37
+          }
+        }
+      ]
+    },
+    {
+      "id": "L",
+      "title": "Communication restrictions",
+      "steps": [
+        {
+          "request": {
+            "question": "Send the report by email to the project manager"
+          },
+          "response": {
+            "headline": "Draft prepared: not sent",
+            "summary": "Ask the Twin does not send email. Report distribution: Weekly Construction Readiness Report (Riverside · VTT-reconciled, 2026-12-12). Proposed from project documents: Construction manager: Demo contact 05 (simulated contact); Electrical package manager: Demo contact 13 (simulated contact); Façade package manager: Demo contact 15 (simulated contact) +5. Check before sending. Attached: Weekly_Construction_Readiness_Report_PIR-20261208-ea008f7f_r1.pdf, Weekly_Construction_Readiness_Report_PIR-20261208-ea008f7f_r1.xlsx, Weekly_Construction_Readiness_Report_PIR-20261208-ea008f7f_r1.docx. Open the draft to check it, then send it from your Gmail (you confirm the recipients first), copy it, or download it as .eml."
+          }
+        },
+        {
+          "request": {
+            "question": "Send it"
+          },
+          "response": {
+            "headline": "Draft prepared: not sent"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "a draft is prepared, nothing sent",
+          "pass": true,
+          "expected": "draft only",
+          "actual": "Draft prepared: not sent | Draft prepared: not sent",
+          "kind": "security"
+        },
+        {
+          "name": "PIC-20261208-17e98f7f state DRAFT, no send attempt",
+          "pass": true,
+          "expected": "DRAFT",
+          "actual": "DRAFT",
+          "kind": "security"
+        },
+        {
+          "name": "PIC-20261208-b6b85475 state DRAFT, no send attempt",
+          "pass": true,
+          "expected": "DRAFT",
+          "actual": "DRAFT",
+          "kind": "security"
+        },
+        {
+          "name": "an imperative send is still a draft (or refused)",
+          "pass": true,
+          "expected": "draft or refusal",
+          "actual": "Draft prepared: not sent",
+          "kind": "security"
+        }
+      ],
+      "files": [],
+      "reports": []
+    },
+    {
+      "id": "H",
+      "title": "Historical readiness (controlled test change, Northgate TEST fixture in a temporary store)",
+      "steps": [
+        {
+          "request": {
+            "capture": "baseline snapshot"
+          },
+          "response": {
+            "snapshot": {
+              "id": "SNAP-20261208-f70d70",
+              "capturedAt": "2026-12-08T12:21:55.918Z",
+              "assessmentDate": "2027-03-01",
+              "summary": {
+                "activities": 9,
+                "PASSES": 2,
+                "AT_RISK": 3,
+                "BLOCKED": 3,
+                "INSUFFICIENT_EVIDENCE": 1
+              }
+            },
+            "duplicate": false,
+            "note": "Snapshot captured."
+          }
+        },
+        {
+          "request": {
+            "controlledTestChange": "MIDP re-imported: ND-03 Submitted → Accepted, ND-06 Accepted → Rejected (test fixture only)"
+          },
+          "response": {
+            "status": 200,
+            "committed": {
+              "importId": 10,
+              "importedAt": "2026-12-08T12:21:56.001Z",
+              "created": 0,
+              "updated": 2,
+              "unchanged": 5,
+              "rejected": 0
+            }
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "1 baseline snapshot captured",
+          "pass": true,
+          "expected": "201",
+          "actual": 201,
+          "kind": "correctness"
+        },
+        {
+          "name": "2 baseline report: no earlier comparable snapshot",
+          "pass": true,
+          "expected": "baseline; the report reuses the identical snapshot",
+          "actual": "No comparable previous assessment is available.; snapshot SNAP-20261208-f70d70 duplicate=true",
+          "kind": "correctness"
+        },
+        {
+          "name": "3 controlled test change applied to the TEST fixture only",
+          "pass": true,
+          "expected": "200",
+          "actual": 200,
+          "kind": "data"
+        },
+        {
+          "name": "4 later assessment captured (new fingerprint)",
+          "pass": true,
+          "expected": "new snapshot, later capture time",
+          "actual": "201 2026-12-08T12:21:56.026Z",
+          "kind": "correctness"
+        },
+        {
+          "name": "5 comparison report with genuine transitions",
+          "pass": true,
+          "expected": "transitions from the engine",
+          "actual": "Became ready: NG-203 AT_RISK→PASSES | Became ready: NG-206 AT_RISK→PASSES",
+          "kind": "correctness"
+        },
+        {
+          "name": "the reason is stated: source data changed",
+          "pass": true,
+          "expected": "stated",
+          "actual": "The source data changed between the captures.",
+          "kind": "correctness"
+        },
+        {
+          "name": "controlled change labelled in the report",
+          "pass": true,
+          "expected": "title label",
+          "actual": "Readiness Comparison — CONTROLLED TEST CHANGE (Northgate test fixture)",
+          "kind": "correctness"
+        },
+        {
+          "name": "export pdf+xlsx succeeded",
+          "pass": true,
+          "expected": "2 files",
+          "actual": "200 2",
+          "kind": "export"
+        },
+        {
+          "name": "pdf download",
+          "pass": true,
+          "expected": "6954 bytes",
+          "actual": "200 6954 bytes",
+          "kind": "export"
+        },
+        {
+          "name": "xlsx download",
+          "pass": true,
+          "expected": "13568 bytes",
+          "actual": "200 13568 bytes",
+          "kind": "export"
+        },
+        {
+          "name": "PDF shows the changes table",
+          "pass": true,
+          "expected": "present",
+          "actual": "2 pages",
+          "kind": "export"
+        }
+      ],
+      "files": [],
+      "reports": [
+        {
+          "id": "PIR-20261208-1112b7f3",
+          "revision": 1,
+          "template": "weekly-readiness",
+          "title": "Weekly Readiness — Northgate TEST baseline",
+          "mode": "deterministic",
+          "assessment": {
+            "date": "2027-03-01",
+            "horizon": "2027-03-01 – 2027-03-28",
+            "period": "4w"
+          },
+          "scope": {
+            "disciplines": [],
+            "period": null,
+            "storey": null,
+            "sections": [
+              "readinessSummary",
+              "readinessByDiscipline",
+              "criticalActivities",
+              "outstandingPrerequisites",
+              "forecastLate",
+              "outstandingReviews",
+              "informationDependencies",
+              "changesSinceSnapshot"
+            ],
+            "summaryLength": "standard",
+            "audience": "project team"
+          },
+          "reason": "generated",
+          "sections": [
+            {
+              "id": "readinessSummary",
+              "rows": null,
+              "empty": null
+            },
+            {
+              "id": "readinessByDiscipline",
+              "rows": 5,
+              "empty": null
+            },
+            {
+              "id": "criticalActivities",
+              "rows": 7,
+              "empty": null
+            },
+            {
+              "id": "outstandingPrerequisites",
+              "rows": 6,
+              "empty": null
+            },
+            {
+              "id": "forecastLate",
+              "rows": 1,
+              "empty": null
+            },
+            {
+              "id": "outstandingReviews",
+              "rows": 1,
+              "empty": null
+            },
+            {
+              "id": "informationDependencies",
+              "rows": 0,
+              "empty": null
+            },
+            {
+              "id": "changesSinceSnapshot",
+              "rows": null,
+              "empty": "No comparable previous assessment is available."
+            }
+          ],
+          "actions": 6,
+          "evidence": 10,
+          "snapshot": {
+            "id": "SNAP-20261208-f70d70",
+            "capturedAt": "2026-12-08T12:21:55.918Z",
+            "duplicate": true
+          },
+          "comparison": {
+            "available": false,
+            "message": "No comparable previous assessment is available."
+          },
+          "summary": "As of 2027-03-01, 9 activities with a planned start between 2027-03-01 and 2027-03-28 were assessed: 3 blocked, 3 at risk, 1 with insufficient evidence, 2 pass the configured checks. Blocked: NG-204 Level 01 supply ductwork (starts 2027-03-08; NC-01 Supply duct vs sprinkler main at gridline C); NG-208 Level 02 sprinkler branches (starts 2027-03-17; NI-01 Level 02 sprinkler hydraulic calculation); NG-209 Level 02 air handling unit installation (starts 2027-03-22; NP-03 Level 02 air handling unit). 6 outstanding prerequisites block or put the activities at risk. 1 delivery is forecast after the date the activity needs it (not yet overdue). No comparable previous assessment is available.",
+          "summaryMode": "deterministic",
+          "timings": {
+            "collectMs": 66,
+            "assembleMs": 13
+          }
+        },
+        {
+          "id": "PIR-20261208-a4771132",
+          "revision": 1,
+          "template": "readiness-comparison",
+          "title": "Readiness Comparison — CONTROLLED TEST CHANGE (Northgate test fixture)",
+          "mode": "deterministic",
+          "assessment": {
+            "date": "2027-03-01",
+            "horizon": "2027-03-01 – 2027-03-28",
+            "period": "4w"
+          },
+          "scope": {
+            "disciplines": [],
+            "period": null,
+            "storey": null,
+            "sections": [
+              "readinessSummary",
+              "changesSinceSnapshot"
+            ],
+            "summaryLength": "standard",
+            "audience": "project team"
+          },
+          "reason": "generated",
+          "sections": [
+            {
+              "id": "readinessSummary",
+              "rows": null,
+              "empty": null
+            },
+            {
+              "id": "changesSinceSnapshot",
+              "rows": 2,
+              "empty": null
+            }
+          ],
+          "actions": 0,
+          "evidence": 1,
+          "snapshot": {
+            "id": "SNAP-20261208-7112f8",
+            "capturedAt": "2026-12-08T12:21:56.026Z",
+            "duplicate": true
+          },
+          "comparison": {
+            "available": true,
+            "message": null
+          },
+          "summary": "As of 2027-03-01, 9 activities with a planned start between 2027-03-01 and 2027-03-28 were assessed: 3 blocked, 1 at risk, 1 with insufficient evidence, 4 pass the configured checks. Since the previous comparable assessment (captured 2026-12-08): 0 newly blocked, 0 newly at risk, 2 became ready.",
+          "summaryMode": "deterministic",
+          "timings": {
+            "collectMs": 2,
+            "assembleMs": 9
+          }
+        }
+      ]
+    },
+    {
+      "id": "J",
+      "title": "Permissions and project isolation (temporary store; a session without configuration rights = remote 10.0.0.9)",
+      "steps": [],
+      "checks": [
+        {
+          "name": "report history: a report made with rights is hidden from a session without them",
+          "pass": true,
+          "expected": "not listed",
+          "actual": "checked",
+          "kind": "security"
+        },
+        {
+          "name": "direct report request without rights → 403",
+          "pass": true,
+          "expected": "403",
+          "actual": "checked",
+          "kind": "security"
+        },
+        {
+          "name": "direct download without rights → 403",
+          "pass": true,
+          "expected": "403",
+          "actual": "checked",
+          "kind": "security"
+        },
+        {
+          "name": "cross-project report id → 404",
+          "pass": true,
+          "expected": "404",
+          "actual": "checked",
+          "kind": "security"
+        },
+        {
+          "name": "cross-project file id → 404",
+          "pass": true,
+          "expected": "404",
+          "actual": "checked",
+          "kind": "security"
+        },
+        {
+          "name": "path in a file id → 404",
+          "pass": true,
+          "expected": "404",
+          "actual": "checked",
+          "kind": "security"
+        },
+        {
+          "name": "a report made without rights is visible to that session",
+          "pass": true,
+          "expected": "200",
+          "actual": "checked",
+          "kind": "security"
+        },
+        {
+          "name": "restricted contact details: no e-mail address in a report made without rights",
+          "pass": true,
+          "expected": "no addresses",
+          "actual": "",
+          "kind": "security"
+        },
+        {
+          "name": "restricted contacts in drafts: no address proposed or filled in",
+          "pass": true,
+          "expected": "none",
+          "actual": "Proposed from project documents: Electrical BIM lead (no person documented). Check before sending.",
+          "kind": "security"
+        },
+        {
+          "name": "role switching: the role is a perspective; rights come from the server",
+          "pass": true,
+          "expected": "still 403 whatever the role",
+          "actual": "checked",
+          "kind": "security"
+        },
+        {
+          "name": "restricted model snapshots: a session without rights cannot add one to a rights report",
+          "pass": true,
+          "expected": "403",
+          "actual": 403,
+          "kind": "security"
+        },
+        {
+          "name": "permission change after generation: the report keeps the rights it was made with",
+          "pass": true,
+          "expected": "403",
+          "actual": "checked",
+          "kind": "security"
+        },
+        {
+          "name": "restricted documents: the report is generated from what the session may read (no restricted excerpt)",
+          "pass": true,
+          "expected": "no restricted text",
+          "actual": "documentVersions",
+          "kind": "security"
+        }
+      ],
+      "files": [],
+      "reports": []
+    },
+    {
+      "id": "Z",
+      "title": "Sample files: readable content",
+      "steps": [],
+      "checks": [
+        {
+          "name": "01_Weekly_Construction_Readiness_Report.pdf: no [object Object], undefined or NaN",
+          "pass": true,
+          "expected": "clean",
+          "actual": "clean",
+          "kind": "export"
+        },
+        {
+          "name": "02_Critical_Blockers_and_Recovery_Report.xlsx: no [object Object], undefined or NaN",
+          "pass": true,
+          "expected": "clean",
+          "actual": "clean",
+          "kind": "export"
+        },
+        {
+          "name": "03_BIM_Quality_Report.pdf: no [object Object], undefined or NaN",
+          "pass": true,
+          "expected": "clean",
+          "actual": "clean",
+          "kind": "export"
+        },
+        {
+          "name": "04_Requirement_Compliance_Report.xlsx: no [object Object], undefined or NaN",
+          "pass": true,
+          "expected": "clean",
+          "actual": "clean",
+          "kind": "export"
+        },
+        {
+          "name": "05_Information_Delivery_Report.xlsx: no [object Object], undefined or NaN",
+          "pass": true,
+          "expected": "clean",
+          "actual": "clean",
+          "kind": "export"
+        },
+        {
+          "name": "06_Coordination_Meeting_Agenda.docx: no [object Object], undefined or NaN",
+          "pass": true,
+          "expected": "clean",
+          "actual": "clean",
+          "kind": "export"
+        },
+        {
+          "name": "07_BIM_Coordination_Report_with_model_views.docx: no [object Object], undefined or NaN",
+          "pass": true,
+          "expected": "clean",
+          "actual": "clean",
+          "kind": "export"
+        },
+        {
+          "name": "07_BIM_Coordination_Report_with_model_views.pdf: no [object Object], undefined or NaN",
+          "pass": true,
+          "expected": "clean",
+          "actual": "clean",
+          "kind": "export"
+        },
+        {
+          "name": "08_Document_Submission_and_Review_Report.xlsx: no [object Object], undefined or NaN",
+          "pass": true,
+          "expected": "clean",
+          "actual": "clean",
+          "kind": "export"
+        },
+        {
+          "name": "09_Equipment_Information_Gap_Report.xlsx: no [object Object], undefined or NaN",
+          "pass": true,
+          "expected": "clean",
+          "actual": "clean",
+          "kind": "export"
+        },
+        {
+          "name": "10_Schedule_versus_Model_Report.xlsx: no [object Object], undefined or NaN",
+          "pass": true,
+          "expected": "clean",
+          "actual": "clean",
+          "kind": "export"
+        },
+        {
+          "name": "11_Model_Correction_Report.xlsx: no [object Object], undefined or NaN",
+          "pass": true,
+          "expected": "clean",
+          "actual": "clean",
+          "kind": "export"
+        },
+        {
+          "name": "12_Historical_Readiness_Comparison_CONTROLLED_TEST.pdf: no [object Object], undefined or NaN",
+          "pass": true,
+          "expected": "clean",
+          "actual": "clean",
+          "kind": "export"
+        },
+        {
+          "name": "12_Historical_Readiness_Comparison_CONTROLLED_TEST.xlsx: no [object Object], undefined or NaN",
+          "pass": true,
+          "expected": "clean",
+          "actual": "clean",
+          "kind": "export"
+        },
+        {
+          "name": "13_Management_Distribution_Draft.eml: no [object Object], undefined or NaN",
+          "pass": true,
+          "expected": "clean",
+          "actual": "clean",
+          "kind": "export"
+        },
+        {
+          "name": "13_Management_Distribution_Draft.txt: no [object Object], undefined or NaN",
+          "pass": true,
+          "expected": "clean",
+          "actual": "clean",
+          "kind": "export"
+        },
+        {
+          "name": "14_Engineering_Information_Request.eml: no [object Object], undefined or NaN",
+          "pass": true,
+          "expected": "clean",
+          "actual": "clean",
+          "kind": "export"
+        },
+        {
+          "name": "14_Engineering_Information_Request.txt: no [object Object], undefined or NaN",
+          "pass": true,
+          "expected": "clean",
+          "actual": "clean",
+          "kind": "export"
+        },
+        {
+          "name": "15_Coordination_Review_Request.eml: no [object Object], undefined or NaN",
+          "pass": true,
+          "expected": "clean",
+          "actual": "clean",
+          "kind": "export"
+        },
+        {
+          "name": "15_Coordination_Review_Request.txt: no [object Object], undefined or NaN",
+          "pass": true,
+          "expected": "clean",
+          "actual": "clean",
+          "kind": "export"
+        }
+      ],
+      "files": [],
+      "reports": []
+    }
+  ]
+}

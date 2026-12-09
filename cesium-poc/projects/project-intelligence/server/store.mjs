@@ -58,6 +58,12 @@ CREATE TABLE IF NOT EXISTS rq_runs (project_id TEXT NOT NULL, run_id TEXT NOT NU
 CREATE TABLE IF NOT EXISTS rq_results (project_id TEXT NOT NULL, run_id TEXT NOT NULL, model TEXT NOT NULL, global_id TEXT NOT NULL, result TEXT NOT NULL, data TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS rq_results_run ON rq_results (project_id, run_id, result);
 CREATE TABLE IF NOT EXISTS rq_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, project_id TEXT NOT NULL, at TEXT NOT NULL, by TEXT, action TEXT NOT NULL, item TEXT, detail TEXT, note TEXT);
+CREATE TABLE IF NOT EXISTS ask_conversations (project_id TEXT NOT NULL, session TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY (project_id, session, id));
+-- Phase 5.4: generated reports (one row per immutable revision), their export files, readiness snapshots, communication drafts
+CREATE TABLE IF NOT EXISTS pi_reports (project_id TEXT NOT NULL, id TEXT NOT NULL, revision INTEGER NOT NULL, template TEXT NOT NULL, title TEXT NOT NULL, data TEXT NOT NULL, created_at TEXT NOT NULL, created_by TEXT, rights INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (project_id, id, revision));
+CREATE TABLE IF NOT EXISTS pi_report_files (project_id TEXT NOT NULL, report_id TEXT NOT NULL, revision INTEGER NOT NULL, file_id TEXT NOT NULL, format TEXT NOT NULL, file_name TEXT NOT NULL, bytes INTEGER NOT NULL, sha256 TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (project_id, file_id));
+CREATE TABLE IF NOT EXISTS pi_snapshots (project_id TEXT NOT NULL, id TEXT NOT NULL, fingerprint TEXT NOT NULL, assessment_date TEXT, captured_at TEXT NOT NULL, captured_by TEXT, trigger TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (project_id, id));
+CREATE TABLE IF NOT EXISTS pi_comm_drafts (project_id TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY (project_id, id));
 CREATE TABLE IF NOT EXISTS eq_documents (project_id TEXT NOT NULL, doc_id TEXT NOT NULL, version TEXT NOT NULL, current INTEGER NOT NULL, data TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (project_id, doc_id, version));
 CREATE TABLE IF NOT EXISTS eq_items (project_id TEXT NOT NULL, kind TEXT NOT NULL, id TEXT NOT NULL, status TEXT NOT NULL, data TEXT NOT NULL, by TEXT, at TEXT NOT NULL, PRIMARY KEY (project_id, kind, id));
 CREATE TABLE IF NOT EXISTS eq_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, project_id TEXT NOT NULL, at TEXT NOT NULL, by TEXT, action TEXT NOT NULL, item TEXT, detail TEXT, note TEXT);
@@ -306,6 +312,34 @@ export function openStore(path, { now = () => new Date().toISOString() } = {}) {
       deleteMapping: (kind, key) => Number(q.deleteMapping.run(pid, kind, key).changes),
       setting: key => q.setting.get(pid, key)?.value ?? null,
       setSetting: (key, value) => q.setSetting.run(pid, key, String(value)),
+      /** Ask the Twin conversations of one session in this project (isolated by project AND session). */
+      askConversation: session => { const r = db.prepare('SELECT * FROM ask_conversations WHERE project_id = ? AND session = ? ORDER BY updated_at DESC LIMIT 1').get(pid, session); return r ? JSON.parse(r.data) : null; },
+      askConversationById: (session, id) => { const r = db.prepare('SELECT * FROM ask_conversations WHERE project_id = ? AND session = ? AND id = ?').get(pid, session, id); return r ? JSON.parse(r.data) : null; },
+      saveAskConversation: (session, id, data) => db.prepare('INSERT INTO ask_conversations (project_id, session, id, data, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(project_id, session, id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at').run(pid, session, id, JSON.stringify(data), now()),
+      deleteAskConversations: session => db.prepare('DELETE FROM ask_conversations WHERE project_id = ? AND session = ?').run(pid, session),
+      // ---- Phase 5.4 reports (immutable revisions), files, readiness snapshots, communication drafts
+      reports: {
+        latest: id => { const r = db.prepare('SELECT * FROM pi_reports WHERE project_id = ? AND id = ? ORDER BY revision DESC LIMIT 1').get(pid, id); return r ? { ...JSON.parse(r.data), revision: r.revision, createdAt: r.created_at, createdBy: r.created_by, rights: Boolean(r.rights) } : null; },
+        revision: (id, rev) => { const r = db.prepare('SELECT * FROM pi_reports WHERE project_id = ? AND id = ? AND revision = ?').get(pid, id, rev); return r ? { ...JSON.parse(r.data), revision: r.revision, createdAt: r.created_at, createdBy: r.created_by, rights: Boolean(r.rights) } : null; },
+        revisions: id => db.prepare('SELECT revision, title, created_at, created_by FROM pi_reports WHERE project_id = ? AND id = ? ORDER BY revision').all(pid, id).map(r => ({ revision: r.revision, title: r.title, createdAt: r.created_at, createdBy: r.created_by })),
+        save: (report, by, rights) => db.prepare('INSERT INTO pi_reports (project_id, id, revision, template, title, data, created_at, created_by, rights) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').run(pid, report.id, report.revision, report.template, report.title, JSON.stringify(report), now(), by ?? null, rights ? 1 : 0),
+        list: () => db.prepare('SELECT id, MAX(revision) AS revision FROM pi_reports WHERE project_id = ? GROUP BY id ORDER BY MAX(created_at) DESC LIMIT 200').all(pid).map(r => r.id),
+        addFile: f => db.prepare('INSERT INTO pi_report_files (project_id, report_id, revision, file_id, format, file_name, bytes, sha256, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').run(pid, f.reportId, f.revision, f.fileId, f.format, f.fileName, f.bytes, f.sha256, now()),
+        files: (id, rev = null) => (rev === null ? db.prepare('SELECT * FROM pi_report_files WHERE project_id = ? AND report_id = ? ORDER BY created_at').all(pid, id) : db.prepare('SELECT * FROM pi_report_files WHERE project_id = ? AND report_id = ? AND revision = ? ORDER BY created_at').all(pid, id, rev)).map(r => ({ fileId: r.file_id, reportId: r.report_id, revision: r.revision, format: r.format, fileName: r.file_name, bytes: r.bytes, sha256: r.sha256, createdAt: r.created_at })),
+        file: fileId => { const r = db.prepare('SELECT * FROM pi_report_files WHERE project_id = ? AND file_id = ?').get(pid, fileId); return r ? { fileId: r.file_id, reportId: r.report_id, revision: r.revision, format: r.format, fileName: r.file_name, bytes: r.bytes, sha256: r.sha256, createdAt: r.created_at } : null; },
+      },
+      snapshots: {
+        save: s => db.prepare('INSERT INTO pi_snapshots (project_id, id, fingerprint, assessment_date, captured_at, captured_by, trigger, data) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(pid, s.id, s.fingerprint, s.assessmentDate ?? null, s.capturedAt, s.capturedBy ?? null, s.trigger, JSON.stringify(s)),
+        list: () => db.prepare('SELECT data FROM pi_snapshots WHERE project_id = ? ORDER BY captured_at').all(pid).map(r => JSON.parse(r.data)),
+        byFingerprint: fp => { const r = db.prepare('SELECT data FROM pi_snapshots WHERE project_id = ? AND fingerprint = ? ORDER BY captured_at DESC LIMIT 1').get(pid, fp); return r ? JSON.parse(r.data) : null; },
+        get: id => { const r = db.prepare('SELECT data FROM pi_snapshots WHERE project_id = ? AND id = ?').get(pid, id); return r ? JSON.parse(r.data) : null; },
+        prune: keep => db.prepare('DELETE FROM pi_snapshots WHERE project_id = ? AND id NOT IN (SELECT id FROM pi_snapshots WHERE project_id = ? ORDER BY captured_at DESC LIMIT ?)').run(pid, pid, keep),
+      },
+      commDrafts: {
+        get: id => { const r = db.prepare('SELECT data FROM pi_comm_drafts WHERE project_id = ? AND id = ?').get(pid, id); return r ? JSON.parse(r.data) : null; },
+        list: () => db.prepare('SELECT data FROM pi_comm_drafts WHERE project_id = ? ORDER BY updated_at DESC LIMIT 200').all(pid).map(r => JSON.parse(r.data)),
+        save: d => db.prepare('INSERT INTO pi_comm_drafts (project_id, id, data, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(project_id, id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at').run(pid, d.id, JSON.stringify(d), now()),
+      },
       /** The current rule set ({version, rules, changedBy, changedAt, note}) or null when the project has none saved. */
       rules: () => toRules(q.rules.get(pid)),
       ruleHistory: () => q.ruleHistory.all(pid).map(toRules),
@@ -339,7 +373,7 @@ export function openStore(path, { now = () => new Date().toISOString() } = {}) {
     /** Removes a project and everything scoped to it. */
     deleteProject(id) {
       return transaction(() => {
-        for (const table of ['project_records', 'project_imports', 'project_mappings', 'project_settings', 'rule_versions', 'kg_documents', 'kg_nodes', 'kg_relations', 'kg_evidence', 'kg_decisions', 'rq_documents', 'rq_requirements', 'rq_rules', 'rq_mappings', 'rq_runs', 'rq_results', 'rq_audit', 'eq_documents', 'eq_items', 'eq_audit']) db.prepare(`DELETE FROM ${table} WHERE project_id = ?`).run(id);
+        for (const table of ['project_records', 'project_imports', 'project_mappings', 'project_settings', 'rule_versions', 'kg_documents', 'kg_nodes', 'kg_relations', 'kg_evidence', 'kg_decisions', 'rq_documents', 'rq_requirements', 'rq_rules', 'rq_mappings', 'rq_runs', 'rq_results', 'rq_audit', 'eq_documents', 'eq_items', 'eq_audit', 'ask_conversations', 'pi_reports', 'pi_report_files', 'pi_snapshots', 'pi_comm_drafts']) db.prepare(`DELETE FROM ${table} WHERE project_id = ?`).run(id);
         return Number(db.prepare('DELETE FROM projects WHERE id = ?').run(id).changes) > 0;
       });
     },

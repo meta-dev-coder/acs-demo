@@ -1,0 +1,990 @@
+TAP version 13
+# (node:73962) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: without an Autodesk sign-in the status says so and ACC routes refuse
+ok 1 - without an Autodesk sign-in the status says so and ACC routes refuse
+  ---
+  duration_ms: 89.435583
+  type: 'test'
+  ...
+# Subtest: mapping: discovered projects suggest the configured name; only an accessible project can be mapped
+ok 2 - mapping: discovered projects suggest the configured name; only an accessible project can be mapped
+  ---
+  duration_ms: 27.993417
+  type: 'test'
+  ...
+# Subtest: changes must be sent as JSON (no cross-site form posts)
+ok 3 - changes must be sent as JSON (no cross-site form posts)
+  ---
+  duration_ms: 13.968625
+  type: 'test'
+  ...
+# Subtest: sync reads "Project Files" recursively and records the last successful sync
+ok 4 - sync reads "Project Files" recursively and records the last successful sync
+  ---
+  duration_ms: 24.998334
+  type: 'test'
+  ...
+# Subtest: version history and file content are served only for files in the mapped project
+ok 5 - version history and file content are served only for files in the mapped project
+  ---
+  duration_ms: 28.567042
+  type: 'test'
+  ...
+# Subtest: models: missing primary models are reported, a found one converts once and is cached
+ok 6 - models: missing primary models are reported, a found one converts once and is cached
+  ---
+  duration_ms: 108.9385
+  type: 'test'
+  ...
+# Subtest: the capability audit reports what each probe returned
+ok 7 - the capability audit reports what each probe returned
+  ---
+  duration_ms: 0.631208
+  type: 'test'
+  ...
+# (node:73963) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: entity search: ordinary words, paraphrases, dates and ids resolve to the same record; nothing project-specific in the vocabulary
+ok 8 - entity search: ordinary words, paraphrases, dates and ids resolve to the same record; nothing project-specific in the vocabulary
+  ---
+  duration_ms: 23.683417
+  type: 'test'
+  ...
+# Subtest: tool schema validation: wrong types, unknown fields, bad ids and enums are refused server-side
+ok 9 - tool schema validation: wrong types, unknown fields, bad ids and enums are refused server-side
+  ---
+  duration_ms: 2.293167
+  type: 'test'
+  ...
+# Subtest: conversation state: bounded, ids preserved in summaries, result sets and focus kept; privileged turns hidden after a permission change
+ok 10 - conversation state: bounded, ids preserved in summaries, result sets and focus kept; privileged turns hidden after a permission change
+  ---
+  duration_ms: 7.964167
+  type: 'test'
+  ...
+# Subtest: tools on Riverside · VTT: readiness regression, investigation, coordination review state, responsibilities, evidence, drafts never sent, model element validation
+ok 11 - tools on Riverside · VTT: readiness regression, investigation, coordination review state, responsibilities, evidence, drafts never sent, model element validation
+  ---
+  duration_ms: 286.740833
+  type: 'test'
+  ...
+# Subtest: multi-turn: the state block carries the focus and result set; "it"/"these"/"them" are answered from state; only validated ids, refs and actions survive
+ok 12 - multi-turn: the state block carries the focus and result set; "it"/"these"/"them" are answered from state; only validated ids, refs and actions survive
+  ---
+  duration_ms: 254.148042
+  type: 'test'
+  ...
+# Subtest: prompt injection in project data cannot create actions or tools; the system prompt is fixed; screen selection is validated
+ok 13 - prompt injection in project data cannot create actions or tools; the system prompt is fixed; screen selection is validated
+  ---
+  duration_ms: 255.052625
+  type: 'test'
+  ...
+# Subtest: screen context: a selected record is validated and passed; an invalid one is ignored
+ok 14 - screen context: a selected record is validated and passed; an invalid one is ignored
+  ---
+  duration_ms: 187.579916
+  type: 'test'
+  ...
+# Subtest: failures: provider down or no credit → direct lookup from the engines (labelled, nothing invented); no provider → direct lookup; cancellation; plain-text answers are marked ungrounded
+ok 15 - failures: provider down or no credit → direct lookup from the engines (labelled, nothing invented); no provider → direct lookup; cancellation; plain-text answers are marked ungrounded
+  ---
+  duration_ms: 287.326416
+  type: 'test'
+  ...
+# Subtest: direct lookup (no AI model): follow-ups resolve from the conversation state; drafts, responsibilities and refusals from the same tools
+ok 16 - direct lookup (no AI model): follow-ups resolve from the conversation state; drafts, responsibilities and refusals from the same tools
+  ---
+  duration_ms: 606.367125
+  type: 'test'
+  ...
+# (node:73964) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: registry: the Phase 5.2 tools join the same registry, all read-only, with schemas validated server-side
+ok 17 - registry: the Phase 5.2 tools join the same registry, all read-only, with schemas validated server-side
+  ---
+  duration_ms: 11.4555
+  type: 'test'
+  ...
+# Subtest: requirements and validation results: coverage, approved vs draft, authoritative runs, failed elements with expected vs actual, run history, restricted statements hidden; nothing written
+ok 18 - requirements and validation results: coverage, approved vs draft, authoritative runs, failed elements with expected vs actual, run history, restricted statements hidden; nothing written
+  ---
+  duration_ms: 195.012541
+  type: 'test'
+  ...
+# Subtest: equipment: register, profile with cross-document conflicts, deterministic sum with unit check and coverage (conflicts excluded, never chosen)
+ok 19 - equipment: register, profile with cross-document conflicts, deterministic sum with unit check and coverage (conflicts excluded, never chosen)
+  ---
+  duration_ms: 48.437792
+  type: 'test'
+  ...
+# Subtest: documents: passages from the extracted content with page / row locations, version metadata, contacts redacted without rights
+ok 20 - documents: passages from the extracted content with page / row locations, version metadata, contacts redacted without rights
+  ---
+  duration_ms: 82.293791
+  type: 'test'
+  ...
+# Subtest: readiness filters (storey, package, prerequisite kind, forecast-late, date range) use the engine; history is stated as not stored; the baseline is unchanged
+ok 21 - readiness filters (storey, package, prerequisite kind, forecast-late, date range) use the engine; history is stated as not stored; the baseline is unchanged
+  ---
+  duration_ms: 103.429666
+  type: 'test'
+  ...
+# Subtest: delivery, dependencies (bounded, cycle-safe, validation states), coordination filters, governance and data quality
+ok 22 - delivery, dependencies (bounded, cycle-safe, validation states), coordination filters, governance and data quality
+  ---
+  duration_ms: 332.045917
+  type: 'test'
+  ...
+# Subtest: model queries: deterministic counts from the index; a storey is matched by name or level number in the model, never by an unvalidated alias; models without it are reported, not counted
+ok 23 - model queries: deterministic counts from the index; a storey is matched by name or level number in the model, never by an unvalidated alias; models without it are reported, not counted
+  ---
+  duration_ms: 43.303167
+  type: 'test'
+  ...
+# Subtest: orchestration: lookup budget per round and per question, partial answer (direct lookups) when the model does not finish, investigation summary, paged lookups remembered for "show more"
+ok 24 - orchestration: lookup budget per round and per question, partial answer (direct lookups) when the model does not finish, investigation summary, paged lookups remembered for "show more"
+  ---
+  duration_ms: 257.833292
+  type: 'test'
+  ...
+# Subtest: direct lookup routes the new domains; write requests are refused without catching ordinary questions; "show more" continues a paged list
+ok 25 - direct lookup routes the new domains; write requests are refused without catching ordinary questions; "show more" continues a paged list
+  ---
+  duration_ms: 220.391875
+  type: 'test'
+  ...
+# Subtest: priorities: blocked first by most blockers, then at risk by risks and date; passing activities excluded
+ok 26 - priorities: blocked first by most blockers, then at risk by risks and date; passing activities excluded
+  ---
+  duration_ms: 1.785333
+  type: 'test'
+  ...
+# Subtest: the priority list focuses ACT-105 with its blockers, owner, next action and exposure
+ok 27 - the priority list focuses ACT-105 with its blockers, owner, next action and exposure
+  ---
+  duration_ms: 9.617667
+  type: 'test'
+  ...
+# Subtest: the weekly timeline buckets every look-ahead activity exactly once
+ok 28 - the weekly timeline buckets every look-ahead activity exactly once
+  ---
+  duration_ms: 1.965125
+  type: 'test'
+  ...
+# Subtest: KPI cards show the engine summary with shares
+ok 29 - KPI cards show the engine summary with shares
+  ---
+  duration_ms: 0.397041
+  type: 'test'
+  ...
+# Subtest: status, chain and empty states are escaped and labelled
+ok 30 - status, chain and empty states are escaped and labelled
+  ---
+  duration_ms: 0.365541
+  type: 'test'
+  ...
+# (node:73966) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: units, numbers and identifiers: deterministic, dimension-checked, nothing guessed
+ok 31 - units, numbers and identifiers: deterministic, dimension-checked, nothing guessed
+  ---
+  duration_ms: 2.661666
+  type: 'test'
+  ...
+# Subtest: scenarios A–I: extraction, mapping, validation, matching, comparison and versions on the Harbourview equipment project
+ok 32 - scenarios A–I: extraction, mapping, validation, matching, comparison and versions on the Harbourview equipment project
+  ---
+  duration_ms: 2573.647625
+  type: 'test'
+  ...
+# Subtest: J: schedules without IFC models — register and schedule validation work, model comparison is unavailable
+ok 33 - J: schedules without IFC models — register and schedule validation work, model comparison is unavailable
+  ---
+  duration_ms: 146.3755
+  type: 'test'
+  ...
+# Subtest: negative: AI failure, prompt injection, invalid values, mock endpoint outside mock environments
+ok 34 - negative: AI failure, prompt injection, invalid values, mock endpoint outside mock environments
+  ---
+  duration_ms: 220.703125
+  type: 'test'
+  ...
+# Subtest: classes map to parts; unnamed classes go to the main part
+ok 35 - classes map to parts; unnamed classes go to the main part
+  ---
+  duration_ms: 0.577708
+  type: 'test'
+  ...
+# Subtest: splitting keeps every triangle exactly once and every feature id and GlobalId
+ok 36 - splitting keeps every triangle exactly once and every feature id and GlobalId
+  ---
+  duration_ms: 4.364
+  type: 'test'
+  ...
+# Subtest: CDE state comes from the ISO 19650 folder names
+ok 37 - CDE state comes from the ISO 19650 folder names
+  ---
+  duration_ms: 0.987417
+  type: 'test'
+  ...
+# Subtest: discipline: folder first, then the file-name prefix
+ok 38 - discipline: folder first, then the file-name prefix
+  ---
+  duration_ms: 1.141625
+  type: 'test'
+  ...
+# Subtest: kind is read from the extension and name only
+ok 39 - kind is read from the extension and name only
+  ---
+  duration_ms: 0.359166
+  type: 'test'
+  ...
+# Subtest: other NordicLCA variants are flagged, not silently used
+ok 40 - other NordicLCA variants are flagged, not silently used
+  ---
+  duration_ms: 0.157125
+  type: 'test'
+  ...
+# Subtest: an inventory record is live ACC data and never claims an authorised revision
+ok 41 - an inventory record is live ACC data and never claims an authorised revision
+  ---
+  duration_ms: 0.269208
+  type: 'test'
+  ...
+# Subtest: the crawl walks every folder recursively and records each item with its path
+ok 42 - the crawl walks every folder recursively and records each item with its path
+  ---
+  duration_ms: 1.783708
+  type: 'test'
+  ...
+# Subtest: the folder budget stops the walk and says so
+ok 43 - the folder budget stops the walk and says so
+  ---
+  duration_ms: 0.631125
+  type: 'test'
+  ...
+# Subtest: primary models: found, missing, and an archived copy is not the working model
+ok 44 - primary models: found, missing, and an archived copy is not the working model
+  ---
+  duration_ms: 0.79325
+  type: 'test'
+  ...
+# Subtest: two live copies of a primary model are ambiguous, not guessed
+ok 45 - two live copies of a primary model are ambiguous, not guessed
+  ---
+  duration_ms: 1.051375
+  type: 'test'
+  ...
+# Subtest: summary counts are computed from the records
+ok 46 - summary counts are computed from the records
+  ---
+  duration_ms: 1.3455
+  type: 'test'
+  ...
+# (node:73969) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: DOCX: sections, document codes, tables and paragraphs are located
+ok 47 - DOCX: sections, document codes, tables and paragraphs are located
+  ---
+  duration_ms: 27.559208
+  type: 'test'
+  ...
+# Subtest: tables are recognised by header signature, with synonyms (not by file name)
+ok 48 - tables are recognised by header signature, with synonyms (not by file name)
+  ---
+  duration_ms: 2.04525
+  type: 'test'
+  ...
+# Subtest: AI output is validated: an excerpt not in the cited paragraph is rejected
+ok 49 - AI output is validated: an excerpt not in the cited paragraph is rejected
+  ---
+  duration_ms: 2.16625
+  type: 'test'
+  ...
+# Subtest: Scenario A: the actual HVAC schedule gap resolves to provider, receiver, contact and escalation, with evidence
+ok 50 - Scenario A: the actual HVAC schedule gap resolves to provider, receiver, contact and escalation, with evidence
+  ---
+  duration_ms: 367.445875
+  type: 'test'
+  ...
+# Subtest: contact details are hidden from users without configuration rights
+ok 51 - contact details are hidden from users without configuration rights
+  ---
+  duration_ms: 178.563834
+  type: 'test'
+  ...
+# Subtest: Scenario B and G: a new document version proposes changes; nothing changes until accepted
+ok 52 - Scenario B and G: a new document version proposes changes; nothing changes until accepted
+  ---
+  duration_ms: 350.18225
+  type: 'test'
+  ...
+# Subtest: Scenario C: a new dependency is extracted, validated, and only after confirmation affects readiness
+ok 53 - Scenario C: a new dependency is extracted, validated, and only after confirmation affects readiness
+  ---
+  duration_ms: 294.638916
+  type: 'test'
+  ...
+# Subtest: Scenario D: two documents assigning different responsible roles are a conflict, not a choice
+ok 54 - Scenario D: two documents assigning different responsible roles are a conflict, not a choice
+  ---
+  duration_ms: 36.013084
+  type: 'test'
+  ...
+# Subtest: Scenario E: a role with no assigned person shows "Contact not established", never an invented name
+ok 55 - Scenario E: a role with no assigned person shows "Contact not established", never an invented name
+  ---
+  duration_ms: 66.065333
+  type: 'test'
+  ...
+# Subtest: Scenario F: another project with its own terminology works without Riverside assumptions, and stays isolated
+ok 56 - Scenario F: another project with its own terminology works without Riverside assumptions, and stays isolated
+  ---
+  duration_ms: 75.792625
+  type: 'test'
+  ...
+# (node:73970) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: prepared review: 19 items matched to the AI suggestions; batch decisions keep the audit trail and confirm nothing else
+ok 57 - prepared review: 19 items matched to the AI suggestions; batch decisions keep the audit trail and confirm nothing else
+  ---
+  duration_ms: 450.718708
+  type: 'test'
+  ...
+# Subtest: location aliases: floor differences are proposed, validated per alias, and only then stop being discrepancies
+ok 58 - location aliases: floor differences are proposed, validated per alias, and only then stop being discrepancies
+  ---
+  duration_ms: 250.604958
+  type: 'test'
+  ...
+# Subtest: classification: governance, historical reference, engineering and notes are separated; historical facts are never used
+ok 59 - classification: governance, historical reference, engineering and notes are separated; historical facts are never used
+  ---
+  duration_ms: 39.631083
+  type: 'test'
+  ...
+# Subtest: AI unavailable or failing: deterministic extraction runs, earlier AI suggestions and decisions are kept, status says so
+ok 60 - AI unavailable or failing: deterministic extraction runs, earlier AI suggestions and decisions are kept, status says so
+  ---
+  duration_ms: 94.014667
+  type: 'test'
+  ...
+# Subtest: reporting lines: technical and coordination kept apart; group membership must be established before anything is inherited
+ok 61 - reporting lines: technical and coordination kept apart; group membership must be established before anything is inherited
+  ---
+  duration_ms: 187.531417
+  type: 'test'
+  ...
+# Subtest: permissions: server-side checks; contacts removed from every response; restricted documents hidden; role selector ignored
+ok 62 - permissions: server-side checks; contacts removed from every response; restricted documents hidden; role selector ignored
+  ---
+  duration_ms: 506.929959
+  type: 'test'
+  ...
+# Subtest: document-change demonstration (isolated test project): new person, new dependency and new deadline → proposed changes → validated → resolution and readiness update
+ok 63 - document-change demonstration (isolated test project): new person, new dependency and new deadline → proposed changes → validated → resolution and readiness update
+  ---
+  duration_ms: 366.158375
+  type: 'test'
+  ...
+# Subtest: ACC sync: a governance PDF is downloaded and read; an engineering PDF is listed but never downloaded; unchanged versions are skipped
+ok 64 - ACC sync: a governance PDF is downloaded and read; an engineering PDF is listed but never downloaded; unchanged versions are skipped
+  ---
+  duration_ms: 462.068292
+  type: 'test'
+  ...
+# Subtest: a historical register read after the current documents does not change what they say about a record
+ok 65 - a historical register read after the current documents does not change what they say about a record
+  ---
+  duration_ms: 167.763708
+  type: 'test'
+  ...
+# Subtest: storey elevations are read from IfcBuildingStorey.Elevation and scaled to metres
+ok 66 - storey elevations are read from IfcBuildingStorey.Elevation and scaled to metres
+  ---
+  duration_ms: 3.184625
+  type: 'test'
+  ...
+# Subtest: an element reaches its storey through a space or an assembly; storeys without stated elevation stay null
+ok 67 - an element reaches its storey through a space or an assembly; storeys without stated elevation stay null
+  ---
+  duration_ms: 1.219041
+  type: 'test'
+  ...
+# Subtest: models in one frame are reported aligned, with storeys matched by elevation when names differ
+ok 68 - models in one frame are reported aligned, with storeys matched by elevation when names differ
+  ---
+  duration_ms: 1.88575
+  type: 'test'
+  ...
+# Subtest: a model shifted in plan is reported misaligned, not silently re-centred
+ok 69 - a model shifted in plan is reported misaligned, not silently re-centred
+  ---
+  duration_ms: 0.320125
+  type: 'test'
+  ...
+# Subtest: a model whose storeys sit at other elevations needs review
+ok 70 - a model whose storeys sit at other elevations needs review
+  ---
+  duration_ms: 1.289792
+  type: 'test'
+  ...
+# Subtest: very large coordinates get one shared translation applied to every model
+ok 71 - very large coordinates get one shared translation applied to every model
+  ---
+  duration_ms: 1.402125
+  type: 'test'
+  ...
+# (node:73972) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: all seven roles: 2–5 sidebar items, the specified order and hub tabs; no More, no Administration, no Personal settings in the sidebar
+ok 72 - all seven roles: 2–5 sidebar items, the specified order and hub tabs; no More, no Administration, no Personal settings in the sidebar
+  ---
+  duration_ms: 3.917667
+  type: 'test'
+  ...
+# Subtest: central configuration: every route has a label, icon and screen; hub tabs open real entries and registers
+ok 73 - central configuration: every route has a label, icon and screen; hub tabs open real entries and registers
+  ---
+  duration_ms: 3.889
+  type: 'test'
+  ...
+# Subtest: every Phase 3.1 navigation entry still opens: old deep links go to the right parent workspace and tab
+ok 74 - every Phase 3.1 navigation entry still opens: old deep links go to the right parent workspace and tab
+  ---
+  duration_ms: 7.999666
+  type: 'test'
+  ...
+# Subtest: every capability a role had in its Phase 3.1 sidebar is still reachable: a hub tab, the sidebar, a contextual link or the header
+ok 75 - every capability a role had in its Phase 3.1 sidebar is still reachable: a hub tab, the sidebar, a contextual link or the header
+  ---
+  duration_ms: 0.886125
+  type: 'test'
+  ...
+# Subtest: administration needs server-reported rights (header menu); role preview hides it without changing them; role change resolution
+ok 76 - administration needs server-reported rights (header menu); role preview hides it without changing them; role change resolution
+  ---
+  duration_ms: 3.665542
+  type: 'test'
+  ...
+# Subtest: disciplines and lenses
+ok 77 - disciplines and lenses
+  ---
+  duration_ms: 2.535958
+  type: 'test'
+  ...
+# Subtest: server: administration APIs refuse requests without configuration rights whatever role is claimed; shared screens still answer
+ok 78 - server: administration APIs refuse requests without configuration rights whatever role is claimed; shared screens still answer
+  ---
+  duration_ms: 505.083084
+  type: 'test'
+  ...
+# Subtest: server: ACC discovery and onboarding (Project setup) need configuration rights; the role header changes nothing
+ok 79 - server: ACC discovery and onboarding (Project setup) need configuration rights; the role header changes nothing
+  ---
+  duration_ms: 180.425833
+  type: 'test'
+  ...
+# (node:73973) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Harbourview Clinic is onboarded by configuration: ACC (mock), files, models, federation, schedules with A1010 ids, readiness, organisation
+ok 80 - Harbourview Clinic is onboarded by configuration: ACC (mock), files, models, federation, schedules with A1010 ids, readiness, organisation
+  ---
+  duration_ms: 1287.042667
+  type: 'test'
+  ...
+# Subtest: progressive intelligence: a models-only project gets viewing and alignment, never readiness or responsibilities
+ok 81 - progressive intelligence: a models-only project gets viewing and alignment, never readiness or responsibilities
+  ---
+  duration_ms: 94.248167
+  type: 'test'
+  ...
+# Subtest: isolation: two projects on two (mock) ACC projects with identical GlobalIds and activity ids never mix; permissions are server-side
+ok 82 - isolation: two projects on two (mock) ACC projects with identical GlobalIds and activity ids never mix; permissions are server-side
+  ---
+  duration_ms: 234.053125
+  type: 'test'
+  ...
+# Subtest: the pre-2.4 single ACC mapping is migrated into the demo projects without reconverting; VTT adapters do not crash on other projects
+ok 83 - the pre-2.4 single ACC mapping is migrated into the demo projects without reconverting; VTT adapters do not crash on other projects
+  ---
+  duration_ms: 32.135291
+  type: 'test'
+  ...
+# Subtest: ACC's 403 "API request capacity exceeded" is a capacity error, other 403s are not
+ok 84 - ACC's 403 "API request capacity exceeded" is a capacity error, other 403s are not
+  ---
+  duration_ms: 1.232833
+  type: 'test'
+  ...
+# Subtest: a capacity refusal is waited out and retried
+ok 85 - a capacity refusal is waited out and retried
+  ---
+  duration_ms: 0.594625
+  type: 'test'
+  ...
+# Subtest: after the last backoff it reports RATE_LIMITED, never a permission problem
+ok 86 - after the last backoff it reports RATE_LIMITED, never a permission problem
+  ---
+  duration_ms: 0.288041
+  type: 'test'
+  ...
+# Subtest: other errors pass through untouched and do not block the queue
+ok 87 - other errors pass through untouched and do not block the queue
+  ---
+  duration_ms: 0.157916
+  type: 'test'
+  ...
+# Subtest: requests run one at a time, in order
+ok 88 - requests run one at a time, in order
+  ---
+  duration_ms: 18.399
+  type: 'test'
+  ...
+# (node:73986) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Riverside regression: the original configuration still gives 24 / 16 / 5 / 3 and seven ACT-105 blockers
+ok 89 - Riverside regression: the original configuration still gives 24 / 16 / 5 / 3 and seven ACT-105 blockers
+  ---
+  duration_ms: 456.351084
+  type: 'test'
+  ...
+# Subtest: assessment periods and custom ranges recalculate the population and the KPIs (Northgate)
+ok 90 - assessment periods and custom ranges recalculate the population and the KPIs (Northgate)
+  ---
+  duration_ms: 85.900875
+  type: 'test'
+  ...
+# Subtest: live mode uses the project local date, not the server date
+ok 91 - live mode uses the project local date, not the server date
+  ---
+  duration_ms: 315.386458
+  type: 'test'
+  ...
+# Subtest: filters narrow the population but keep cross-disciplinary dependencies
+ok 92 - filters narrow the population but keep cross-disciplinary dependencies
+  ---
+  duration_ms: 39.842291
+  type: 'test'
+  ...
+# Subtest: configuration changes the applicable rules; every save is a new version
+ok 93 - configuration changes the applicable rules; every save is a new version
+  ---
+  duration_ms: 266.74525
+  type: 'test'
+  ...
+# Subtest: configuration cannot bypass protected requirements, loosen evidence or be changed without rights
+ok 94 - configuration cannot bypass protected requirements, loosen evidence or be changed without rights
+  ---
+  duration_ms: 101.553416
+  type: 'test'
+  ...
+# Subtest: unknown evidence stays unknown, or blocks when the project policy says so; it never passes
+ok 95 - unknown evidence stays unknown, or blocks when the project policy says so; it never passes
+  ---
+  duration_ms: 53.652625
+  type: 'test'
+  ...
+# Subtest: settings and configuration persist across a restart
+ok 96 - settings and configuration persist across a restart
+  ---
+  duration_ms: 32.992625
+  type: 'test'
+  ...
+# Subtest: projects are isolated: records, mappings and ACC files never cross projects
+ok 97 - projects are isolated: records, mappings and ACC files never cross projects
+  ---
+  duration_ms: 282.783458
+  type: 'test'
+  ...
+# Subtest: a store written before projects existed is migrated into its own project
+ok 98 - a store written before projects existed is migrated into its own project
+  ---
+  duration_ms: 19.012917
+  type: 'test'
+  ...
+# Subtest: baseline: 24 activities in the look-ahead, 16 pass, 5 at risk, 3 blocked — computed, not configured
+ok 99 - baseline: 24 activities in the look-ahead, 16 pass, 5 at risk, 3 blocked — computed, not configured
+  ---
+  duration_ms: 23.816958
+  type: 'test'
+  ...
+# Subtest: ACT-105 has exactly the seven direct outstanding prerequisites of the scenario
+ok 100 - ACT-105 has exactly the seven direct outstanding prerequisites of the scenario
+  ---
+  duration_ms: 2.848916
+  type: 'test'
+  ...
+# Subtest: the upstream chain behind DEL-025 is reported, not counted as extra blockers
+ok 101 - the upstream chain behind DEL-025 is reported, not counted as extra blockers
+  ---
+  duration_ms: 2.137917
+  type: 'test'
+  ...
+# Subtest: downstream: the ceiling closure stays exposed while ACT-105 is not ready; no delay in days is invented
+ok 102 - downstream: the ceiling closure stays exposed while ACT-105 is not ready; no delay in days is invented
+  ---
+  duration_ms: 2.492
+  type: 'test'
+  ...
+# Subtest: unknown evidence never passes: a missing record or a missing status makes the activity insufficient evidence
+ok 103 - unknown evidence never passes: a missing record or a missing status makes the activity insufficient evidence
+  ---
+  duration_ms: 4.540917
+  type: 'test'
+  ...
+# Subtest: an activity with no configured checks is not passing
+ok 104 - an activity with no configured checks is not passing
+  ---
+  duration_ms: 3.406792
+  type: 'test'
+  ...
+# Subtest: changing a prerequisite recalculates the affected activities
+ok 105 - changing a prerequisite recalculates the affected activities
+  ---
+  duration_ms: 4.629375
+  type: 'test'
+  ...
+# Subtest: Phase 4 fixture: verified CL-042 closure leaves six blockers; ACT-105 stays blocked and the successor exposed
+ok 106 - Phase 4 fixture: verified CL-042 closure leaves six blockers; ACT-105 stays blocked and the successor exposed
+  ---
+  duration_ms: 1.037875
+  type: 'test'
+  ...
+# Subtest: missing verification evidence prevents closure, whatever the status says
+ok 107 - missing verification evidence prevents closure, whatever the status says
+  ---
+  duration_ms: 3.387875
+  type: 'test'
+  ...
+# Subtest: the baseline CL-042 is synthetic and unverified
+ok 108 - the baseline CL-042 is synthetic and unverified
+  ---
+  duration_ms: 0.407834
+  type: 'test'
+  ...
+# Subtest: the latest ACC version is never authorisation; a review or recorded acceptance is
+ok 109 - the latest ACC version is never authorisation; a review or recorded acceptance is
+  ---
+  duration_ms: 0.54025
+  type: 'test'
+  ...
+# Subtest: the seven role perspectives read the same assessment
+ok 110 - the seven role perspectives read the same assessment
+  ---
+  duration_ms: 1.536084
+  type: 'test'
+  ...
+# (node:73989) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: triangle intersection: crossing counts; touching, coplanar and separated do not
+ok 111 - triangle intersection: crossing counts; touching, coplanar and separated do not
+  ---
+  duration_ms: 0.954291
+  type: 'test'
+  ...
+# Subtest: device schedule: blank values stay blank and rating kinds are never mixed
+ok 112 - device schedule: blank values stay blank and rating kinds are never mixed
+  ---
+  duration_ms: 1.43375
+  type: 'test'
+  ...
+# Subtest: schedule ↔ IFC: only a device code matches; system membership or a generic code needs confirmation
+ok 113 - schedule ↔ IFC: only a device code matches; system membership or a generic code needs confirmation
+  ---
+  duration_ms: 0.339875
+  type: 'test'
+  ...
+# Subtest: model checks on a small model: missing storeys and missing IsExternal fail; allowed-empty does not
+ok 114 - model checks on a small model: missing storeys and missing IsExternal fail; allowed-empty does not
+  ---
+  duration_ms: 5.856042
+  type: 'test'
+  ...
+# Subtest: reconciled references resolve: ACC items, documents and cited pages exist
+ok 115 - reconciled references resolve: ACC items, documents and cited pages exist
+  ---
+  duration_ms: 0.514792
+  type: 'test'
+  ...
+# Subtest: every GlobalId in the reconciled records is in the evidence snapshot with its model and version
+ok 116 - every GlobalId in the reconciled records is in the evidence snapshot with its model and version
+  ---
+  duration_ms: 2.221333
+  type: 'test'
+  ...
+# Subtest: labels are honest: approvals simulated, clashes computed and unreviewed, nothing verified that was not
+ok 117 - labels are honest: approvals simulated, clashes computed and unreviewed, nothing verified that was not
+  ---
+  duration_ms: 0.565666
+  type: 'test'
+  ...
+# Subtest: the engine assesses the reconciled records; Riverside keeps its regression results
+ok 118 - the engine assesses the reconciled records; Riverside keeps its regression results
+  ---
+  duration_ms: 535.197417
+  type: 'test'
+  ...
+# Subtest: evidence and highlights: sources, elements and checks behind a record; issues show both elements
+ok 119 - evidence and highlights: sources, elements and checks behind a record; issues show both elements
+  ---
+  duration_ms: 44.822667
+  type: 'test'
+  ...
+# Subtest: a finding made on an older model version is flagged as potentially stale
+ok 120 - a finding made on an older model version is flagged as potentially stale
+  ---
+  duration_ms: 45.270542
+  type: 'test'
+  ...
+# Subtest: every reconciled GlobalId exists in its referenced model version (local model cache)
+ok 121 - every reconciled GlobalId exists in its referenced model version (local model cache)
+  ---
+  duration_ms: 1339.956333
+  type: 'test'
+  ...
+# Subtest: the model checks reproduce exactly on the actual models (local model cache)
+ok 122 - the model checks reproduce exactly on the actual models (local model cache)
+  ---
+  duration_ms: 969.084709
+  type: 'test'
+  ...
+# (node:73990) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: dates and CSV parse the way registers write them
+ok 123 - dates and CSV parse the way registers write them
+  ---
+  duration_ms: 1.414541
+  type: 'test'
+  ...
+# Subtest: the sample workbooks round-trip: written rows read back and validate
+ok 124 - the sample workbooks round-trip: written rows read back and validate
+  ---
+  duration_ms: 608.084458
+  type: 'test'
+  ...
+# Subtest: validation reports required values, enums, dates, duplicates and missing columns per row
+ok 125 - validation reports required values, enums, dates, duplicates and missing columns per row
+  ---
+  duration_ms: 0.801292
+  type: 'test'
+  ...
+# Subtest: import order resolves references; a mapping to an unknown record is rejected
+ok 126 - import order resolves references; a mapping to an unknown record is rejected
+  ---
+  duration_ms: 349.521583
+  type: 'test'
+  ...
+# Subtest: re-importing a register creates no duplicates; a changed row is an update, not a new record
+ok 127 - re-importing a register creates no duplicates; a changed row is an update, not a new record
+  ---
+  duration_ms: 73.52475
+  type: 'test'
+  ...
+# Subtest: a file for another register is refused; rows with errors need explicit partial import
+ok 128 - a file for another register is refused; rows with errors need explicit partial import
+  ---
+  duration_ms: 69.801125
+  type: 'test'
+  ...
+# Subtest: model mappings resolve real elements and reject anything the model does not contain
+ok 129 - model mappings resolve real elements and reject anything the model does not contain
+  ---
+  duration_ms: 0.450125
+  type: 'test'
+  ...
+# Subtest: proposals match the scenario level through the architecture storey name, then by elevation — never assumed
+ok 130 - proposals match the scenario level through the architecture storey name, then by elevation — never assumed
+  ---
+  duration_ms: 0.92625
+  type: 'test'
+  ...
+# Subtest: the intelligence API: scenario load, assessment, delivery, confirmed mappings and highlight elements
+ok 131 - the intelligence API: scenario load, assessment, delivery, confirmed mappings and highlight elements
+  ---
+  duration_ms: 471.515958
+  type: 'test'
+  ...
+# (node:73991) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: scenarios A–E: extracted from the specification, drafted, mapped, approved, executed with element-level results (one generic engine)
+ok 132 - scenarios A–E: extracted from the specification, drafted, mapped, approved, executed with element-level results (one generic engine)
+  ---
+  duration_ms: 1700.459375
+  type: 'test'
+  ...
+# Subtest: negative cases: zero, units, no applicable elements, unapproved rules, invalid / failing AI, ambiguity, restricted documents, unsupported calculations
+ok 133 - negative cases: zero, units, no applicable elements, unapproved rules, invalid / failing AI, ambiguity, restricted documents, unsupported calculations
+  ---
+  duration_ms: 573.484542
+  type: 'test'
+  ...
+# Subtest: engine: missing vs empty vs not extracted are distinct; units convert; results are deterministic
+ok 134 - engine: missing vs empty vs not extracted are distinct; units convert; results are deterministic
+  ---
+  duration_ms: 0.654041
+  type: 'test'
+  ...
+# Subtest: exactly the seven workbook roles, in order
+ok 135 - exactly the seven workbook roles, in order
+  ---
+  duration_ms: 0.894958
+  type: 'test'
+  ...
+# Subtest: navigation: My Workspace first, six project areas and an Administration group, no development labels; later phases say what they will hold
+ok 136 - navigation: My Workspace first, six project areas and an Administration group, no development labels; later phases say what they will hold
+  ---
+  duration_ms: 0.365792
+  type: 'test'
+  ...
+# Subtest: the Riverside disclosure belongs to its fixture; the product roles carry no scenario identifiers
+ok 137 - the Riverside disclosure belongs to its fixture; the product roles carry no scenario identifiers
+  ---
+  duration_ms: 0.161084
+  type: 'test'
+  ...
+# Subtest: every provenance has a label; missing evidence is unknown, never passed
+ok 138 - every provenance has a label; missing evidence is unknown, never passed
+  ---
+  duration_ms: 0.261084
+  type: 'test'
+  ...
+# (node:73993) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: priority is an ordered list of reasons: blocks an activity > overdue > puts at risk > due in the period > other; ids are stable
+ok 139 - priority is an ordered list of reasons: blocks an activity > overdue > puts at risk > due in the period > other; ids are stable
+  ---
+  duration_ms: 18.663542
+  type: 'test'
+  ...
+# Subtest: dynamic (pure): a resolved finding leaves, a moved deadline re-ranks, the period decides what is "due", a 1-day overdue is singular
+ok 140 - dynamic (pure): a resolved finding leaves, a moved deadline re-ranks, the period decides what is "due", a 1-day overdue is singular
+  ---
+  duration_ms: 2.511666
+  type: 'test'
+  ...
+# Subtest: responsibility: register owner without a contact is reported as such; no person is invented; unknown responsibility stays unknown
+ok 141 - responsibility: register owner without a contact is reported as such; no person is invented; unknown responsibility stays unknown
+  ---
+  duration_ms: 1.479208
+  type: 'test'
+  ...
+# Subtest: personas and disciplines come from the project's own role names; a project mapping overrides the defaults
+ok 142 - personas and disciplines come from the project's own role names; a project mapping overrides the defaults
+  ---
+  duration_ms: 2.025875
+  type: 'test'
+  ...
+# Subtest: KPIs: every count lists the items behind it; empty projects give zeros and an explained empty waiting view
+ok 143 - KPIs: every count lists the items behind it; empty projects give zeros and an explained empty waiting view
+  ---
+  duration_ms: 1.600416
+  type: 'test'
+  ...
+# Subtest: seven perspectives over ONE set of items: an item is identical in every role that shows it; every item has evidence and reasons
+ok 144 - seven perspectives over ONE set of items: an item is identical in every role that shows it; every item has evidence and reasons
+  ---
+  duration_ms: 464.73625
+  type: 'test'
+  ...
+# Subtest: cross-role scenario: the HVAC input is waited for by Electrical, provided by Mechanical, and shown as awaiting confirmation (never a confirmed blocker)
+ok 145 - cross-role scenario: the HVAC input is waited for by Electrical, provided by Mechanical, and shown as awaiting confirmation (never a confirmed blocker)
+  ---
+  duration_ms: 219.593792
+  type: 'test'
+  ...
+# Subtest: dynamic: new person, new deadline and new dependency in document versions change the workspace only after validation
+ok 146 - dynamic: new person, new deadline and new dependency in document versions change the workspace only after validation
+  ---
+  duration_ms: 409.0495
+  type: 'test'
+  ...
+# Subtest: missing contact: a role with no assigned person says so; the draft never invents a recipient
+ok 147 - missing contact: a role with no assigned person says so; the draft never invents a recipient
+  ---
+  duration_ms: 225.86625
+  type: 'test'
+  ...
+# Subtest: drafts: each type has its own recipient and wording, and is a draft only (no send route exists)
+ok 148 - drafts: each type has its own recipient and wording, and is a draft only (no send route exists)
+  ---
+  duration_ms: 196.397791
+  type: 'test'
+  ...
+# Subtest: permissions: the role is a perspective, not a right: remote users get no contacts and cannot edit whatever role or header they send
+ok 149 - permissions: the role is a perspective, not a right: remote users get no contacts and cannot edit whatever role or header they send
+  ---
+  duration_ms: 327.197167
+  type: 'test'
+  ...
+# Subtest: project independence and isolation: another project with its own terminology gets its own workspace; nothing crosses over
+ok 150 - project independence and isolation: another project with its own terminology gets its own workspace; nothing crosses over
+  ---
+  duration_ms: 137.775042
+  type: 'test'
+  ...
+# Subtest: Riverside · VTT: read-only; the look-ahead baseline is unchanged (25 activities: 13 pass, 6 at risk, 4 blocked, 2 insufficient evidence)
+ok 151 - Riverside · VTT: read-only; the look-ahead baseline is unchanged (25 activities: 13 pass, 6 at risk, 4 blocked, 2 insufficient evidence)
+  ---
+  duration_ms: 93.217375
+  type: 'test'
+  ...
+# Subtest: coordination status: geometry and review are separate; "unverified" is never "verified"; a generic Open is not a review
+ok 152 - coordination status: geometry and review are separate; "unverified" is never "verified"; a generic Open is not a review
+  ---
+  duration_ms: 0.361584
+  type: 'test'
+  ...
+# Subtest: an unreviewed finding that gates an activity is "Blocked — review outstanding", not a confirmed clash; readiness is not changed
+ok 153 - an unreviewed finding that gates an activity is "Blocked — review outstanding", not a confirmed clash; readiness is not changed
+  ---
+  duration_ms: 0.1945
+  type: 'test'
+  ...
+# Subtest: dates: a future required date is not "overdue"; a forecast after the need date is "Forecast late"; dates carry their meaning
+ok 154 - dates: a future required date is not "overdue"; a forecast after the need date is "Forecast late"; dates carry their meaning
+  ---
+  duration_ms: 0.182708
+  type: 'test'
+  ...
+# Subtest: titles do not claim what has not happened; the register text stays in the evidence
+ok 155 - titles do not claim what has not happened; the register text stays in the evidence
+  ---
+  duration_ms: 0.130167
+  type: 'test'
+  ...
+# Subtest: evidence currency: a later reconciliation marks records superseded or unverified; superseded records leave the KPIs but stay visible
+ok 156 - evidence currency: a later reconciliation marks records superseded or unverified; superseded records leave the KPIs but stay visible
+  ---
+  duration_ms: 0.6255
+  type: 'test'
+  ...
+# Subtest: registers: project-wide lists by type and discipline; record-type actions (submission vs resubmission); nothing assigned automatically
+ok 157 - registers: project-wide lists by type and discipline; record-type actions (submission vs resubmission); nothing assigned automatically
+  ---
+  duration_ms: 0.175458
+  type: 'test'
+  ...
+# Subtest: role mapping API: suggested → confirmed by an authorised person (with history); unknown roles refused; read-only without rights; isolated per project
+ok 158 - role mapping API: suggested → confirmed by an authorised person (with history); unknown roles refused; read-only without rights; isolated per project
+  ---
+  duration_ms: 185.208125
+  type: 'test'
+  ...
+# Subtest: registers through the API: each navigation register answers for every role, with its own KPIs; unknown register is 404
+ok 159 - registers through the API: each navigation register answers for every role, with its own KPIs; unknown register is 404
+  ---
+  duration_ms: 539.3985
+  type: 'test'
+  ...
+1..159
+# tests 159
+# suites 0
+# pass 159
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6414.869625

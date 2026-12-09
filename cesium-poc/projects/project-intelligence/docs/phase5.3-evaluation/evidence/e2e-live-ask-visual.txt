@@ -1,0 +1,8 @@
+
+Running 4 tests using 1 worker
+
+[1/4] projects/project-intelligence/e2e/askVisual.live.spec.ts:48:1 › Scenario A: model search, floor filter by elevation, property filter, isolate, fly-to the first one, restore — asserted on the viewer
+[2/4] projects/project-intelligence/e2e/askVisual.live.spec.ts:81:1 › Scenario B: coordination finding — both elements by discipline, section cut, isolate, surrounding; review wording
+[3/4] projects/project-intelligence/e2e/askVisual.live.spec.ts:98:1 › Scenario H/J: missing mapping, missing geometry, flight cancellation, stale protection, repeated highlight and clear
+[4/4] projects/project-intelligence/e2e/askVisual.live.spec.ts:148:1 › Scenario I: switching project clears the previous project's visual state; its result sets cannot be reused
+  4 passed (39.2s)

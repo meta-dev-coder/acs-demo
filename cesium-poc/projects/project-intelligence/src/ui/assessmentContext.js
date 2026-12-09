@@ -48,7 +48,7 @@ export function createAssessmentContext(project) {
  * The compact assessment toolbar. `filters` chooses which filters it shows; options come from the server's facets.
  * Calls `ctx.set` / `ctx.setFilter`; the owning view re-reads on `ctx.onChange`.
  */
-export function mountAssessmentToolbar(host, ctx, { filters = FILTER_KEYS } = {}) {
+export function mountAssessmentToolbar(host, ctx, { filters = FILTER_KEYS, more = [], reset = true } = {}) {
   host.classList.add('pi-ctxbar');
   let facets = {}, resolved = null;
   function render() {
@@ -68,8 +68,8 @@ export function mountAssessmentToolbar(host, ctx, { filters = FILTER_KEYS } = {}
         <select data-ctx="period" aria-label="Look-ahead period">${PERIODS.map(p => `<option value="${p.id}" ${s.period === p.id ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</select>
         ${s.period === 'custom' ? `<input type="date" data-ctx="start" value="${esc(s.start ?? resolved?.windowStart ?? '')}" aria-label="From"><span class="pi-muted">–</span><input type="date" data-ctx="end" value="${esc(s.end ?? resolved?.windowEnd ?? '')}" aria-label="To">` : ''}
       </div>
-      ${filters.length ? `<div class="pi-ctx-group pi-ctx-filters" role="group" aria-label="Filters">${icon('filter', 16)}${filters.map(filterSelect).join('')}</div>` : ''}
-      <button type="button" class="pi-btn pi-btn-text pi-btn-sm" data-ctx-reset ${ctx.isDefault() ? 'disabled' : ''} title="Back to the project's default assessment">Reset</button>
+      ${filters.length ? `<div class="pi-ctx-group pi-ctx-filters" role="group" aria-label="Filters">${icon('filter', 16)}${filters.map(filterSelect).join('')}${more.some(k => (facets[k] ?? []).length || s.filters[k]) ? `<details class="pi-ctx-more"${more.some(k => s.filters[k]) ? ' open' : ''}><summary class="pi-btn pi-btn-text pi-btn-sm">More filters${more.filter(k => s.filters[k]).length ? ` (${more.filter(k => s.filters[k]).length})` : ''}</summary><span>${more.map(filterSelect).join('')}</span></details>` : ''}</div>` : ''}
+      ${reset ? `<button type="button" class="pi-btn pi-btn-text pi-btn-sm" data-ctx-reset ${ctx.isDefault() ? 'disabled' : ''} title="Back to the project's default assessment">Reset</button>` : ''}
       <span class="pi-ctx-msg pi-text-bad" role="status"></span>`;
   }
   const onClick = event => {

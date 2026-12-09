@@ -24,7 +24,7 @@ const R = ROLES.map(r => r.id);
 /** As specified (final simplification). */
 const EXPECTED = {
   'project-manager': [['My Workspace', 'Project Overview', 'Construction Readiness', 'Information Delivery'], { readiness: ['Look-ahead', 'Activity Investigation', 'Issues & Risks'], delivery: ['Critical Deliverables', 'Delivery Status', 'Dependencies'] }],
-  'bim-manager': [['My Workspace', 'BIM Quality', 'BIM Coordination', 'Information Delivery', 'Models & Documents'], { 'bim-quality': ['Model Findings', 'Requirements', 'Rule Library', 'Validation Results', 'Run History'], coordination: ['Coordination Findings', 'Issue Resolution'], delivery: ['Model Deliverables', 'Delivery Status'] }],
+  'bim-manager': [['My Workspace', 'BIM Quality', 'BIM Coordination', 'Information Delivery', 'Models & Documents'], { 'bim-quality': ['Findings', 'Requirements', 'Rule Library', 'Current results', 'Run History'], coordination: ['Coordination Findings', 'Issue Resolution'], delivery: ['Model Deliverables', 'Delivery Status'] }],
   'information-manager': [['My Workspace', 'Information Delivery', 'Project Knowledge', 'Models & Documents'], { delivery: ['MIDP / TIDP', 'Information Exchanges', 'Delivery Status'], knowledge: ['Documents', 'Organisation & Responsibilities', 'Dependencies', 'Requirements', 'Validation Queue'] }],
   'bim-coordinator': [['My Workspace', 'BIM Coordination', 'Models & Documents'], { coordination: ['Coordination Findings', 'Issue Resolution', 'Applicable Requirements'] }],
   'document-controller': [['My Workspace', 'Document Management'], { 'document-management': ['Document Register', 'Submissions & Reviews', 'Delivery Deadlines', 'Acknowledgements', 'Versions'] }],

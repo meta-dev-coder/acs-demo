@@ -470,7 +470,11 @@ export function createKnowledgeRoutes({ root, getInventory, accLink, readAccFile
       const start = url.searchParams.get('node');
       const edges = dependencyEdges(st, recs, { modelMappings: store.mappings('model') });
       const nodes = [...new Set(edges.flatMap(e => [e.from, e.to]))].filter(Boolean).sort();
-      if (!start) { sendJson(res, 200, { nodes }); return true; }
+      if (!start) {
+        // ?list=1: the records of the graph with their names (a searchable picker; no owners resolved here)
+        const items = url.searchParams.get('list') ? nodes.filter(id => !String(id).startsWith('IFC')).map(id => { const r = recs.find(x => x.id === id); return { id, kind: r?.kind ?? 'reference', title: r?.title ?? r?.name ?? r?.item ?? null, status: r?.status ?? r?.acceptance ?? null, discipline: r?.discipline ?? null, type: r?.type ?? null }; }) : undefined;
+        sendJson(res, 200, { nodes, ...(items ? { items } : {}) }); return true;
+      }
       const t = traverse(edges, start, { depth: Number(url.searchParams.get('depth') ?? 4) });
       // Each box names the role responsible for (or providing) the record, from usable relationships or the record's own owner field.
       const ownerOf = id => { const res = resolveRecord(st, recs, id); const o = [...res.providers, ...res.responsible].find(x => x.status !== 'rejected'); return o ? { role: o.role, status: o.status } : null; };
@@ -548,5 +552,5 @@ export function createKnowledgeRoutes({ root, getInventory, accLink, readAccFile
 
   /** The validation queue (read-only) for other views, e.g. the role workspaces (Phase 3). Nothing is decided here. */
   const queueOf = (project, store, { full = true } = {}) => { const st = state(store, { full }); return queue(project, st, store.records(), store); };
-  return { handle, derived: store => derivedRecords(state(store), store.records()), blockerContext, sync, processOne, state, redact: redactContacts, queueOf };
+  return { handle, derived: store => derivedRecords(state(store), store.records()), blockerContext, sync, processOne, state, redact: redactContacts, queueOf, draft };
 }

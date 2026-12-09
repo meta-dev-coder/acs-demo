@@ -1,0 +1,159 @@
+{
+ "label": "before",
+ "project": "riverside",
+ "at": "2026-12-08T15:21:38.805Z",
+ "first": {
+  "ms": 14464,
+  "requests": [
+   {
+    "path": "/intel/projects",
+    "ms": 35,
+    "size": 5824
+   },
+   {
+    "path": "/status",
+    "ms": 9,
+    "size": 1675
+   },
+   {
+    "path": "/intel/equipment/documents",
+    "ms": 12,
+    "size": 96
+   },
+   {
+    "path": "/intel/equipment/register",
+    "ms": 13236,
+    "size": 53
+   }
+  ]
+ },
+ "switches": [
+  {
+   "tab": "gaps",
+   "ms": 157,
+   "loadingState": true,
+   "requests": [
+    "/intel/equipment/documents",
+    "/intel/equipment/gaps"
+   ],
+   "serverMs": [
+    "documents 5 ms",
+    "gaps 7 ms"
+   ],
+   "bytes": 190,
+   "viewers": 0
+  },
+  {
+   "tab": "compare",
+   "ms": 542,
+   "loadingState": true,
+   "requests": [
+    "/intel/equipment/documents",
+    "/intel/equipment/comparison",
+    "/models",
+    "/federation",
+    "/models/cache/riverside/9fc0291f704f4665a4f19d9c/index.json",
+    "/models/cache/riverside/2e8699d9544ab65660bc25ae/index.json"
+   ],
+   "serverMs": [
+    "documents 8 ms",
+    "comparison 491 ms"
+   ],
+   "bytes": 508433,
+   "viewers": 1
+  },
+  {
+   "tab": "register",
+   "ms": 1836,
+   "loadingState": true,
+   "requests": [
+    "/models/cache/riverside/2809455f0a4a7b34687bc4cc/index.json",
+    "/intel/equipment/documents",
+    "/intel/equipment/register",
+    "/models/cache/riverside/2e8699d9544ab65660bc25ae/model.glb"
+   ],
+   "serverMs": [
+    "documents 9 ms",
+    "register 1480 ms"
+   ],
+   "bytes": 17096613,
+   "viewers": 0
+  },
+  {
+   "tab": "gaps",
+   "ms": 482,
+   "loadingState": true,
+   "requests": [
+    "/models/cache/riverside/53dae5632808343593dd59fb/index.json",
+    "/intel/equipment/documents",
+    "/intel/equipment/gaps"
+   ],
+   "serverMs": [
+    "documents 72 ms",
+    "gaps 75 ms"
+   ],
+   "bytes": 4333826,
+   "viewers": 0
+  },
+  {
+   "tab": "compare",
+   "ms": 1183,
+   "loadingState": true,
+   "requests": [
+    "/intel/equipment/documents",
+    "/intel/equipment/comparison"
+   ],
+   "serverMs": [
+    "documents 65 ms",
+    "comparison 1050 ms"
+   ],
+   "bytes": 618,
+   "viewers": 1
+  },
+  {
+   "tab": "register",
+   "ms": 1585,
+   "loadingState": true,
+   "requests": [
+    "/models/cache/riverside/2809455f0a4a7b34687bc4cc/model.glb",
+    "/intel/equipment/documents",
+    "/intel/equipment/register"
+   ],
+   "serverMs": [
+    "documents 81 ms",
+    "register 1410 ms"
+   ],
+   "bytes": 57697065,
+   "viewers": 0
+  },
+  {
+   "tab": "compare",
+   "ms": 2335,
+   "loadingState": true,
+   "requests": [
+    "/models/cache/riverside/53dae5632808343593dd59fb/part-main.glb",
+    "/intel/equipment/documents",
+    "/intel/equipment/comparison"
+   ],
+   "serverMs": [
+    "documents 99 ms",
+    "comparison 1808 ms"
+   ],
+   "bytes": 63042803,
+   "viewers": 2
+  }
+ ],
+ "outer": {
+  "toModel": [
+   "/models",
+   "/federation"
+  ],
+  "backToEquipment": {
+   "ms": 1107,
+   "requests": [
+    "/intel/equipment/documents",
+    "/intel/equipment/comparison"
+   ]
+  }
+ }
+}

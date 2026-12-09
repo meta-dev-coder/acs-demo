@@ -1,0 +1,24 @@
+
+Running 20 tests using 1 worker
+
+[1/20] projects/project-intelligence/e2e/projectIntelligence.spec.ts:133:1 › the header shows the active project (selector), the data and ACC chips, the role and the profile; the Overview carries the disclosure
+[2/20] projects/project-intelligence/e2e/projectIntelligence.spec.ts:151:1 › navigation: the Project Manager menus, More, Administration (with rights) and Personal settings; a Seagirt-style rail that remembers its state
+[3/20] projects/project-intelligence/e2e/projectIntelligence.spec.ts:174:1 › overview: KPIs from the engine and ACT-105 first in Needs attention, with blockers, owner, action and exposure
+[4/20] projects/project-intelligence/e2e/projectIntelligence.spec.ts:195:1 › investigation: seven blockers, evidence drawer, upstream chain not counted, exposed successor
+[5/20] projects/project-intelligence/e2e/projectIntelligence.spec.ts:208:1 › look-ahead: table, Gantt and filters
+[6/20] projects/project-intelligence/e2e/projectIntelligence.spec.ts:221:1 › without an Autodesk sign-in the status indicator says so and Connections offers the shared sign-in
+[7/20] projects/project-intelligence/e2e/projectIntelligence.spec.ts:229:1 › capabilities of later phases are not shown as empty screens: a report link opens My Workspace and says when it comes
+[8/20] projects/project-intelligence/e2e/projectIntelligence.spec.ts:239:1 › documents: folder tree, file drawer, unknown authorised revision
+[9/20] projects/project-intelligence/e2e/projectIntelligence.spec.ts:250:1 › models: with nothing converted the viewer says so and the tree offers conversion
+[10/20] projects/project-intelligence/e2e/projectIntelligence.spec.ts:262:1 › assessment toolbar: the period recalculates KPIs, the custom range recalculates the look-ahead, and the choice persists
+[11/20] projects/project-intelligence/e2e/projectIntelligence.spec.ts:293:1 › filters narrow KPIs and keep cross-disciplinary dependencies visible
+[12/20] projects/project-intelligence/e2e/projectIntelligence.spec.ts:310:1 › Riverside keeps its baseline and saved view; nothing about it is shown for the test project
+[13/20] projects/project-intelligence/e2e/projectIntelligence.spec.ts:322:1 › readiness configuration: editable for an administrator, saved as a new version; protected gates cannot be made advisory
+[14/20] projects/project-intelligence/e2e/projectIntelligence.spec.ts:340:1 › without configuration rights the administration screens are neither listed nor opened by URL; nothing is written
+[15/20] projects/project-intelligence/e2e/projectIntelligence.spec.ts:355:1 › role-based navigation: seven roles, 2–5 menus, consolidated tabs, old deep links, role switching
+[16/20] projects/project-intelligence/e2e/projectIntelligence.spec.ts:394:1 › model mapping: the proposal is reviewed (model, storey, element types, count) and saved only on confirmation
+[17/20] projects/project-intelligence/e2e/projectIntelligence.spec.ts:411:1 › personal settings: available without rights; the project can be switched there
+[18/20] projects/project-intelligence/e2e/projectIntelligence.spec.ts:419:1 › settings: switching project opens it with its own name and data
+[19/20] projects/project-intelligence/e2e/projectIntelligence.spec.ts:427:1 › Ask the Twin: header entry point, contextual panel with role/screen starters, structured answer, validated actions, persistence across screens, expand and minimise
+[20/20] projects/project-intelligence/e2e/projectIntelligence.spec.ts:474:1 › Ask the Twin (Phase 5.2): the investigation behind an answer, paged results with "Show more", and a partial-answer label
+  20 passed (52.4s)

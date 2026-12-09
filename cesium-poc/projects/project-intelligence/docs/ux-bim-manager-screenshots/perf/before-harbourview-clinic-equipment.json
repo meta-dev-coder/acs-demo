@@ -1,0 +1,154 @@
+{
+ "label": "before",
+ "project": "harbourview-clinic-equipment",
+ "at": "2026-12-08T15:21:02.192Z",
+ "first": {
+  "ms": 2309,
+  "requests": [
+   {
+    "path": "/intel/projects",
+    "ms": 41,
+    "size": 5824
+   },
+   {
+    "path": "/status",
+    "ms": 17,
+    "size": 1356
+   },
+   {
+    "path": "/intel/equipment/documents",
+    "ms": 24,
+    "size": 5327
+   },
+   {
+    "path": "/intel/equipment/register",
+    "ms": 371,
+    "size": 3341
+   }
+  ]
+ },
+ "switches": [
+  {
+   "tab": "gaps",
+   "ms": 148,
+   "loadingState": true,
+   "requests": [
+    "/intel/equipment/documents",
+    "/intel/equipment/gaps"
+   ],
+   "serverMs": [
+    "documents 8 ms",
+    "gaps 72 ms"
+   ],
+   "bytes": 11824,
+   "viewers": 0
+  },
+  {
+   "tab": "compare",
+   "ms": 296,
+   "loadingState": true,
+   "requests": [
+    "/intel/equipment/documents",
+    "/intel/equipment/comparison",
+    "/models",
+    "/federation",
+    "/models/cache/harbourview-clinic-equipment/beabee79e6c056d8ff437263/index.json",
+    "/models/cache/harbourview-clinic-equipment/beabee79e6c056d8ff437263/model.glb"
+   ],
+   "serverMs": [
+    "documents 8 ms",
+    "comparison 42 ms"
+   ],
+   "bytes": 42091,
+   "viewers": 2
+  },
+  {
+   "tab": "register",
+   "ms": 238,
+   "loadingState": true,
+   "requests": [
+    "/intel/equipment/documents",
+    "/intel/equipment/register"
+   ],
+   "serverMs": [
+    "documents 7 ms",
+    "register 185 ms"
+   ],
+   "bytes": 8668,
+   "viewers": 0
+  },
+  {
+   "tab": "gaps",
+   "ms": 145,
+   "loadingState": true,
+   "requests": [
+    "/intel/equipment/documents",
+    "/intel/equipment/gaps"
+   ],
+   "serverMs": [
+    "documents 9 ms",
+    "gaps 101 ms"
+   ],
+   "bytes": 11824,
+   "viewers": 0
+  },
+  {
+   "tab": "compare",
+   "ms": 177,
+   "loadingState": true,
+   "requests": [
+    "/intel/equipment/documents",
+    "/intel/equipment/comparison"
+   ],
+   "serverMs": [
+    "documents 5 ms",
+    "comparison 29 ms"
+   ],
+   "bytes": 31800,
+   "viewers": 2
+  },
+  {
+   "tab": "register",
+   "ms": 142,
+   "loadingState": true,
+   "requests": [
+    "/intel/equipment/documents",
+    "/intel/equipment/register"
+   ],
+   "serverMs": [
+    "documents 12 ms",
+    "register 101 ms"
+   ],
+   "bytes": 8668,
+   "viewers": 0
+  },
+  {
+   "tab": "compare",
+   "ms": 161,
+   "loadingState": true,
+   "requests": [
+    "/intel/equipment/documents",
+    "/intel/equipment/comparison"
+   ],
+   "serverMs": [
+    "documents 9 ms",
+    "comparison 39 ms"
+   ],
+   "bytes": 31800,
+   "viewers": 2
+  }
+ ],
+ "outer": {
+  "toModel": [
+   "/models",
+   "/federation"
+  ],
+  "backToEquipment": {
+   "ms": 294,
+   "requests": [
+    "/intel/equipment/documents",
+    "/intel/equipment/comparison"
+   ]
+  }
+ }
+}

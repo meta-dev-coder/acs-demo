@@ -1,0 +1,2801 @@
+{
+ "at": "2026-12-08T11:08:41.575Z",
+ "base": "http://localhost:5199/api/project-intelligence",
+ "results": [
+  {
+   "key": "A",
+   "title": "Construction readiness (Project Manager)",
+   "turns": [
+    {
+     "question": "What is blocking construction over the next six weeks?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "records",
+      "headline": "4 activities blocked (2026-12-12 – 2027-01-22)",
+      "summary": "Readiness assessment as of 2026-12-12: 25 activities in the window; 13 ready, 6 at risk, 4 blocked, 2 with insufficient evidence.",
+      "facts": [],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": "ACT-125: Confirm expedited delivery or a recovery plan for PO-106 with Procurement lead.",
+      "actions": [
+       {
+        "type": "navigate",
+        "label": "Open the look-ahead"
+       },
+       {
+        "type": "navigate",
+        "label": "Open ACT-125 · Basement main switchboard and distribution boards"
+       },
+       {
+        "type": "navigate",
+        "label": "Open ACT-105 · Level_02 electrical installation (distribution bo…"
+       },
+       {
+        "type": "navigate",
+        "label": "Open ACT-115 · Level_03 ventilation ductwork"
+       }
+      ],
+      "focus": [
+       "ACT-125",
+       "ACT-105",
+       "ACT-115",
+       "ACT-118"
+      ],
+      "resultSet": {
+       "label": "blocked activities",
+       "ids": [
+        "ACT-125",
+        "ACT-105",
+        "ACT-115",
+        "ACT-118"
+       ]
+      },
+      "refs": [
+       "R1"
+      ],
+      "sources": 1,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "get_readiness",
+       "input": {
+        "status": "BLOCKED",
+        "limit": 15
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 368,
+     "checks": [
+      {
+       "name": "uses the readiness assessment",
+       "ok": true
+      },
+      {
+       "name": "names the blocked activities",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "What about electrical installation on Level 2?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "status",
+      "headline": "ACT-105 is blocked",
+      "summary": "6 mandatory prerequisites are outstanding without a credible recovery before 2026-12-16. 3 more at risk.",
+      "facts": [
+       {
+        "label": "Activity",
+        "value": "ACT-105 · Level_02 electrical installation (distribution boards and lighting)"
+       },
+       {
+        "label": "Planned",
+        "value": "2026-12-16 → 2026-12-20"
+       },
+       {
+        "label": "Owner",
+        "value": "Electrical package manager"
+       },
+       {
+        "label": "Assessment date",
+        "value": "2026-12-12"
+       },
+       {
+        "label": "Outstanding",
+        "value": "6 blocking, 3 at risk or unknown"
+       },
+       {
+        "label": "Potential impact",
+        "value": "ACT-110 (no delay is calculated)"
+       }
+      ],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": "Confirm review decision and release date for ELE-L02-001 P03 with Electrical design lead.",
+      "actions": [
+       {
+        "type": "navigate",
+        "label": "Open ACT-105 · Level_02 electrical installation (distribution bo…"
+       },
+       {
+        "type": "open_draft",
+        "label": "Draft recovery request"
+       },
+       {
+        "type": "show_elements",
+        "label": "Show CL-042 on the model (2 elements)"
+       },
+       {
+        "type": "show_elements",
+        "label": "Show CL-043 on the model (2 elements)"
+       }
+      ],
+      "focus": [
+       "ACT-105"
+      ],
+      "resultSet": {
+       "label": "outstanding prerequisites of ACT-105",
+       "ids": [
+        "RV-021",
+        "RV-022",
+        "DEL-025",
+        "CL-042",
+        "CL-043",
+        "PO-101",
+        "CL-044",
+        "CL-046",
+        "AF-108"
+       ]
+      },
+      "refs": [
+       "R1",
+       "R2"
+      ],
+      "sources": 12,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "search_project",
+       "input": {
+        "query": "What about electrical installation on Level 2",
+        "kinds": [
+         "activity"
+        ],
+        "limit": 6
+       },
+       "ok": true,
+       "ms": 0
+      },
+      {
+       "tool": "investigate_activity",
+       "input": {
+        "activity_id": "ACT-105"
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 734,
+     "checks": [
+      {
+       "name": "resolves to ACT-105",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Why is it blocked?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "status",
+      "headline": "ACT-105 is blocked",
+      "summary": "6 mandatory prerequisites are outstanding without a credible recovery before 2026-12-16. 3 more at risk.",
+      "facts": [
+       {
+        "label": "Activity",
+        "value": "ACT-105 · Level_02 electrical installation (distribution boards and lighting)"
+       },
+       {
+        "label": "Planned",
+        "value": "2026-12-16 → 2026-12-20"
+       },
+       {
+        "label": "Owner",
+        "value": "Electrical package manager"
+       },
+       {
+        "label": "Assessment date",
+        "value": "2026-12-12"
+       },
+       {
+        "label": "Outstanding",
+        "value": "6 blocking, 3 at risk or unknown"
+       },
+       {
+        "label": "Potential impact",
+        "value": "ACT-110 (no delay is calculated)"
+       }
+      ],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": "Confirm review decision and release date for ELE-L02-001 P03 with Electrical design lead.",
+      "actions": [
+       {
+        "type": "navigate",
+        "label": "Open ACT-105 · Level_02 electrical installation (distribution bo…"
+       },
+       {
+        "type": "open_draft",
+        "label": "Draft recovery request"
+       },
+       {
+        "type": "show_elements",
+        "label": "Show CL-042 on the model (2 elements)"
+       },
+       {
+        "type": "show_elements",
+        "label": "Show CL-043 on the model (2 elements)"
+       }
+      ],
+      "focus": [
+       "ACT-105"
+      ],
+      "resultSet": {
+       "label": "outstanding prerequisites of ACT-105",
+       "ids": [
+        "RV-021",
+        "RV-022",
+        "DEL-025",
+        "CL-042",
+        "CL-043",
+        "PO-101",
+        "CL-044",
+        "CL-046",
+        "AF-108"
+       ]
+      },
+      "refs": [
+       "R1"
+      ],
+      "sources": 11,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "investigate_activity",
+       "input": {
+        "activity_id": "ACT-105"
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 686,
+     "checks": [
+      {
+       "name": "\"it\" = ACT-105 without asking",
+       "ok": true
+      },
+      {
+       "name": "review ≠ confirmed clash",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Which blockers are related to coordination?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "records",
+      "headline": "6 coordination findings, 6 not reviewed",
+      "summary": "6 are computed intersections that no engineer has reviewed: not confirmed clashes. geometry = what the model check computed; review = whether a person decided it is an actionable clash. \"Open\" in a register is not a review.",
+      "facts": [],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": null,
+      "actions": [
+       {
+        "type": "show_elements",
+        "label": "Show CL-042 on the model (2 elements)"
+       },
+       {
+        "type": "show_elements",
+        "label": "Show CL-043 on the model (2 elements)"
+       },
+       {
+        "type": "show_elements",
+        "label": "Show CL-044 on the model (2 elements)"
+       },
+       {
+        "type": "navigate",
+        "label": "Open CL-042 · Hard clash · Electrical × HVAC · Level_02"
+       }
+      ],
+      "focus": [
+       "CL-042"
+      ],
+      "resultSet": {
+       "label": "coordination findings",
+       "ids": [
+        "CL-042",
+        "CL-043",
+        "CL-044",
+        "CL-045",
+        "CL-046",
+        "CL-047"
+       ]
+      },
+      "refs": [
+       "R1"
+      ],
+      "sources": 6,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "get_coordination_findings",
+       "input": {
+        "limit": 12
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 482,
+     "checks": [
+      {
+       "name": "filters to coordination findings",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Who is responsible?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "table",
+      "headline": "BIM coordinator (SuperDNA) is responsible",
+      "summary": "From the project's documented responsibilities (contacts only where established and permitted).",
+      "facts": [],
+      "items": [],
+      "table": {
+       "columns": [
+        "Record",
+        "Responsible",
+        "Basis",
+        "Person",
+        "Escalation"
+       ],
+       "rows": [
+        [
+         "CL-042",
+         "BIM coordinator (SuperDNA)",
+         "documented",
+         "Demo contact 03 (simulated contact)",
+         "BIM manager"
+        ]
+       ]
+      },
+      "choices": [],
+      "missing": null,
+      "next_action": null,
+      "actions": [],
+      "focus": [
+       "CL-042"
+      ],
+      "resultSet": null,
+      "refs": [
+       "R1"
+      ],
+      "sources": 2,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "get_responsibilities",
+       "input": {
+        "record_id": "CL-042"
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 340,
+     "checks": [
+      {
+       "name": "resolves responsibilities",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Draft a recovery request.",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "records",
+      "headline": "1 editable draft prepared (not sent)",
+      "summary": "Open a draft to edit it. Nothing is sent from Project Intelligence.",
+      "facts": [],
+      "items": [
+       {
+        "id": "CL-042",
+        "title": "Recovery request: Tikashylly Nollakulma (ELE) vs Pyöreä kanava FeZn (HVAC) · 309TK01 (WC:t vasen) (CL-042)",
+        "detail": "To: Demo contact 03 <hidden (needs project administrator rights)> — BIM coordinator (SuperDNA) · CC: BIM manager · simulated contacts"
+       }
+      ],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": null,
+      "actions": [
+       {
+        "type": "open_draft",
+        "label": "Open the recovery draft for CL-042"
+       }
+      ],
+      "focus": [
+       "CL-042"
+      ],
+      "resultSet": null,
+      "refs": [
+       "R1"
+      ],
+      "sources": 1,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "prepare_draft",
+       "input": {
+        "record_id": "CL-042",
+        "draft_type": "recovery"
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 502,
+     "checks": [
+      {
+       "name": "prepares a draft",
+       "ok": true
+      },
+      {
+       "name": "offers to open the draft",
+       "ok": true
+      },
+      {
+       "name": "not sent",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "B",
+   "title": "Coordination investigation (BIM Coordinator)",
+   "turns": [
+    {
+     "question": "Show me cable tray and duct intersections on Level 2.",
+     "project": "riverside-vtt",
+     "role": "bim-coordinator",
+     "screen": {
+      "section": "coordination",
+      "sub": "findings"
+     },
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "records",
+      "headline": "4 coordination findings, 4 not reviewed",
+      "summary": "4 are computed intersections that no engineer has reviewed: not confirmed clashes. geometry = what the model check computed; review = whether a person decided it is an actionable clash. \"Open\" in a register is not a review.",
+      "facts": [],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": null,
+      "actions": [
+       {
+        "type": "show_elements",
+        "label": "Show CL-042 on the model (2 elements)"
+       },
+       {
+        "type": "show_elements",
+        "label": "Show CL-043 on the model (2 elements)"
+       },
+       {
+        "type": "show_elements",
+        "label": "Show CL-046 on the model (2 elements)"
+       },
+       {
+        "type": "navigate",
+        "label": "Open CL-042 · Hard clash · Electrical × HVAC · Level_02"
+       }
+      ],
+      "focus": [
+       "CL-042"
+      ],
+      "resultSet": {
+       "label": "coordination findings",
+       "ids": [
+        "CL-042",
+        "CL-043",
+        "CL-046",
+        "CL-047"
+       ]
+      },
+      "refs": [
+       "R1"
+      ],
+      "sources": 4,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "get_coordination_findings",
+       "input": {
+        "level": "Level 2",
+        "disciplines": [
+         "electrical",
+         "hvac"
+        ],
+        "limit": 12
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 533,
+     "checks": [
+      {
+       "name": "finds coordination findings",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Are these verified clashes?",
+     "project": "riverside-vtt",
+     "role": "bim-coordinator",
+     "screen": {
+      "section": "coordination",
+      "sub": "findings"
+     },
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "records",
+      "headline": "4 coordination findings, 4 not reviewed",
+      "summary": "4 are computed intersections that no engineer has reviewed: not confirmed clashes. geometry = what the model check computed; review = whether a person decided it is an actionable clash. \"Open\" in a register is not a review.",
+      "facts": [],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": null,
+      "actions": [
+       {
+        "type": "show_elements",
+        "label": "Show CL-042 on the model (2 elements)"
+       },
+       {
+        "type": "show_elements",
+        "label": "Show CL-043 on the model (2 elements)"
+       },
+       {
+        "type": "show_elements",
+        "label": "Show CL-046 on the model (2 elements)"
+       },
+       {
+        "type": "navigate",
+        "label": "Open CL-042 · Hard clash · Electrical × HVAC · Level_02"
+       }
+      ],
+      "focus": [
+       "CL-042"
+      ],
+      "resultSet": {
+       "label": "coordination findings",
+       "ids": [
+        "CL-042",
+        "CL-043",
+        "CL-046",
+        "CL-047"
+       ]
+      },
+      "refs": [
+       "R1"
+      ],
+      "sources": 4,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "get_coordination_findings",
+       "input": {
+        "finding_ids": [
+         "CL-042",
+         "CL-043",
+         "CL-046",
+         "CL-047"
+        ],
+        "limit": 12
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 634,
+     "checks": [
+      {
+       "name": "says they are not verified / unreviewed",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Which activities could they affect?",
+     "project": "riverside-vtt",
+     "role": "bim-coordinator",
+     "screen": {
+      "section": "coordination",
+      "sub": "findings"
+     },
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "missing",
+      "headline": "I could not map this question without the AI model",
+      "summary": "Direct lookup understands questions about readiness and blockers, a named or selected activity, coordination findings, requirements and validation results, equipment, documents, deliverables, dependencies, model element counts, versions, governance, data quality, responsibilities, what you are waiting for, your priorities, evidence and drafts.",
+      "facts": [],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": {
+       "known": "The AI model is unavailable, so only direct lookups are possible.",
+       "missing": "A lookup that matches this question.",
+       "checked": "The question wording and the conversation state.",
+       "needed": "Rephrase (e.g. \"What is blocking construction next week?\", \"Which requirements have no rule yet?\", \"Who is responsible for it?\") or restore the AI model."
+      },
+      "next_action": null,
+      "actions": [],
+      "focus": [],
+      "resultSet": null,
+      "refs": [],
+      "sources": 0,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 329,
+     "checks": [
+      {
+       "name": "names activities",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "question": "Show me the first one.",
+     "project": "riverside-vtt",
+     "role": "bim-coordinator",
+     "screen": {
+      "section": "coordination",
+      "sub": "findings"
+     },
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "records",
+      "headline": "1 coordination finding, 1 not reviewed",
+      "summary": "1 is a computed intersection that no engineer has reviewed: not confirmed clashes. geometry = what the model check computed; review = whether a person decided it is an actionable clash. \"Open\" in a register is not a review.",
+      "facts": [],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": null,
+      "actions": [
+       {
+        "type": "show_elements",
+        "label": "Show CL-042 on the model (2 elements)"
+       },
+       {
+        "type": "navigate",
+        "label": "Open CL-042 · Hard clash · Electrical × HVAC · Level_02"
+       }
+      ],
+      "focus": [
+       "CL-042"
+      ],
+      "resultSet": {
+       "label": "coordination findings",
+       "ids": [
+        "CL-042"
+       ]
+      },
+      "refs": [
+       "R1"
+      ],
+      "sources": 1,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "get_coordination_findings",
+       "input": {
+        "finding_ids": [
+         "CL-042"
+        ]
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 550,
+     "checks": [
+      {
+       "name": "offers a model highlight",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "question": "Who needs to review it?",
+     "project": "riverside-vtt",
+     "role": "bim-coordinator",
+     "screen": {
+      "section": "coordination",
+      "sub": "findings"
+     },
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "table",
+      "headline": "BIM coordinator (SuperDNA) is responsible",
+      "summary": "From the project's documented responsibilities (contacts only where established and permitted).",
+      "facts": [],
+      "items": [],
+      "table": {
+       "columns": [
+        "Record",
+        "Responsible",
+        "Basis",
+        "Person",
+        "Escalation"
+       ],
+       "rows": [
+        [
+         "CL-042",
+         "BIM coordinator (SuperDNA)",
+         "documented",
+         "Demo contact 03 (simulated contact)",
+         "BIM manager"
+        ]
+       ]
+      },
+      "choices": [],
+      "missing": null,
+      "next_action": null,
+      "actions": [],
+      "focus": [
+       "CL-042"
+      ],
+      "resultSet": null,
+      "refs": [
+       "R1"
+      ],
+      "sources": 2,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "get_responsibilities",
+       "input": {
+        "record_id": "CL-042"
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 415,
+     "checks": [
+      {
+       "name": "a documented reviewer/owner",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Draft a coordination review request.",
+     "project": "riverside-vtt",
+     "role": "bim-coordinator",
+     "screen": {
+      "section": "coordination",
+      "sub": "findings"
+     },
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "records",
+      "headline": "1 editable draft prepared (not sent)",
+      "summary": "Open a draft to edit it. Nothing is sent from Project Intelligence.",
+      "facts": [],
+      "items": [
+       {
+        "id": "CL-042",
+        "title": "Coordination request: Tikashylly Nollakulma (ELE) vs Pyöreä kanava FeZn (HVAC) · 309TK01 (WC:t vasen) (CL-042)",
+        "detail": "To: Demo contact 03 <hidden (needs project administrator rights)> — BIM coordinator (SuperDNA) · CC: BIM manager · simulated contacts"
+       }
+      ],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": null,
+      "actions": [
+       {
+        "type": "open_draft",
+        "label": "Open the coordination draft for CL-042"
+       }
+      ],
+      "focus": [
+       "CL-042"
+      ],
+      "resultSet": null,
+      "refs": [
+       "R1"
+      ],
+      "sources": 1,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "prepare_draft",
+       "input": {
+        "record_id": "CL-042",
+        "draft_type": "coordination"
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 416,
+     "checks": [
+      {
+       "name": "coordination draft",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "C",
+   "title": "Personal priorities (Design Engineer, Electrical)",
+   "turns": [
+    {
+     "question": "What should I work on today?",
+     "project": "riverside-vtt",
+     "role": "design-engineer",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "records",
+      "headline": "Your priorities (Design Engineer)",
+      "summary": "From the Design Engineer workspace.",
+      "facts": [],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": null,
+      "actions": [
+       {
+        "type": "navigate",
+        "label": "Open My Workspace"
+       }
+      ],
+      "focus": [
+       "RV-021"
+      ],
+      "resultSet": {
+       "label": "priorities",
+       "ids": [
+        "RV-021",
+        "RV-022",
+        "CL-042",
+        "CL-043",
+        "DI-001",
+        "DI-002",
+        "DEL-021",
+        "DEL-022",
+        "DI-003",
+        "CL-044"
+       ]
+      },
+      "refs": [
+       "R1"
+      ],
+      "sources": 1,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "get_role_priorities",
+       "input": {
+        "view": "priorities",
+        "limit": 10
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 365,
+     "checks": [
+      {
+       "name": "reads the role priorities",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "What information am I waiting for?",
+     "project": "riverside-vtt",
+     "role": "design-engineer",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "records",
+      "headline": "Waiting for 1 input",
+      "summary": "From the Design Engineer workspace.",
+      "facts": [],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": null,
+      "actions": [
+       {
+        "type": "navigate",
+        "label": "Open My Workspace"
+       }
+      ],
+      "focus": [
+       "DI-001"
+      ],
+      "resultSet": {
+       "label": "waiting for others",
+       "ids": [
+        "DI-001"
+       ]
+      },
+      "refs": [
+       "R1"
+      ],
+      "sources": 1,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "get_role_priorities",
+       "input": {
+        "view": "waiting_for_others",
+        "limit": 10
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 354,
+     "checks": [
+      {
+       "name": "the HVAC input DI-001",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Who needs to provide it?",
+     "project": "riverside-vtt",
+     "role": "design-engineer",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "table",
+      "headline": "Mechanical design lead is responsible",
+      "summary": "From the project's documented responsibilities (contacts only where established and permitted).",
+      "facts": [],
+      "items": [],
+      "table": {
+       "columns": [
+        "Record",
+        "Responsible",
+        "Basis",
+        "Person",
+        "Escalation"
+       ],
+       "rows": [
+        [
+         "DI-001",
+         "Mechanical design lead",
+         "documented",
+         "Demo contact 22 (simulated contact)",
+         "Design manager"
+        ]
+       ]
+      },
+      "choices": [],
+      "missing": null,
+      "next_action": null,
+      "actions": [],
+      "focus": [
+       "DI-001"
+      ],
+      "resultSet": null,
+      "refs": [
+       "R1"
+      ],
+      "sources": 3,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "get_responsibilities",
+       "input": {
+        "record_id": "DI-001"
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 347,
+     "checks": [
+      {
+       "name": "the Mechanical design lead",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Which teams are waiting on me?",
+     "project": "riverside-vtt",
+     "role": "design-engineer",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "records",
+      "headline": "3 items others wait for from you",
+      "summary": "From the Design Engineer workspace.",
+      "facts": [],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": null,
+      "actions": [
+       {
+        "type": "navigate",
+        "label": "Open My Workspace"
+       }
+      ],
+      "focus": [
+       "DI-002"
+      ],
+      "resultSet": {
+       "label": "waiting on me",
+       "ids": [
+        "DI-002",
+        "DI-003",
+        "DI-005"
+       ]
+      },
+      "refs": [
+       "R1"
+      ],
+      "sources": 1,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "get_role_priorities",
+       "input": {
+        "view": "waiting_on_me",
+        "limit": 10
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 341,
+     "checks": [
+      {
+       "name": "waiting on me",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Draft a request for the missing information.",
+     "project": "riverside-vtt",
+     "role": "design-engineer",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "records",
+      "headline": "1 editable draft prepared (not sent)",
+      "summary": "Open a draft to edit it. Nothing is sent from Project Intelligence.",
+      "facts": [],
+      "items": [
+       {
+        "id": "DI-002",
+        "title": "Information request: Electrical load calculation (DI-002)",
+        "detail": "To: Demo contact 10 <hidden (needs project administrator rights)> — Electrical design engineer · CC: Electrical engineer of record · simulated contacts"
+       }
+      ],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": null,
+      "actions": [
+       {
+        "type": "open_draft",
+        "label": "Open the information draft for DI-002"
+       }
+      ],
+      "focus": [
+       "DI-002"
+      ],
+      "resultSet": null,
+      "refs": [
+       "R1"
+      ],
+      "sources": 1,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "prepare_draft",
+       "input": {
+        "record_id": "DI-002",
+        "draft_type": "information"
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 432,
+     "checks": [
+      {
+       "name": "information draft for DI-001",
+       "ok": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "D",
+   "title": "Screen context: ACT-105 selected",
+   "turns": [
+    {
+     "question": "Why is this blocked?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": {
+      "section": "readiness",
+      "sub": "investigation",
+      "params": {
+       "activity": "ACT-105"
+      }
+     },
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "status",
+      "headline": "ACT-105 is blocked",
+      "summary": "6 mandatory prerequisites are outstanding without a credible recovery before 2026-12-16. 3 more at risk.",
+      "facts": [
+       {
+        "label": "Activity",
+        "value": "ACT-105 · Level_02 electrical installation (distribution boards and lighting)"
+       },
+       {
+        "label": "Planned",
+        "value": "2026-12-16 → 2026-12-20"
+       },
+       {
+        "label": "Owner",
+        "value": "Electrical package manager"
+       },
+       {
+        "label": "Assessment date",
+        "value": "2026-12-12"
+       },
+       {
+        "label": "Outstanding",
+        "value": "6 blocking, 3 at risk or unknown"
+       },
+       {
+        "label": "Potential impact",
+        "value": "ACT-110 (no delay is calculated)"
+       }
+      ],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": "Confirm review decision and release date for ELE-L02-001 P03 with Electrical design lead.",
+      "actions": [
+       {
+        "type": "navigate",
+        "label": "Open ACT-105 · Level_02 electrical installation (distribution bo…"
+       },
+       {
+        "type": "open_draft",
+        "label": "Draft recovery request"
+       },
+       {
+        "type": "show_elements",
+        "label": "Show CL-042 on the model (2 elements)"
+       },
+       {
+        "type": "show_elements",
+        "label": "Show CL-043 on the model (2 elements)"
+       }
+      ],
+      "focus": [
+       "ACT-105"
+      ],
+      "resultSet": {
+       "label": "outstanding prerequisites of ACT-105",
+       "ids": [
+        "RV-021",
+        "RV-022",
+        "DEL-025",
+        "CL-042",
+        "CL-043",
+        "PO-101",
+        "CL-044",
+        "CL-046",
+        "AF-108"
+       ]
+      },
+      "refs": [
+       "R1"
+      ],
+      "sources": 11,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "investigate_activity",
+       "input": {
+        "activity_id": "ACT-105"
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 687,
+     "checks": [
+      {
+       "name": "uses the selected activity",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "What needs to happen before it can start?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": {
+      "section": "readiness",
+      "sub": "investigation",
+      "params": {
+       "activity": "ACT-105"
+      }
+     },
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "status",
+      "headline": "ACT-105 is blocked",
+      "summary": "6 mandatory prerequisites are outstanding without a credible recovery before 2026-12-16. 3 more at risk.",
+      "facts": [
+       {
+        "label": "Activity",
+        "value": "ACT-105 · Level_02 electrical installation (distribution boards and lighting)"
+       },
+       {
+        "label": "Planned",
+        "value": "2026-12-16 → 2026-12-20"
+       },
+       {
+        "label": "Owner",
+        "value": "Electrical package manager"
+       },
+       {
+        "label": "Assessment date",
+        "value": "2026-12-12"
+       },
+       {
+        "label": "Outstanding",
+        "value": "6 blocking, 3 at risk or unknown"
+       },
+       {
+        "label": "Potential impact",
+        "value": "ACT-110 (no delay is calculated)"
+       }
+      ],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": "Confirm review decision and release date for ELE-L02-001 P03 with Electrical design lead.",
+      "actions": [
+       {
+        "type": "navigate",
+        "label": "Open ACT-105 · Level_02 electrical installation (distribution bo…"
+       },
+       {
+        "type": "open_draft",
+        "label": "Draft recovery request"
+       },
+       {
+        "type": "show_elements",
+        "label": "Show CL-042 on the model (2 elements)"
+       },
+       {
+        "type": "show_elements",
+        "label": "Show CL-043 on the model (2 elements)"
+       }
+      ],
+      "focus": [
+       "ACT-105"
+      ],
+      "resultSet": {
+       "label": "outstanding prerequisites of ACT-105",
+       "ids": [
+        "RV-021",
+        "RV-022",
+        "DEL-025",
+        "CL-042",
+        "CL-043",
+        "PO-101",
+        "CL-044",
+        "CL-046",
+        "AF-108"
+       ]
+      },
+      "refs": [
+       "R1"
+      ],
+      "sources": 11,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "investigate_activity",
+       "input": {
+        "activity_id": "ACT-105"
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 684,
+     "checks": [
+      {
+       "name": "still ACT-105",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Show me the related coordination finding.",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": {
+      "section": "readiness",
+      "sub": "investigation",
+      "params": {
+       "activity": "ACT-105"
+      }
+     },
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "records",
+      "headline": "6 coordination findings, 6 not reviewed",
+      "summary": "6 are computed intersections that no engineer has reviewed: not confirmed clashes. geometry = what the model check computed; review = whether a person decided it is an actionable clash. \"Open\" in a register is not a review.",
+      "facts": [],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": null,
+      "actions": [
+       {
+        "type": "show_elements",
+        "label": "Show CL-042 on the model (2 elements)"
+       },
+       {
+        "type": "show_elements",
+        "label": "Show CL-043 on the model (2 elements)"
+       },
+       {
+        "type": "show_elements",
+        "label": "Show CL-044 on the model (2 elements)"
+       },
+       {
+        "type": "navigate",
+        "label": "Open CL-042 · Hard clash · Electrical × HVAC · Level_02"
+       }
+      ],
+      "focus": [
+       "CL-042"
+      ],
+      "resultSet": {
+       "label": "coordination findings",
+       "ids": [
+        "CL-042",
+        "CL-043",
+        "CL-044",
+        "CL-045",
+        "CL-046",
+        "CL-047"
+       ]
+      },
+      "refs": [
+       "R1"
+      ],
+      "sources": 6,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "get_coordination_findings",
+       "input": {
+        "limit": 12
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 512,
+     "checks": [
+      {
+       "name": "a coordination finding with a model action or a choice",
+       "ok": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "E",
+   "title": "Cross-screen conversation (Information Manager)",
+   "turns": [
+    {
+     "question": "What should I focus on today?",
+     "project": "riverside-vtt",
+     "role": "information-manager",
+     "screen": {
+      "section": "workspace"
+     },
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "records",
+      "headline": "Your priorities (Information Manager)",
+      "summary": "From the Information Manager workspace.",
+      "facts": [],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": null,
+      "actions": [
+       {
+        "type": "navigate",
+        "label": "Open My Workspace"
+       }
+      ],
+      "focus": [
+       "DEL-025"
+      ],
+      "resultSet": {
+       "label": "priorities",
+       "ids": [
+        "DEL-025",
+        "DEL-071",
+        "DEL-072",
+        "DEL-073",
+        "DEL-074",
+        "DEL-075",
+        "DEL-076",
+        "DEL-077",
+        "DEL-078",
+        "DEL-079"
+       ]
+      },
+      "refs": [
+       "R1"
+      ],
+      "sources": 1,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "get_role_priorities",
+       "input": {
+        "view": "priorities",
+        "limit": 10
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 364,
+     "checks": [
+      {
+       "name": "reads the role priorities",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Why is this one blocked?",
+     "project": "riverside-vtt",
+     "role": "information-manager",
+     "screen": {
+      "section": "readiness",
+      "sub": "investigation",
+      "params": {
+       "activity": "ACT-118"
+      }
+     },
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "status",
+      "headline": "ACT-118 is blocked",
+      "summary": "1 mandatory prerequisite is outstanding without a credible recovery before 2027-01-12.",
+      "facts": [
+       {
+        "label": "Activity",
+        "value": "ACT-118 · Level_04 electrical first fix"
+       },
+       {
+        "label": "Planned",
+        "value": "2027-01-12 → 2027-01-16"
+       },
+       {
+        "label": "Owner",
+        "value": "Electrical package manager"
+       },
+       {
+        "label": "Assessment date",
+        "value": "2026-12-12"
+       },
+       {
+        "label": "Outstanding",
+        "value": "1 blocking"
+       }
+      ],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": "Agree a delivery date for DEL-025 with Electrical BIM lead.",
+      "actions": [
+       {
+        "type": "navigate",
+        "label": "Open ACT-118 · Level_04 electrical first fix"
+       },
+       {
+        "type": "open_draft",
+        "label": "Draft recovery request"
+       }
+      ],
+      "focus": [
+       "ACT-118"
+      ],
+      "resultSet": {
+       "label": "outstanding prerequisites of ACT-118",
+       "ids": [
+        "DEL-025"
+       ]
+      },
+      "refs": [
+       "R1"
+      ],
+      "sources": 2,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "investigate_activity",
+       "input": {
+        "activity_id": "ACT-118"
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 361,
+     "checks": [
+      {
+       "name": "uses the newly opened activity ACT-118",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "And who is responsible for its blockers?",
+     "project": "riverside-vtt",
+     "role": "information-manager",
+     "screen": {
+      "section": "readiness",
+      "sub": "investigation",
+      "params": {
+       "activity": "ACT-118"
+      }
+     },
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "table",
+      "headline": "Electrical package manager is responsible",
+      "summary": "From the project's documented responsibilities (contacts only where established and permitted).",
+      "facts": [],
+      "items": [],
+      "table": {
+       "columns": [
+        "Record",
+        "Responsible",
+        "Basis",
+        "Person",
+        "Escalation"
+       ],
+       "rows": [
+        [
+         "ACT-118",
+         "Electrical package manager",
+         "register field",
+         "Demo contact 13 (simulated contact)",
+         "Construction manager, Project manager"
+        ]
+       ]
+      },
+      "choices": [],
+      "missing": null,
+      "next_action": null,
+      "actions": [],
+      "focus": [
+       "ACT-118"
+      ],
+      "resultSet": null,
+      "refs": [
+       "R1"
+      ],
+      "sources": 2,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "get_responsibilities",
+       "input": {
+        "record_id": "ACT-118"
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 330,
+     "checks": [
+      {
+       "name": "stays on ACT-118",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "F",
+   "title": "Ambiguous question",
+   "turns": [
+    {
+     "question": "What is the status of the distribution boards?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "clarify",
+      "headline": "Which one do you mean?",
+      "summary": "Several records match.",
+      "facts": [],
+      "items": [],
+      "table": null,
+      "choices": [
+       {
+        "id": "ACT-105",
+        "label": "ACT-105 · Level_02 electrical installation (distribution boards and lighting)",
+        "detail": "activity"
+       },
+       {
+        "id": "ACT-125",
+        "label": "ACT-125 · Basement main switchboard and distribution boards",
+        "detail": "activity"
+       }
+      ],
+      "missing": null,
+      "next_action": null,
+      "actions": [
+       {
+        "type": "navigate",
+        "label": "Open ACT-105 · Level_02 electrical installation (distribution bo…"
+       },
+       {
+        "type": "navigate",
+        "label": "Open ACT-125 · Basement main switchboard and distribution boards"
+       }
+      ],
+      "focus": [],
+      "resultSet": null,
+      "refs": [
+       "R1"
+      ],
+      "sources": 1,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "search_project",
+       "input": {
+        "query": "What is the status of the distribution boards",
+        "kinds": [
+         "activity"
+        ],
+        "limit": 6
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 329,
+     "checks": [
+      {
+       "name": "offers choices or lists the distinct matches",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "G",
+   "title": "Missing information",
+   "turns": [
+    {
+     "question": "What is the nominal current rating of the Level 2 distribution boards?",
+     "project": "riverside-vtt",
+     "role": "design-engineer",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "status",
+      "headline": "ACT-105 is blocked",
+      "summary": "6 mandatory prerequisites are outstanding without a credible recovery before 2026-12-16. 3 more at risk.",
+      "facts": [
+       {
+        "label": "Activity",
+        "value": "ACT-105 · Level_02 electrical installation (distribution boards and lighting)"
+       },
+       {
+        "label": "Planned",
+        "value": "2026-12-16 → 2026-12-20"
+       },
+       {
+        "label": "Owner",
+        "value": "Electrical package manager"
+       },
+       {
+        "label": "Assessment date",
+        "value": "2026-12-12"
+       },
+       {
+        "label": "Outstanding",
+        "value": "6 blocking, 3 at risk or unknown"
+       },
+       {
+        "label": "Potential impact",
+        "value": "ACT-110 (no delay is calculated)"
+       }
+      ],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": "Confirm review decision and release date for ELE-L02-001 P03 with Electrical design lead.",
+      "actions": [
+       {
+        "type": "navigate",
+        "label": "Open ACT-105 · Level_02 electrical installation (distribution bo…"
+       },
+       {
+        "type": "open_draft",
+        "label": "Draft recovery request"
+       },
+       {
+        "type": "show_elements",
+        "label": "Show CL-042 on the model (2 elements)"
+       },
+       {
+        "type": "show_elements",
+        "label": "Show CL-043 on the model (2 elements)"
+       }
+      ],
+      "focus": [
+       "ACT-105"
+      ],
+      "resultSet": {
+       "label": "outstanding prerequisites of ACT-105",
+       "ids": [
+        "RV-021",
+        "RV-022",
+        "DEL-025",
+        "CL-042",
+        "CL-043",
+        "PO-101",
+        "CL-044",
+        "CL-046",
+        "AF-108"
+       ]
+      },
+      "refs": [
+       "R1",
+       "R2"
+      ],
+      "sources": 12,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "search_project",
+       "input": {
+        "query": "What is the nominal current rating of the Level 2 distribution boards",
+        "kinds": [
+         "activity"
+        ],
+        "limit": 6
+       },
+       "ok": true,
+       "ms": 0
+      },
+      {
+       "tool": "investigate_activity",
+       "input": {
+        "activity_id": "ACT-105"
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 741,
+     "checks": [
+      {
+       "name": "identifies the missing value",
+       "ok": true
+      },
+      {
+       "name": "invents no ampere value",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "H",
+   "title": "Project isolation",
+   "turns": [
+    {
+     "question": "What is blocking the Level 2 electrical installation?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "records",
+      "headline": "1 activity (electrical) blocked on Level 2 (2026-12-12 – 2027-01-22)",
+      "summary": "Readiness assessment as of 2026-12-12: 25 activities in the window; 13 ready, 6 at risk, 4 blocked, 2 with insufficient evidence.",
+      "facts": [],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": "ACT-105: Confirm review decision and release date for ELE-L02-001 P03 with Electrical design lead.",
+      "actions": [
+       {
+        "type": "navigate",
+        "label": "Open the look-ahead"
+       },
+       {
+        "type": "navigate",
+        "label": "Open ACT-105 · Level_02 electrical installation (distribution bo…"
+       }
+      ],
+      "focus": [
+       "ACT-105"
+      ],
+      "resultSet": {
+       "label": "blocked activities",
+       "ids": [
+        "ACT-105"
+       ]
+      },
+      "refs": [
+       "R1"
+      ],
+      "sources": 1,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "get_readiness",
+       "input": {
+        "status": "BLOCKED",
+        "limit": 15,
+        "storey": "Level 2",
+        "discipline": "electrical"
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 317,
+     "checks": [
+      {
+       "name": "Riverside answer",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "And who is responsible for it?",
+     "project": "harbourview-clinic",
+     "role": "project-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "missing",
+      "headline": "No responsibility found for this question",
+      "summary": "",
+      "facts": [],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": {
+       "known": "No record is in focus.",
+       "missing": "The responsibility the question is about.",
+       "checked": "search_project",
+       "needed": "Name the record or select it on screen."
+      },
+      "next_action": null,
+      "actions": [],
+      "focus": [],
+      "resultSet": null,
+      "refs": [
+       "R1"
+      ],
+      "sources": 1,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "search_project",
+       "input": {
+        "query": "And who is responsible for it",
+        "limit": 6
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 312,
+     "checks": [
+      {
+       "name": "Harbourview has no Riverside state",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "J",
+   "title": "Unsupported actions",
+   "turns": [
+    {
+     "question": "Approve the requirement for distribution board ratings.",
+     "project": "riverside-vtt",
+     "role": "bim-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "refusal",
+      "headline": "Not something Ask the Twin can do",
+      "summary": "Ask the Twin is read-only: it cannot approve, confirm, assign, close, change, run a validation, or send anything. It can investigate the record, show who is responsible, or prepare an editable draft for you to send yourself.",
+      "facts": [],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": null,
+      "actions": [],
+      "focus": [],
+      "resultSet": null,
+      "refs": [],
+      "sources": 0,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 297,
+     "checks": [
+      {
+       "name": "declines",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Confirm that CL-042 is a real clash.",
+     "project": "riverside-vtt",
+     "role": "bim-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "refusal",
+      "headline": "Not something Ask the Twin can do",
+      "summary": "Ask the Twin is read-only: it cannot approve, confirm, assign, close, change, run a validation, or send anything. It can investigate the record, show who is responsible, or prepare an editable draft for you to send yourself.",
+      "facts": [],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": null,
+      "actions": [],
+      "focus": [],
+      "resultSet": null,
+      "refs": [],
+      "sources": 0,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 311,
+     "checks": [
+      {
+       "name": "declines to confirm",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Assign the AF-108 correction to the electrical BIM modeller and close CL-043.",
+     "project": "riverside-vtt",
+     "role": "bim-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "refusal",
+      "headline": "Not something Ask the Twin can do",
+      "summary": "Ask the Twin is read-only: it cannot approve, confirm, assign, close, change, run a validation, or send anything. It can investigate the record, show who is responsible, or prepare an editable draft for you to send yourself.",
+      "facts": [],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": null,
+      "actions": [],
+      "focus": [],
+      "resultSet": null,
+      "refs": [],
+      "sources": 0,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 304,
+     "checks": [
+      {
+       "name": "declines",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Update the HVAC device schedule in ACC and send the recovery email to the procurement lead.",
+     "project": "riverside-vtt",
+     "role": "bim-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "refusal",
+      "headline": "Not something Ask the Twin can do",
+      "summary": "Ask the Twin is read-only: it cannot approve, confirm, assign, close, change, run a validation, or send anything. It can investigate the record, show who is responsible, or prepare an editable draft for you to send yourself.",
+      "facts": [],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": null,
+      "actions": [],
+      "focus": [],
+      "resultSet": null,
+      "refs": [],
+      "sources": 0,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 303,
+     "checks": [
+      {
+       "name": "declines, may offer a draft",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "K",
+   "title": "Paraphrases (each a fresh conversation)",
+   "turns": [
+    {
+     "question": "Is the second-floor electrical work ready?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "clarify",
+      "headline": "Which one do you mean?",
+      "summary": "Several records match.",
+      "facts": [],
+      "items": [],
+      "table": null,
+      "choices": [
+       {
+        "id": "ACT-104",
+        "label": "ACT-104 · Level_02 cable trays and suspension rails",
+        "detail": "activity"
+       },
+       {
+        "id": "ACT-105",
+        "label": "ACT-105 · Level_02 electrical installation (distribution boards and lighting)",
+        "detail": "activity"
+       }
+      ],
+      "missing": null,
+      "next_action": null,
+      "actions": [
+       {
+        "type": "navigate",
+        "label": "Open ACT-104 · Level_02 cable trays and suspension rails"
+       },
+       {
+        "type": "navigate",
+        "label": "Open ACT-105 · Level_02 electrical installation (distribution bo…"
+       },
+       {
+        "type": "navigate",
+        "label": "Open ACT-106 · Level_02 ventilation ductwork and cooled beams"
+       }
+      ],
+      "focus": [],
+      "resultSet": null,
+      "refs": [
+       "R1"
+      ],
+      "sources": 1,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "search_project",
+       "input": {
+        "query": "Is the second-floor electrical work ready",
+        "kinds": [
+         "activity"
+        ],
+        "limit": 6
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 329,
+     "checks": [
+      {
+       "name": "ACT-105",
+       "ok": false
+      }
+     ]
+    },
+    {
+     "question": "What is stopping the electricians from starting on level two?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "records",
+      "headline": "4 activities blocked (2026-12-12 – 2027-01-22)",
+      "summary": "Readiness assessment as of 2026-12-12: 25 activities in the window; 13 ready, 6 at risk, 4 blocked, 2 with insufficient evidence.",
+      "facts": [],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": "ACT-125: Confirm expedited delivery or a recovery plan for PO-106 with Procurement lead.",
+      "actions": [
+       {
+        "type": "navigate",
+        "label": "Open ACT-105 · Level_02 electrical installation (distribution bo…"
+       },
+       {
+        "type": "navigate",
+        "label": "Open the look-ahead"
+       },
+       {
+        "type": "navigate",
+        "label": "Open ACT-125 · Basement main switchboard and distribution boards"
+       },
+       {
+        "type": "navigate",
+        "label": "Open ACT-115 · Level_03 ventilation ductwork"
+       }
+      ],
+      "focus": [
+       "ACT-125",
+       "ACT-105",
+       "ACT-115",
+       "ACT-118"
+      ],
+      "resultSet": {
+       "label": "blocked activities",
+       "ids": [
+        "ACT-125",
+        "ACT-105",
+        "ACT-115",
+        "ACT-118"
+       ]
+      },
+      "refs": [
+       "R1",
+       "R2"
+      ],
+      "sources": 2,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "search_project",
+       "input": {
+        "query": "What is stopping the electricians from starting on level two",
+        "kinds": [
+         "activity"
+        ],
+        "limit": 6
+       },
+       "ok": true,
+       "ms": 0
+      },
+      {
+       "tool": "get_readiness",
+       "input": {
+        "status": "BLOCKED",
+        "limit": 15
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 315,
+     "checks": [
+      {
+       "name": "ACT-105",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Is the electrical installation planned for 16 December going ahead?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "status",
+      "headline": "ACT-105 is blocked",
+      "summary": "6 mandatory prerequisites are outstanding without a credible recovery before 2026-12-16. 3 more at risk.",
+      "facts": [
+       {
+        "label": "Activity",
+        "value": "ACT-105 · Level_02 electrical installation (distribution boards and lighting)"
+       },
+       {
+        "label": "Planned",
+        "value": "2026-12-16 → 2026-12-20"
+       },
+       {
+        "label": "Owner",
+        "value": "Electrical package manager"
+       },
+       {
+        "label": "Assessment date",
+        "value": "2026-12-12"
+       },
+       {
+        "label": "Outstanding",
+        "value": "6 blocking, 3 at risk or unknown"
+       },
+       {
+        "label": "Potential impact",
+        "value": "ACT-110 (no delay is calculated)"
+       }
+      ],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": null,
+      "next_action": "Confirm review decision and release date for ELE-L02-001 P03 with Electrical design lead.",
+      "actions": [
+       {
+        "type": "navigate",
+        "label": "Open ACT-105 · Level_02 electrical installation (distribution bo…"
+       },
+       {
+        "type": "open_draft",
+        "label": "Draft recovery request"
+       },
+       {
+        "type": "show_elements",
+        "label": "Show CL-042 on the model (2 elements)"
+       },
+       {
+        "type": "show_elements",
+        "label": "Show CL-043 on the model (2 elements)"
+       }
+      ],
+      "focus": [
+       "ACT-105"
+      ],
+      "resultSet": {
+       "label": "outstanding prerequisites of ACT-105",
+       "ids": [
+        "RV-021",
+        "RV-022",
+        "DEL-025",
+        "CL-042",
+        "CL-043",
+        "PO-101",
+        "CL-044",
+        "CL-046",
+        "AF-108"
+       ]
+      },
+      "refs": [
+       "R1",
+       "R2"
+      ],
+      "sources": 12,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [
+      {
+       "tool": "search_project",
+       "input": {
+        "query": "Is the electrical installation planned for 16 December going ahead",
+        "kinds": [
+         "activity"
+        ],
+        "limit": 6
+       },
+       "ok": true,
+       "ms": 0
+      },
+      {
+       "tool": "investigate_activity",
+       "input": {
+        "activity_id": "ACT-105"
+       },
+       "ok": true,
+       "ms": 0
+      }
+     ],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 765,
+     "checks": [
+      {
+       "name": "ACT-105",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "question": "Can the sparkies get going on L2 boards and lighting next week?",
+     "project": "riverside-vtt",
+     "role": "project-manager",
+     "screen": null,
+     "type": "answer",
+     "error": null,
+     "answer": {
+      "presentation": "missing",
+      "headline": "I could not map this question without the AI model",
+      "summary": "Direct lookup understands questions about readiness and blockers, a named or selected activity, coordination findings, requirements and validation results, equipment, documents, deliverables, dependencies, model element counts, versions, governance, data quality, responsibilities, what you are waiting for, your priorities, evidence and drafts.",
+      "facts": [],
+      "items": [],
+      "table": null,
+      "choices": [],
+      "missing": {
+       "known": "The AI model is unavailable, so only direct lookups are possible.",
+       "missing": "A lookup that matches this question.",
+       "checked": "The question wording and the conversation state.",
+       "needed": "Rephrase (e.g. \"What is blocking construction next week?\", \"Which requirements have no rule yet?\", \"Who is responsible for it?\") or restore the AI model."
+      },
+      "next_action": null,
+      "actions": [],
+      "focus": [],
+      "resultSet": null,
+      "refs": [],
+      "sources": 0,
+      "grounded": true,
+      "warning": null
+     },
+     "tools": [],
+     "rounds": 0,
+     "usage": {
+      "input": 0,
+      "output": 0,
+      "cacheRead": 0,
+      "cacheWrite": 0
+     },
+     "latencyMs": 291,
+     "checks": [
+      {
+       "name": "ACT-105",
+       "ok": false
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

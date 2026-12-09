@@ -15,6 +15,7 @@
 import { ROLES, roleById, sectionById } from './model/roles.js';
 import { ADMIN_SECTIONS, ENTRIES, HUBS, LANDING, entryById, entryLabel, inNavigation, lensFor, matchDiscipline, navigationFor, resolveSection } from './model/navigation.js';
 import { mountHub } from './views/hub.js';
+import { mountAskTwin } from './ask/askTwin.js';
 import { PROVENANCE_INFO } from './model/provenance.js';
 import { piRequest, setActiveProject } from './ui/api.js';
 import { createAssessmentContext } from './ui/assessmentContext.js';
@@ -63,7 +64,7 @@ root.className = 'pi-app';
 root.innerHTML = `
   <header class="pi-topbar">
     <a class="pi-brand" href="?demo=project-intelligence&section=workspace" aria-label="SuperDNA Project Intelligence">${LOGO}<b>SuperDNA</b><span class="pi-brand-app">Project Intelligence</span></a>
-    <label class="pi-project-pick" title="Active project">${icon('home', 18)}<select aria-label="Active project"></select></label>
+    <label class="pi-project-pick" title="Active project" hidden>${icon('home', 18)}<select aria-label="Active project"></select></label>
     <span class="pi-data-chip" hidden></span>
     <button type="button" class="pi-status-ind" data-act="acc" title="ACC connection"><i></i><span>ACC …</span></button>
     <div class="pi-ask-slot" aria-hidden="true"></div>
@@ -112,11 +113,13 @@ const rights = () => ({ canConfigure: state.canConfigure, preview: state.preview
  */
 function renderNav() {
   const n = navigationFor(state.role, rights());
-  const temp = n.primary.includes(state.section) ? null : entryById(state.section);
+  // a tab of a screen the role already has (Models & Documents › Equipment) lights that item: no extra sidebar entry
+  const owner = n.primary.includes(state.section) ? null : n.primary.find(id => !HUBS[id] && entryById(id)?.screen && entryById(id).screen === entryById(state.section)?.screen) ?? null;
+  const temp = n.primary.includes(state.section) || owner ? null : entryById(state.section);
   menus.innerHTML = `<nav class="pi-nav-list pi-nav-primary">${n.primary.map(id => navButton(entryById(id))).join('')}</nav>${temp && !temp.group ? `<nav class="pi-nav-list">${navButton(temp, 'pi-nav-temp')}</nav>` : ''}`;
   const open = root.classList.contains('pi-nav-open');
   for (const button of menus.querySelectorAll('.pi-nav-item[data-section]')) {
-    const active = button.dataset.section === state.section;
+    const active = button.dataset.section === (owner ?? state.section);
     button.classList.toggle('active', active);
     button.setAttribute('aria-current', active ? 'page' : 'false');
     const e = entryById(button.dataset.section);
@@ -216,7 +219,7 @@ function renderAccIndicator() {
   const last = s?.sync?.lastSuccessfulAt ?? s?.inventory?.retrievedAt ?? null;
   let tone = '', label = 'ACC …', title = 'ACC connection';
   if (s && !linked) { tone = ''; label = 'No ACC project'; title = 'This project is not linked to an ACC project: its records come from the project registers only.'; }
-  else if (s?.acc.state === 'connected') { tone = s.sync?.ok === false ? 'warn' : 'ok'; label = last ? `ACC connected · data from ${fmtDay(last)}` : 'ACC connected · not read yet';
+  else if (s?.acc.state === 'connected') { tone = s.sync?.ok === false ? 'warn' : 'ok'; label = last ? 'ACC connected' : 'ACC connected · not read yet';
     title = `ACC can be reached now (${s.acc.authMode === 'app' ? 'app access' : 'signed in'}). The project's ACC data was last read ${last ? fmtTime(last) : 'never'}; it is not updated live — a sync reads it again.`; }
   else if (s?.acc.state === 'not_signed_in') { tone = 'warn'; label = last ? `ACC sign-in needed · cached ${fmtDay(last)}` : 'ACC · sign in'; title = 'Not signed in to Autodesk. Showing the cached ACC data from the last successful sync.'; }
   else if (s) { tone = 'bad'; label = last ? `ACC disconnected · cached ${fmtDay(last)}` : 'ACC unavailable'; title = `ACC cannot be reached. ${last ? `Showing the cached ACC data from ${fmtTime(last)}.` : 'No ACC data has been read.'}`; }
@@ -228,8 +231,8 @@ const fmtDay = iso => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric'
 function renderProjectHeader() {
   projectSelect.innerHTML = state.projects.map(p => `<option value="${esc(p.id)}" ${p.id === state.project?.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('') || '<option>No project</option>';
   const chip = root.querySelector('.pi-data-chip'), p = state.project;
-  chip.hidden = !p || !['demo', 'test'].includes(p.kind);
-  if (p) { chip.textContent = p.kind === 'test' ? 'Test data' : 'Demo data'; chip.title = p.disclosure ?? 'Demonstration workflow records'; }
+  // no "Demo data" tag in the header (the project's disclosure stays on its own pages); the project is chosen by link for now
+  chip.hidden = true; void p;
 }
 
 function accNotice(project) {
@@ -294,6 +297,7 @@ const app = {
       if (HUBS[state.section] || !inNavigation(state.role, state.section, rights())) { toast(`${entryLabel(entryById(state.section))} is not part of the ${roleById(state.role).label} workspace: My Workspace was opened.`); state.section = LANDING; }
     }
     void render({ roleChanged: true });
+    app.askTwin?.roleChanged();
   },
   setNavOpen(open) { setNav(open); },
   renderNav() { renderNav(); },
@@ -376,3 +380,5 @@ async function loadProjects() {
 await loadProjects();
 await app.refreshStatus();
 await render();
+// Ask the Twin: one conversational assistant for every screen (header button; never opens by itself)
+app.askTwin = state.project ? mountAskTwin({ root, app }) : null;

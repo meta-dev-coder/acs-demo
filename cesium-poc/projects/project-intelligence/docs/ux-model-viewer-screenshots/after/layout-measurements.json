@@ -1,0 +1,948 @@
+{
+ "01 ACT-105 1440": {
+  "window": [
+   1440,
+   900
+  ],
+  "pageScroll": 0,
+  "bodyScroll": 0,
+  "ia": {
+   "top": 261,
+   "bottom": 876,
+   "height": 615,
+   "width": 1332
+  },
+  "summary": {
+   "top": 262,
+   "bottom": 360,
+   "height": 98,
+   "width": 1012
+  },
+  "tabs": {
+   "top": 360,
+   "bottom": 398,
+   "height": 38,
+   "width": 1012
+  },
+  "body": {
+   "top": 398,
+   "bottom": 830,
+   "height": 432,
+   "width": 1012
+  },
+  "toolbar": {
+   "top": 404,
+   "bottom": 436,
+   "height": 32,
+   "width": 996
+  },
+  "viewer": {
+   "top": 442,
+   "bottom": 822,
+   "height": 380,
+   "width": 996
+  },
+  "footer": {
+   "top": 830,
+   "bottom": 875,
+   "height": 45,
+   "width": 1012
+  },
+  "canvas": {
+   "top": 442,
+   "bottom": 822,
+   "css": [
+    996,
+    380
+   ],
+   "px": [
+    996,
+    380
+   ]
+  },
+  "footerOverlapsCanvas": false,
+  "canvasBelowWindow": false,
+  "projected": {
+   "min": [
+    233,
+    92
+   ],
+   "max": [
+    887,
+    365
+   ],
+   "canvas": [
+    996,
+    380
+   ],
+   "inside": true
+  },
+  "banner": "Level 2 context · Exact element mapping pending Review mapping",
+  "context": {
+   "activity": "ACT-105",
+   "tab": "model",
+   "context": {
+    "kind": "floor",
+    "id": "ACT-105",
+    "floor": "Level 2",
+    "storey": "Level_02",
+    "elevation": 59.7,
+    "key": "floor:59.7"
+   },
+   "mounts": 1,
+   "expanded": false,
+   "manual": null
+  },
+  "nomap": null
+ },
+ "02 ACT-115": {
+  "window": [
+   1440,
+   900
+  ],
+  "pageScroll": 0,
+  "bodyScroll": 0,
+  "ia": {
+   "top": 261,
+   "bottom": 876,
+   "height": 615,
+   "width": 1332
+  },
+  "summary": {
+   "top": 262,
+   "bottom": 360,
+   "height": 98,
+   "width": 1012
+  },
+  "tabs": {
+   "top": 360,
+   "bottom": 398,
+   "height": 38,
+   "width": 1012
+  },
+  "body": {
+   "top": 398,
+   "bottom": 830,
+   "height": 432,
+   "width": 1012
+  },
+  "toolbar": {
+   "top": 404,
+   "bottom": 436,
+   "height": 32,
+   "width": 996
+  },
+  "viewer": {
+   "top": 442,
+   "bottom": 822,
+   "height": 380,
+   "width": 996
+  },
+  "footer": {
+   "top": 830,
+   "bottom": 875,
+   "height": 45,
+   "width": 1012
+  },
+  "canvas": {
+   "top": 442,
+   "bottom": 822,
+   "css": [
+    996,
+    380
+   ],
+   "px": [
+    996,
+    380
+   ]
+  },
+  "footerOverlapsCanvas": false,
+  "canvasBelowWindow": false,
+  "projected": {
+   "min": [
+    233,
+    92
+   ],
+   "max": [
+    887,
+    365
+   ],
+   "canvas": [
+    996,
+    380
+   ],
+   "inside": true
+  },
+  "banner": "Level 3 context · Exact element mapping pending Review mapping",
+  "context": {
+   "activity": "ACT-115",
+   "tab": "model",
+   "context": {
+    "kind": "floor",
+    "id": "ACT-115",
+    "floor": "Level 3",
+    "storey": "Level_03",
+    "elevation": 63.65,
+    "key": "floor:63.65"
+   },
+   "mounts": 1,
+   "expanded": false,
+   "manual": null
+  },
+  "nomap": null
+ },
+ "03 ACT-118": {
+  "window": [
+   1440,
+   900
+  ],
+  "pageScroll": 0,
+  "bodyScroll": 0,
+  "ia": {
+   "top": 261,
+   "bottom": 876,
+   "height": 615,
+   "width": 1332
+  },
+  "summary": {
+   "top": 262,
+   "bottom": 360,
+   "height": 98,
+   "width": 1012
+  },
+  "tabs": {
+   "top": 360,
+   "bottom": 398,
+   "height": 38,
+   "width": 1012
+  },
+  "body": {
+   "top": 398,
+   "bottom": 830,
+   "height": 432,
+   "width": 1012
+  },
+  "toolbar": {
+   "top": 404,
+   "bottom": 436,
+   "height": 32,
+   "width": 996
+  },
+  "viewer": {
+   "top": 442,
+   "bottom": 822,
+   "height": 380,
+   "width": 996
+  },
+  "footer": {
+   "top": 830,
+   "bottom": 875,
+   "height": 45,
+   "width": 1012
+  },
+  "canvas": {
+   "top": 442,
+   "bottom": 822,
+   "css": [
+    996,
+    380
+   ],
+   "px": [
+    996,
+    380
+   ]
+  },
+  "footerOverlapsCanvas": false,
+  "canvasBelowWindow": false,
+  "projected": {
+   "min": [
+    233,
+    92
+   ],
+   "max": [
+    887,
+    365
+   ],
+   "canvas": [
+    996,
+    380
+   ],
+   "inside": true
+  },
+  "banner": "Level 4 context · Exact element mapping pending Review mapping",
+  "context": {
+   "activity": "ACT-118",
+   "tab": "model",
+   "context": {
+    "kind": "floor",
+    "id": "ACT-118",
+    "floor": "Level 4",
+    "storey": "Level_04",
+    "elevation": 67.6,
+    "key": "floor:67.6"
+   },
+   "mounts": 1,
+   "expanded": false,
+   "manual": null
+  },
+  "nomap": null
+ },
+ "05 ACT-101 storey removed by test override": {
+  "window": [
+   1440,
+   900
+  ],
+  "pageScroll": 0,
+  "bodyScroll": 0,
+  "ia": {
+   "top": 261,
+   "bottom": 876,
+   "height": 615,
+   "width": 1332
+  },
+  "summary": {
+   "top": 262,
+   "bottom": 360,
+   "height": 98,
+   "width": 1012
+  },
+  "tabs": {
+   "top": 360,
+   "bottom": 398,
+   "height": 38,
+   "width": 1012
+  },
+  "body": {
+   "top": 398,
+   "bottom": 830,
+   "height": 432,
+   "width": 1012
+  },
+  "toolbar": {
+   "top": 404,
+   "bottom": 436,
+   "height": 32,
+   "width": 996
+  },
+  "viewer": {
+   "top": 442,
+   "bottom": 822,
+   "height": 380,
+   "width": 996
+  },
+  "footer": {
+   "top": 830,
+   "bottom": 875,
+   "height": 45,
+   "width": 1012
+  },
+  "canvas": {
+   "top": 442,
+   "bottom": 822,
+   "css": [
+    996,
+    380
+   ],
+   "px": [
+    996,
+    380
+   ]
+  },
+  "footerOverlapsCanvas": false,
+  "canvasBelowWindow": false,
+  "projected": {
+   "min": [
+    307,
+    67
+   ],
+   "max": [
+    785,
+    365
+   ],
+   "canvas": [
+    996,
+    380
+   ],
+   "inside": true
+  },
+  "banner": "Activity location not established — showing full building Review mapping",
+  "context": {
+   "activity": "ACT-101",
+   "tab": "model",
+   "context": {
+    "kind": "none",
+    "id": "ACT-101",
+    "floor": null,
+    "storey": null,
+    "elevation": null,
+    "key": "none"
+   },
+   "mounts": 1,
+   "expanded": false,
+   "manual": null
+  },
+  "nomap": null
+ },
+ "06 expanded": {
+  "window": [
+   1440,
+   900
+  ],
+  "pageScroll": 0,
+  "bodyScroll": 0,
+  "ia": {
+   "top": 261,
+   "bottom": 876,
+   "height": 615,
+   "width": 1332
+  },
+  "summary": null,
+  "tabs": null,
+  "body": {
+   "top": 1,
+   "bottom": 899,
+   "height": 898,
+   "width": 1438
+  },
+  "toolbar": {
+   "top": 9,
+   "bottom": 41,
+   "height": 32,
+   "width": 1418
+  },
+  "viewer": {
+   "top": 47,
+   "bottom": 889,
+   "height": 842,
+   "width": 1418
+  },
+  "footer": null,
+  "canvas": {
+   "top": 47,
+   "bottom": 889,
+   "css": [
+    1418,
+    842
+   ],
+   "px": [
+    1418,
+    842
+   ]
+  },
+  "footerOverlapsCanvas": false,
+  "canvasBelowWindow": false,
+  "projected": {
+   "min": [
+    245,
+    261
+   ],
+   "max": [
+    1368,
+    746
+   ],
+   "canvas": [
+    1418,
+    842
+   ],
+   "inside": true
+  },
+  "banner": "Level 2 context · Exact element mapping pending Review mapping",
+  "context": {
+   "activity": "ACT-105",
+   "tab": "model",
+   "context": {
+    "kind": "floor",
+    "id": "ACT-105",
+    "floor": "Level 2",
+    "storey": "Level_02",
+    "elevation": 59.7,
+    "key": "floor:59.7"
+   },
+   "mounts": 1,
+   "expanded": true,
+   "manual": null
+  },
+  "nomap": null
+ },
+ "06 after exit": {
+  "window": [
+   1440,
+   900
+  ],
+  "pageScroll": 0,
+  "bodyScroll": 0,
+  "ia": {
+   "top": 261,
+   "bottom": 876,
+   "height": 615,
+   "width": 1332
+  },
+  "summary": {
+   "top": 262,
+   "bottom": 360,
+   "height": 98,
+   "width": 1012
+  },
+  "tabs": {
+   "top": 360,
+   "bottom": 398,
+   "height": 38,
+   "width": 1012
+  },
+  "body": {
+   "top": 398,
+   "bottom": 830,
+   "height": 432,
+   "width": 1012
+  },
+  "toolbar": {
+   "top": 404,
+   "bottom": 436,
+   "height": 32,
+   "width": 996
+  },
+  "viewer": {
+   "top": 442,
+   "bottom": 822,
+   "height": 380,
+   "width": 996
+  },
+  "footer": {
+   "top": 830,
+   "bottom": 875,
+   "height": 45,
+   "width": 1012
+  },
+  "canvas": {
+   "top": 442,
+   "bottom": 822,
+   "css": [
+    996,
+    380
+   ],
+   "px": [
+    996,
+    380
+   ]
+  },
+  "footerOverlapsCanvas": false,
+  "canvasBelowWindow": false,
+  "projected": {
+   "min": [
+    233,
+    92
+   ],
+   "max": [
+    887,
+    365
+   ],
+   "canvas": [
+    996,
+    380
+   ],
+   "inside": true
+  },
+  "banner": "Level 2 context · Exact element mapping pending Review mapping",
+  "context": {
+   "activity": "ACT-105",
+   "tab": "model",
+   "context": {
+    "kind": "floor",
+    "id": "ACT-105",
+    "floor": "Level 2",
+    "storey": "Level_02",
+    "elevation": 59.7,
+    "key": "floor:59.7"
+   },
+   "mounts": 1,
+   "expanded": false,
+   "manual": null
+  },
+  "nomap": null
+ },
+ "M ask the twin open": {
+  "window": [
+   1440,
+   900
+  ],
+  "pageScroll": 0,
+  "bodyScroll": 0,
+  "ia": {
+   "top": 328,
+   "bottom": 876,
+   "height": 548,
+   "width": 891
+  },
+  "summary": {
+   "top": 329,
+   "bottom": 427,
+   "height": 98,
+   "width": 617
+  },
+  "tabs": {
+   "top": 427,
+   "bottom": 465,
+   "height": 38,
+   "width": 617
+  },
+  "body": {
+   "top": 465,
+   "bottom": 794,
+   "height": 329,
+   "width": 617
+  },
+  "toolbar": {
+   "top": 471,
+   "bottom": 537,
+   "height": 66,
+   "width": 601
+  },
+  "viewer": {
+   "top": 543,
+   "bottom": 786,
+   "height": 243,
+   "width": 601
+  },
+  "footer": {
+   "top": 794,
+   "bottom": 875,
+   "height": 81,
+   "width": 617
+  },
+  "canvas": {
+   "top": 543,
+   "bottom": 786,
+   "css": [
+    601,
+    243
+   ],
+   "px": [
+    601,
+    243
+   ]
+  },
+  "footerOverlapsCanvas": false,
+  "canvasBelowWindow": false,
+  "projected": {
+   "min": [
+    144,
+    61
+   ],
+   "max": [
+    559,
+    233
+   ],
+   "canvas": [
+    601,
+    243
+   ],
+   "inside": true
+  },
+  "banner": "Level 2 context · Exact element mapping pending Review mapping",
+  "context": {
+   "activity": "ACT-105",
+   "tab": "model",
+   "context": {
+    "kind": "floor",
+    "id": "ACT-105",
+    "floor": "Level 2",
+    "storey": "Level_02",
+    "elevation": 59.7,
+    "key": "floor:59.7"
+   },
+   "mounts": 1,
+   "expanded": false,
+   "manual": null
+  },
+  "nomap": null
+ },
+ "M ask the twin closed": {
+  "window": [
+   1440,
+   900
+  ],
+  "pageScroll": 0,
+  "bodyScroll": 0,
+  "ia": {
+   "top": 261,
+   "bottom": 876,
+   "height": 615,
+   "width": 1332
+  },
+  "summary": {
+   "top": 262,
+   "bottom": 360,
+   "height": 98,
+   "width": 1012
+  },
+  "tabs": {
+   "top": 360,
+   "bottom": 398,
+   "height": 38,
+   "width": 1012
+  },
+  "body": {
+   "top": 398,
+   "bottom": 830,
+   "height": 432,
+   "width": 1012
+  },
+  "toolbar": {
+   "top": 404,
+   "bottom": 436,
+   "height": 32,
+   "width": 996
+  },
+  "viewer": {
+   "top": 442,
+   "bottom": 822,
+   "height": 380,
+   "width": 996
+  },
+  "footer": {
+   "top": 830,
+   "bottom": 875,
+   "height": 45,
+   "width": 1012
+  },
+  "canvas": {
+   "top": 442,
+   "bottom": 822,
+   "css": [
+    996,
+    380
+   ],
+   "px": [
+    996,
+    380
+   ]
+  },
+  "footerOverlapsCanvas": false,
+  "canvasBelowWindow": false,
+  "projected": {
+   "min": [
+    233,
+    92
+   ],
+   "max": [
+    887,
+    365
+   ],
+   "canvas": [
+    996,
+    380
+   ],
+   "inside": true
+  },
+  "banner": "Level 2 context · Exact element mapping pending Review mapping",
+  "context": {
+   "activity": "ACT-105",
+   "tab": "model",
+   "context": {
+    "kind": "floor",
+    "id": "ACT-105",
+    "floor": "Level 2",
+    "storey": "Level_02",
+    "elevation": 59.7,
+    "key": "floor:59.7"
+   },
+   "mounts": 1,
+   "expanded": false,
+   "manual": null
+  },
+  "nomap": null
+ },
+ "04 mapped activity": null,
+ "ACT-105 1920x1080": {
+  "window": [
+   1920,
+   1080
+  ],
+  "pageScroll": 0,
+  "bodyScroll": 0,
+  "ia": {
+   "top": 261,
+   "bottom": 1056,
+   "height": 795,
+   "width": 1812
+  },
+  "summary": {
+   "top": 262,
+   "bottom": 360,
+   "height": 98,
+   "width": 1381
+  },
+  "tabs": {
+   "top": 360,
+   "bottom": 398,
+   "height": 38,
+   "width": 1381
+  },
+  "body": {
+   "top": 398,
+   "bottom": 1010,
+   "height": 612,
+   "width": 1381
+  },
+  "toolbar": {
+   "top": 404,
+   "bottom": 436,
+   "height": 32,
+   "width": 1365
+  },
+  "viewer": {
+   "top": 442,
+   "bottom": 1002,
+   "height": 560,
+   "width": 1365
+  },
+  "footer": {
+   "top": 1010,
+   "bottom": 1055,
+   "height": 45,
+   "width": 1381
+  },
+  "canvas": {
+   "top": 442,
+   "bottom": 1002,
+   "css": [
+    1365,
+    560
+   ],
+   "px": [
+    1365,
+    560
+   ]
+  },
+  "footerOverlapsCanvas": false,
+  "canvasBelowWindow": false,
+  "projected": {
+   "min": [
+    290,
+    141
+   ],
+   "max": [
+    1234,
+    538
+   ],
+   "canvas": [
+    1365,
+    560
+   ],
+   "inside": true
+  },
+  "banner": "Level 2 context · Exact element mapping pending Review mapping",
+  "context": {
+   "activity": "ACT-105",
+   "tab": "model",
+   "context": {
+    "kind": "floor",
+    "id": "ACT-105",
+    "floor": "Level 2",
+    "storey": "Level_02",
+    "elevation": 59.7,
+    "key": "floor:59.7"
+   },
+   "mounts": 1,
+   "expanded": false,
+   "manual": null
+  },
+  "nomap": null
+ },
+ "ACT-105 1366x768": {
+  "window": [
+   1366,
+   768
+  ],
+  "pageScroll": 0,
+  "bodyScroll": 0,
+  "ia": {
+   "top": 261,
+   "bottom": 744,
+   "height": 483,
+   "width": 1258
+  },
+  "summary": {
+   "top": 262,
+   "bottom": 360,
+   "height": 98,
+   "width": 955
+  },
+  "tabs": {
+   "top": 360,
+   "bottom": 398,
+   "height": 38,
+   "width": 955
+  },
+  "body": {
+   "top": 398,
+   "bottom": 698,
+   "height": 300,
+   "width": 955
+  },
+  "toolbar": {
+   "top": 404,
+   "bottom": 436,
+   "height": 32,
+   "width": 939
+  },
+  "viewer": {
+   "top": 442,
+   "bottom": 690,
+   "height": 248,
+   "width": 939
+  },
+  "footer": {
+   "top": 698,
+   "bottom": 743,
+   "height": 45,
+   "width": 955
+  },
+  "canvas": {
+   "top": 442,
+   "bottom": 690,
+   "css": [
+    939,
+    248
+   ],
+   "px": [
+    939,
+    248
+   ]
+  },
+  "footerOverlapsCanvas": false,
+  "canvasBelowWindow": false,
+  "projected": {
+   "min": [
+    284,
+    50
+   ],
+   "max": [
+    749,
+    238
+   ],
+   "canvas": [
+    939,
+    248
+   ],
+   "inside": true
+  },
+  "banner": "Level 2 context · Exact element mapping pending Review mapping",
+  "context": {
+   "activity": "ACT-105",
+   "tab": "model",
+   "context": {
+    "kind": "floor",
+    "id": "ACT-105",
+    "floor": "Level 2",
+    "storey": "Level_02",
+    "elevation": 59.7,
+    "key": "floor:59.7"
+   },
+   "mounts": 1,
+   "expanded": false,
+   "manual": null
+  },
+  "nomap": null
+ }
+}

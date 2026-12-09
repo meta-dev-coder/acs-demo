@@ -1,0 +1,29 @@
+[WebServer] (node:62988) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] ask-the-twin (local): VITE_ASK_THE_TWIN_API=https://d3syo4sqvwi009.cloudfront.net/api/i595/ask is set, so the page asks that service, not this one. Remove it from .env to use the local orchestrator.
+
+Running 19 tests using 1 worker
+
+[WebServer] [openproject] HTTP 423: Subscription expired superdnatechnolab.openproject.com has been blocked since its subscription or trial has expired. It will be deleted within 2 weeks. - The subscription may have expired due to faile
+[WebServer] [openproject-sync] STARTUP run bef011c1-b6aa-4631-af5e-5777657ddb13 failed: CONNECTION_FAILED (HTTP); 20 stored activities kept
+  ✓   1 projects/project-intelligence/e2e/projectIntelligence.spec.ts:126:1 › the header shows the active project (selector), the data and ACC chips, the role and the profile; the Overview carries the disclosure (6.9s)
+  ✓   2 projects/project-intelligence/e2e/projectIntelligence.spec.ts:144:1 › navigation: the Project Manager menus, More, Administration (with rights) and Personal settings; a Seagirt-style rail that remembers its state (2.7s)
+  ✓   3 projects/project-intelligence/e2e/projectIntelligence.spec.ts:167:1 › overview: KPIs from the engine and ACT-105 first in Needs attention, with blockers, owner, action and exposure (1.8s)
+  ✓   4 projects/project-intelligence/e2e/projectIntelligence.spec.ts:188:1 › investigation: seven blockers, evidence drawer, upstream chain not counted, exposed successor (1.6s)
+  ✓   5 projects/project-intelligence/e2e/projectIntelligence.spec.ts:201:1 › look-ahead: table, Gantt and filters (1.7s)
+  ✓   6 projects/project-intelligence/e2e/projectIntelligence.spec.ts:214:1 › without an Autodesk sign-in the status indicator says so and Connections offers the shared sign-in (1.5s)
+  ✓   7 projects/project-intelligence/e2e/projectIntelligence.spec.ts:222:1 › capabilities of later phases are not shown as empty screens: a report link opens My Workspace and says when it comes (3.7s)
+  ✓   8 projects/project-intelligence/e2e/projectIntelligence.spec.ts:232:1 › documents: folder tree, file drawer, unknown authorised revision (1.1s)
+  ✓   9 projects/project-intelligence/e2e/projectIntelligence.spec.ts:243:1 › models: with nothing converted the viewer says so and the tree offers conversion (1.4s)
+  ✓  10 projects/project-intelligence/e2e/projectIntelligence.spec.ts:255:1 › assessment toolbar: the period recalculates KPIs, the custom range recalculates the look-ahead, and the choice persists (3.4s)
+  ✓  11 projects/project-intelligence/e2e/projectIntelligence.spec.ts:286:1 › filters narrow KPIs and keep cross-disciplinary dependencies visible (1.5s)
+  ✓  12 projects/project-intelligence/e2e/projectIntelligence.spec.ts:303:1 › Riverside keeps its baseline and saved view; nothing about it is shown for the test project (3.7s)
+  ✓  13 projects/project-intelligence/e2e/projectIntelligence.spec.ts:315:1 › readiness configuration: editable for an administrator, saved as a new version; protected gates cannot be made advisory (1.8s)
+  ✓  14 projects/project-intelligence/e2e/projectIntelligence.spec.ts:333:1 › without configuration rights the administration screens are neither listed nor opened by URL; nothing is written (3.8s)
+  ✓  15 projects/project-intelligence/e2e/projectIntelligence.spec.ts:348:1 › role-based navigation: seven roles, 2–5 menus, consolidated tabs, old deep links, role switching (4.4s)
+  ✓  16 projects/project-intelligence/e2e/projectIntelligence.spec.ts:387:1 › model mapping: the proposal is reviewed (model, storey, element types, count) and saved only on confirmation (1.1s)
+  ✓  17 projects/project-intelligence/e2e/projectIntelligence.spec.ts:404:1 › personal settings: available without rights; the project can be switched there (1.5s)
+  ✓  18 projects/project-intelligence/e2e/projectIntelligence.spec.ts:412:1 › settings: switching project opens it with its own name and data (2.2s)
+  ✓  19 projects/project-intelligence/e2e/projectIntelligence.spec.ts:420:1 › Ask the Twin: header entry point, contextual panel with role/screen starters, structured answer, validated actions, persistence across screens, expand and minimise (4.9s)
+
+  19 passed (53.0s)

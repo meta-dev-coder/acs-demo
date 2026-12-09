@@ -1,0 +1,15 @@
+Report distribution (draft, not sent)
+Recipients: Proposed from project documents: Construction manager: Demo contact 05 (simulated contact); Electrical package manager: Demo contact 13 (simulated contact); Façade package manager: Demo contact 15 (simulated contact) +5. Check before sending.
+Subject: Report distribution: Weekly Construction Readiness Report (Riverside · VTT-reconciled, 2026-12-12)
+
+Please find attached the Weekly Construction Readiness Report for Riverside · VTT-reconciled (assessment date 2026-12-12, horizon 2026-12-12 – 2027-01-22).
+
+Summary:
+As of 2026-12-12, 11 activities with a planned start between 2026-12-12 and 2027-01-22 were assessed (Electrical and Mechanical only): 4 blocked, 3 at risk, 2 with insufficient evidence, 2 pass the configured checks. 21 outstanding prerequisites block or put the activities at risk. No comparable previous assessment is available.
+
+Report: PIR-20261208-5ea0ee77 revision 4, generated 2026-12-08 12:21 UTC (deterministic (no AI)).
+Note: the report is based on a demonstration dataset (simulated workflow and/or synthetic records), not real project events.
+
+Attachments:
+- Weekly_Construction_Readiness_Report_PIR-20261208-5ea0ee77_r4.pdf
+- Weekly_Construction_Readiness_Report_PIR-20261208-5ea0ee77_r4.xlsx

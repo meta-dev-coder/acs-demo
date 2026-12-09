@@ -58,6 +58,8 @@ import { createRequirementRoutes } from './requirements/routes.mjs';
 import { createEquipmentRoutes } from './equipment/routes.mjs';
 import { annotate, disciplineOf, peopleFor, personaRoles, projectRoleNames, projectWorkItems, reconciliationIndex, registerItems, registerKpis, roleKpis, waitingViews, PERSONA_PATTERNS, WORK_REGISTERS } from './workspace/projection.mjs';
 import { ROLES } from '../src/model/roles.js';
+import { createAskRoutes } from './ask/routes.mjs';
+import { createReportRoutes } from './reports/routes.mjs';
 
 export const REGISTERS_DIR = fileURLToPath(new URL('../registers/', import.meta.url));
 const REVIEW_PACK = fileURLToPath(new URL('../scenario/vtt/knowledge-review-2.3.1.json', import.meta.url));
@@ -87,7 +89,7 @@ export function defaultCanConfigure(req, env = process.env) {
 
 export function createIntelligence({ dataDir, getInventory, getReadyModels, readModelIndex, requireAps, getAccProject = () => null,
   actor = () => 'user', registersDir = REGISTERS_DIR, now, clock = () => new Date(), canConfigure = defaultCanConfigure,
-  readAccFile = async () => { throw new ApsError('ACC_UNAVAILABLE', 503, 'ACC file reading is not configured.'); }, env = process.env, knowledgeProvider = undefined, fileCategories = () => ({}),
+  readAccFile = async () => { throw new ApsError('ACC_UNAVAILABLE', 503, 'ACC file reading is not configured.'); }, env = process.env, knowledgeProvider = undefined, askProvider = undefined, askLimits = {}, logger = console, fileCategories = () => ({}),
   modelStore = { list: () => [], elements: () => [], metadata: () => null, metadataState: () => [], startMetadata: () => {}, cancelMetadata: () => false }, requirementDocuments = () => [], equipmentDocuments = () => [] }) {
   const root = openStore(join(dataDir, 'pi.sqlite'), now ? { now } : {});
   const indexCache = new Map();
@@ -264,7 +266,7 @@ export function createIntelligence({ dataDir, getInventory, getReadyModels, read
     ['memberships', 'Role-to-group memberships awaiting review', 'Group memberships the documents imply but do not establish.'], ['aliases', 'Location aliases awaiting review', 'Different names for the same floor or zone; not merged until validated.'],
     ['conflicts', 'Conflicting document statements', 'Documents disagree; not resolved automatically.'], ['missingContacts', 'Roles without an established contact', 'No document assigns a person to the role.'],
     ['versionChanges', 'Document version changes to review', 'Relationships changed in a newer document version.']];
-  function workspaceFacts(project, url, req) {
+  function workspaceFacts(project, url, req, { alsoInclude = null } = {}) {
     const c = context(project, url);
     const rights = canConfigure(req).ok;
     const st = knowledge.state(c.store, { full: rights });
@@ -275,7 +277,7 @@ export function createIntelligence({ dataDir, getInventory, getReadyModels, read
     // a fixture whose records were later reconciled against actual data shows each record's reconciliation outcome
     const reconciliation = FIXTURES[project.fixture]?.reconciledBy ? reconciliationIndex(reconciledDataset()?.report) : null;
     const items = projectWorkItems({ project, records: c.records, assessment: c.full, assessmentDate: c.ctx.assessmentDate, windowEnd: c.ctx.windowEnd, delivery: c.delivery, st,
-      engineeringPending: new Set(q.inferred.map(x => x.relationId)), equipmentGaps, governance, showContacts: rights, reconciliation });
+      engineeringPending: new Set(q.inferred.map(x => x.relationId)), equipmentGaps, governance, showContacts: rights, reconciliation, alsoInclude });
     return { c, st, q, items, rights };
   }
   function persona(project, f, url) {
@@ -363,7 +365,8 @@ export function createIntelligence({ dataDir, getInventory, getReadyModels, read
     return personaMappings(project, url, req);
   }
   function workspaceItem(project, url, req, id) {
-    const f = workspaceFacts(project, url, req);
+    const m = /^WI-[A-Za-z]+-(.+)$/.exec(String(id));
+    const f = workspaceFacts(project, url, req, { alsoInclude: m ? new Set([m[1]]) : null });
     const p = persona(project, f, url);
     const item = f.items.find(i => i.id === id);
     if (!item) throw new ApsError('NOT_FOUND', 404, 'No such work item in this project.');
@@ -466,6 +469,24 @@ export function createIntelligence({ dataDir, getInventory, getReadyModels, read
     reviewPack: project => (project.fixture === 'vtt' ? readReviewPack() : null),
     storeys: project => Object.entries(indexes(project)).flatMap(([model, index]) => (index.storeys ?? []).map(s => ({ model, name: s.name, elevation: s.elevation ?? null }))) });
   // ---- Equipment Intelligence (Phase 2.5.2): schedules → records → the same rule engine, matching and comparison ----
+  /** What Ask the Twin's tools may call: the same engines the screens use (read-only), scoped per call to one project. */
+  const askFacade = {
+    context: (project, url) => context(project, url), workspaceFacts: (project, url, req) => workspaceFacts(project, url, req), workspaceView: (project, url, req) => workspaceView(project, url, req),
+    workspaceItem: (project, url, req, id) => workspaceItem(project, url, req, id), highlightFor: (project, kind, id) => highlightFor(project, kind, id),
+    knowledge: { state: (store, o) => knowledge.state(store, o), blockerContext: (...a) => knowledge.blockerContext(...a), redact: x => knowledge.redact(x), draft: (...a) => knowledge.draft(...a) },
+    store: project => root.forProject(project.id), inventory: project => itemsFor(project), inventoryAt: project => (accLink(project).linked ? getInventory(project)?.retrievedAt ?? null : null),
+    models: { list: project => (accLink(project).linked ? modelStore.list(project) : []), elements: (project, key) => modelStore.elements(project, key) }, indexes: project => indexes(project),
+    mappingSummary: (store, a, idx) => mappingSummary(store, a, idx),
+    // Phase 5.2 (read-only views of the existing engines)
+    requirements: { latestResults: (project, store) => requirements.latestResults(project, store), activeRules: store => requirements.activeRules(store) },
+    equipment: { register: (project, rights) => equipment.registerFor(project, requirements, rights), profile: (project, key, rights) => equipment.profileFor(project, key, requirements, rights), gaps: (project, rights) => equipment.gapsFor(project, requirements, rights) },
+    vttEvidence: project => (project.fixture === 'vtt' ? evidence() : null), staleness: (project, record) => staleness(project, record), personas: (project, url, req) => personaMappings(project, url, req),
+  };
+  const ask = createAskRoutes({ facade: askFacade, root, canConfigure: req => canConfigure(req), env, provider: askProvider, dataDir, limits: askLimits, logger });
+  // ---- Reports and communication (Phase 5.4): the same facade and tools as Ask the Twin; deterministic unless PI_REPORT_AI=on ----
+  const reports = createReportRoutes({ facade: askFacade, getTools: () => ask.tools, toolContext: (...a) => ask.toolContext(...a), canConfigure: req => canConfigure(req), actor: req => actor(req), dataDir, env, logger,
+    aiProvider: () => ask.providerInfo().provider });
+  askFacade.reports = reports;
   const equipment = createEquipmentRoutes({ root, requireConfigure: req => requireConfigure(req), canConfigure, actor, env, provider: knowledgeProvider, models: modelStore, documents: equipmentDocuments, readAccFile,
     knowledgeState: (store, opts) => knowledge.state(store, opts), projectContext: project => { const c = context(project, new URL('http://local/')); return { ...c, assessAt: day => assessReadiness(c.records, { assessmentDate: c.ctx.assessmentDate, windowStart: day, windowEnd: day, rules: c.rules }) }; } });
   requirements.setEquipment({ models: project => equipment.engineModels(project), latest: project => equipment.latest(project) });
@@ -664,6 +685,10 @@ export function createIntelligence({ dataDir, getInventory, getReadyModels, read
 
       const project = projectOf(req, url);
 
+      // -- Ask the Twin (Phase 5.1): server-side model calls and read-only tools, scoped to this project --
+      if (path.startsWith('/intel/ask')) return await ask.handle(req, res, path, url, method, project, readBody);
+      if (path.startsWith('/intel/reports') || path.startsWith('/intel/comms')) return await reports.handle(req, res, path, url, method, project, sendJson, readBody);
+
       // -- configuration --
       if (method === 'GET' && path === '/intel/config') { sendJson(res, 200, configView(requireProject(project), req)); return true; }
       if (method === 'PUT' && path === '/intel/config') {
@@ -700,6 +725,34 @@ export function createIntelligence({ dataDir, getInventory, getReadyModels, read
         sendJson(res, 200, { assessmentDate: c.ctx.assessmentDate, context: contextOut(c.ctx), notice: c.full.notice, rulesId: c.rules.id, rulesVersion: c.rules.version,
           activity: { ...a, affectedSuccessors: a.affectedSuccessors ?? [] }, successors, model: mappingSummary(c.store, a, indexes(project)),
           knowledge: canConfigure(req).ok ? knowledge.blockerContext(project, c.store, a, { showContacts: true }) : knowledge.redact(knowledge.blockerContext(project, c.store, a, { showContacts: false })) });
+        return true;
+      }
+      /**
+       * Validation and coordination evidence for this project's CURRENT model versions recorded by its reconciliation
+       * (Riverside Commercial Building is reconciled by the Riverside · VTT dataset, which ran the IFC data-quality checks
+       * and the geometric intersection assessment on the same ACC model versions). Read-only; only models whose version
+       * matches the checked version are reported as covered; nothing is imported into this project's registers.
+       */
+      if (method === 'GET' && path === '/intel/reconciliation/evidence') {
+        requireProject(project);
+        const fx = FIXTURES[project.fixture];
+        const sourceFixture = fx?.reconciledBy ?? (project.fixture === 'vtt' ? 'vtt' : null);
+        const ds = sourceFixture ? reconciledDataset() : null;
+        if (!ds) { sendJson(res, 200, { available: false, note: 'No reconciliation or assessment evidence is recorded for this project.' }); return true; }
+        const versions = currentVersions(project);
+        const src = FIXTURES[sourceFixture].project;
+        const audits = ds.registers.modelAudit ?? [], issues = ds.registers.issues ?? [];
+        const sameVersion = code => Boolean(versions[code]?.versionId) && audits.concat([]).some(x => x.model === code && x.modelVersionId === versions[code].versionId);
+        const models = Object.entries(versions).map(([code, v]) => ({ code, versionNumber: v.versionNumber, checkedVersion: audits.find(x => x.model === code)?.modelVersionId ? `V${String(audits.find(x => x.model === code).modelVersionId).replace(/^.*version=/, '')}` : null, current: sameVersion(code),
+          findings: audits.filter(x => x.model === code).map(x => ({ id: x.id, requirementId: x.requirementId, description: x.description, status: x.status, checkResult: x.checkResult, applicable: x.applicable, passing: x.passing, failing: x.failing, expected: x.expected, actual: x.actual, checkTool: x.checkTool, requirementSource: x.requirementSource, sourcePage: x.sourcePage, affected: (x.affectedGlobalIds ?? []).length, provenance: x.recordProvenance })) }));
+        // model pairs from the recorded assessment (its register findings), never assumed
+        const pairs = {};
+        for (const i of issues) { const k = String(i.disciplines ?? '').replace(/\s*\(.*?\)/g, ''); const e = (pairs[k] ??= { pair: k, findings: 0, unreviewed: 0, categories: new Set(), revisions: new Set() }); e.findings += 1; if (/unreviewed/i.test(i.evidenceStatus ?? '')) e.unreviewed += 1; if (i.findingCategory) e.categories.add(i.findingCategory); for (const r of i.sourceRevisions ?? []) e.revisions.add(r); }
+        sendJson(res, 200, { available: true, sameProject: project.fixture === sourceFixture, source: { projectId: src.id, name: src.name }, generatedAt: ds.generatedAt,
+          validation: { requirements: ds.summary.requirements, checks: ds.summary.checks, failing: ds.summary.checksFailing, manual: ds.summary.checksManual },
+          coordination: { ...ds.summary.coordination, method: issues[0]?.detectionMethod ?? null, tool: issues[0]?.sourceTool ?? null, pairs: Object.values(pairs).map(x => ({ ...x, categories: [...x.categories], revisions: [...x.revisions] })),
+            findings: issues.map(i => ({ id: i.id, title: i.title, disciplines: i.disciplines, storey: i.storey, category: i.findingCategory, evidenceStatus: i.evidenceStatus, revisions: i.sourceRevisions ?? [], elements: (i.elementGuids ?? []).length })) },
+          models, allCurrent: models.length > 0 && models.every(m => m.current || !m.findings.length) });
         return true;
       }
       if (method === 'GET' && path === '/intel/delivery') {
@@ -852,5 +905,5 @@ export function createIntelligence({ dataDir, getInventory, getReadyModels, read
     }
   }
 
-  return { handle, root, equipment, loadFixture, dataView, context, indexes, projectOf, requireProject, requireConfigure, canConfigure: req => canConfigure(req), publicProject, knowledgeState: store => knowledge.state(store), requirements };
+  return { handle, root, equipment, askFacade, ask, reports, reportGmailAccess: reports.gmailAccess(req => projectOf(req, new URL(req.url ?? '/', 'http://local'))), loadFixture, dataView, context, indexes, projectOf, requireProject, requireConfigure, canConfigure: req => canConfigure(req), publicProject, knowledgeState: store => knowledge.state(store), requirements };
 }

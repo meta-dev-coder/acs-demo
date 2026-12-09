@@ -1,0 +1,123 @@
+{
+ "label": "after",
+ "project": "riverside",
+ "at": "2026-12-08T16:00:33.235Z",
+ "first": {
+  "ms": 1106,
+  "requests": [
+   {
+    "path": "/intel/projects",
+    "ms": 11,
+    "size": 5824
+   },
+   {
+    "path": "/status",
+    "ms": 4,
+    "size": 1675
+   },
+   {
+    "path": "/intel/equipment/documents",
+    "ms": 5,
+    "size": 96
+   },
+   {
+    "path": "/intel/equipment/register",
+    "ms": 15,
+    "size": 53
+   }
+  ]
+ },
+ "switches": [
+  {
+   "tab": "gaps",
+   "ms": 118,
+   "loadingState": false,
+   "requests": [
+    "/intel/equipment/gaps"
+   ],
+   "serverMs": [
+    "gaps 2 ms"
+   ],
+   "bytes": 108,
+   "viewers": 0
+  },
+  {
+   "tab": "compare",
+   "ms": 100,
+   "loadingState": false,
+   "requests": [
+    "/intel/equipment/comparison"
+   ],
+   "serverMs": [
+    "comparison 17 ms"
+   ],
+   "bytes": 143,
+   "viewers": 0
+  },
+  {
+   "tab": "register",
+   "ms": 109,
+   "loadingState": false,
+   "requests": [],
+   "serverMs": [],
+   "bytes": 0,
+   "viewers": 0
+  },
+  {
+   "tab": "gaps",
+   "ms": 101,
+   "loadingState": false,
+   "requests": [],
+   "serverMs": [],
+   "bytes": 0,
+   "viewers": 0
+  },
+  {
+   "tab": "compare",
+   "ms": 98,
+   "loadingState": false,
+   "requests": [],
+   "serverMs": [],
+   "bytes": 0,
+   "viewers": 0
+  },
+  {
+   "tab": "register",
+   "ms": 105,
+   "loadingState": false,
+   "requests": [],
+   "serverMs": [],
+   "bytes": 0,
+   "viewers": 0
+  },
+  {
+   "tab": "compare",
+   "ms": 108,
+   "loadingState": false,
+   "requests": [],
+   "serverMs": [],
+   "bytes": 0,
+   "viewers": 0
+  }
+ ],
+ "outer": {
+  "toModel": [
+   "/models",
+   "/federation",
+   "/federation",
+   "/models",
+   "/models/cache/riverside/9fc0291f704f4665a4f19d9c/index.json",
+   "/models/cache/riverside/2e8699d9544ab65660bc25ae/index.json",
+   "/models/cache/riverside/9fc0291f704f4665a4f19d9c/model.glb",
+   "/models/cache/riverside/2e8699d9544ab65660bc25ae/model.glb",
+   "/models/cache/riverside/2809455f0a4a7b34687bc4cc/index.json",
+   "/models/cache/riverside/53dae5632808343593dd59fb/index.json"
+  ],
+  "backToEquipment": {
+   "ms": 474,
+   "requests": [
+    "/models/cache/riverside/2809455f0a4a7b34687bc4cc/model.glb"
+   ]
+  }
+ }
+}

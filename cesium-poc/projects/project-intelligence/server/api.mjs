@@ -566,13 +566,24 @@ export function createProjectIntelligenceApi({ aps: realAps, env = process.env, 
   const metaJobs = new Map();
   const loadElements = (project, key) => cached(`${project.id}|${key}|elements`, () => readJson(join(modelDir(project.id, key), 'elements.json'))?.elements ?? null);
   const loadMetadata = (project, key) => cached(`${project.id}|${key}|metadata`, () => { const m = readJson(join(modelDir(project.id, key), 'metadata.json')); return m?.metadataVersion === METADATA_VERSION ? m : null; });
+  /** The header fields of a metadata file, parsed once per file version (the file can be hundreds of MB; it was re-read on every request). */
+  const heads = new Map();
+  function metadataHead(path) {
+    let mtime = 0; try { mtime = statSync(path).mtimeMs; } catch { return null; }
+    const hit = heads.get(path);
+    if (hit?.mtime === mtime) return hit.head;
+    const m = readJson(path);
+    const head = m ? { metadataVersion: m.metadataVersion, elementCount: m.elementCount, durationMs: m.durationMs, units: m.units } : null;
+    heads.set(path, { mtime, head });
+    return head;
+  }
   function metadataState(project) {
     return readyModels(project).map(m => {
       const job = metaJobs.get(`${project.id}|${m.key}`);
       if (job) return { code: m.code, key: m.key, state: 'running', progress: job.progress, startedAt: job.startedAt };
       const path = join(modelDir(project.id, m.key), 'metadata.json');
       const failed = readJson(join(modelDir(project.id, m.key), 'metadata-error.json'));
-      if (existsSync(path)) { const head = readJson(path); if (head?.metadataVersion === METADATA_VERSION) return { code: m.code, key: m.key, state: 'ready', elementCount: head.elementCount, durationMs: head.durationMs, units: head.units }; return { code: m.code, key: m.key, state: 'outdated', note: `metadata v${head?.metadataVersion} is older than v${METADATA_VERSION}` }; }
+      if (existsSync(path)) { const head = metadataHead(path); if (head?.metadataVersion === METADATA_VERSION) return { code: m.code, key: m.key, state: 'ready', elementCount: head.elementCount, durationMs: head.durationMs, units: head.units }; return { code: m.code, key: m.key, state: 'outdated', note: `metadata v${head?.metadataVersion} is older than v${METADATA_VERSION}` }; }
       return failed ? { code: m.code, key: m.key, state: 'failed', error: failed.message } : { code: m.code, key: m.key, state: 'not_extracted' };
     });
   }
@@ -797,6 +808,8 @@ export function createProjectIntelligenceApi({ aps: realAps, env = process.env, 
   return {
     handle,
     middleware: (req, res, next) => { handle(req, res).then(handled => { if (!handled) next(); }, next); },
+    /** Communication drafts (PIC-…) for the Gmail integration shared with Seagirt. */
+    gmailAccess: intel.reportGmailAccess,
     /** For tools and tests. */
     internals: { sync, prepare, models, federation, status, inventory, classified, jobs, metaJobs, intel, modelDir, projectDir, connectionOf },
   };

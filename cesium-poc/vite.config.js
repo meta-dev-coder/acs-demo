@@ -9,6 +9,7 @@ import { createGmailApi } from './projects/seagirt/server/gmail/api.mjs';
 import { createInterpretApi } from './projects/seagirt/server/ifcSpatial/interpret.mjs';
 import { createConverseApi } from './projects/seagirt/server/ifcSpatial/converse.mjs';
 import { createProjectIntelligenceApi } from './projects/project-intelligence/server/api.mjs';
+import { composeReportAccess } from './projects/project-intelligence/server/reports/gmailBridge.mjs';
 
 // Before any plugin reads process.env: Vite only exposes VITE_-prefixed variables, and the
 // server-side credentials are deliberately not prefixed, so nothing else would load them. The EC2 web
@@ -121,6 +122,8 @@ const constructionApi = () => {
 // Unconfigured, every route answers with what is missing and the rest of the app is unaffected.
 // The IFC Spatial Twin's routes (/api/ifc-spatial/*) use the same APS instance, so the same session
 // downloads the IFC files; converted geometry is cached under .data/ifc-spatial/ (git-ignored).
+// Filled by projectIntelligenceApi (both plugins run in the same server process).
+const piGmail = { access: null };
 const apsApi = aps => {
   const api = { middleware: (req, res, next) => aps.middleware(req, res, () => interpret.middleware(req, res, () => converse.middleware(req, res, () => ifcSpatial.middleware(req, res, () => gmail.middleware(req, res, next))))) };
   const ifcSpatial = createIfcSpatialApi({ aps });
@@ -129,7 +132,8 @@ const apsApi = aps => {
   const interpret = createInterpretApi({});
   const converse = createConverseApi({});
   // Sending a report's email through the user's Gmail (server/gmail/): its own Google sign-in, independent of APS.
-  const gmail = createGmailApi({ reports: ifcSpatial.reportAccess });
+  // Project Intelligence communication drafts (PIC-…) go through the same Gmail sign-in and send flow; every other id is Seagirt's.
+  const gmail = createGmailApi({ reports: composeReportAccess(ifcSpatial.reportAccess, () => piGmail.access) });
   return { name: 'aps-oauth-api',
     configureServer(server) { server.middlewares.use(api.middleware); },
     configurePreviewServer(server) { server.middlewares.use(api.middleware); },
@@ -141,6 +145,7 @@ const apsApi = aps => {
 // state under .data/project-intelligence/ (git-ignored). Read-only towards ACC.
 const projectIntelligenceApi = aps => {
   const api = createProjectIntelligenceApi({ aps });
+  piGmail.access = api.gmailAccess;
   return { name: 'project-intelligence-api',
     configureServer(server) { server.middlewares.use(api.middleware); },
     configurePreviewServer(server) { server.middlewares.use(api.middleware); },
@@ -162,8 +167,12 @@ const liveDc = createLiveDcReadApi();
 const liveEvents = createLiveEventsApi({ liveDc });
 // One historical DataConnect client (one token) for the /api/dataconnect proxy and the twin store refresh.
 const historicalDc = createDataConnectApi();
-// One Autodesk sign-in for every project that reads ACC (Seagirt, Project Intelligence).
+// The Autodesk sign-in used by Seagirt (per user, or app access with APS_AUTH_MODE=app).
 const aps = createApsApi();
+// Project Intelligence reads ACC like Seagirt does on EC2: with the APS app's own token (APS_AUTH_MODE=app), so nobody
+// signs in to Autodesk in the browser. Its own instance, so Seagirt's sign-in mode is unchanged. The app's client id
+// must be a Custom Integration of the ACC account (as for Seagirt). PI_APS_AUTH_MODE=user restores per-user sign-in.
+const piAps = createApsApi({ env: { ...process.env, APS_AUTH_MODE: process.env.PI_APS_AUTH_MODE || 'app' } });
 
 // vite-plugin-cesium wires up CESIUM_BASE_URL + static asset copying for us.
 export default defineConfig({
@@ -180,7 +189,7 @@ export default defineConfig({
   // Upstream's wiring (liveEvents, askApi, historicalDc) plus this branch's constructionApi.
   // The incoming side still called liveEventsApi(liveDc) and dataConnectApi() with no argument,
   // which predates the shared clients created above; those signatures are the ones to keep.
-  plugins: [cesium({ cesiumBuildRootPath, cesiumBuildPath: join(cesiumBuildRootPath, "Cesium") }), liveEventsApi(liveEvents), askApi(liveEvents, liveDc, historicalDc), snapshotApi(), messageSignsApi(), dataConnectApi(historicalDc), liveDcReadApi(liveDc), constructionApi(), apsApi(aps), projectIntelligenceApi(aps)],
+  plugins: [cesium({ cesiumBuildRootPath, cesiumBuildPath: join(cesiumBuildRootPath, "Cesium") }), liveEventsApi(liveEvents), askApi(liveEvents, liveDc, historicalDc), snapshotApi(), messageSignsApi(), dataConnectApi(historicalDc), liveDcReadApi(liveDc), constructionApi(), apsApi(aps), projectIntelligenceApi(piAps)],
   // Port 5188 (not the default 5180) keeps this NTTA worktree isolated from a sibling session's
   // dev server sharing localhost. Disable auto-open under headless e2e.
   server: { port: 5188, open: false, strictPort: true,

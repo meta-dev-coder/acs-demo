@@ -1,0 +1,18 @@
+
+Running 14 tests using 1 worker
+
+[1/14] projects/project-intelligence/e2e/workspace.live.spec.ts:35:1 › overview: live KPIs, ACT-105 first, model cut above its level; the viewer is reused across screens
+[2/14] projects/project-intelligence/e2e/workspace.live.spec.ts:60:1 › the assessment period is recalculated by the server: next 2 weeks, then a custom week
+[3/14] projects/project-intelligence/e2e/workspace.live.spec.ts:70:1 › look-ahead: 24 / 16 / 5 / 3, filters and drill-down
+[4/14] projects/project-intelligence/e2e/workspace.live.spec.ts:80:1 › investigation: seven blockers, the upstream chain, the exposed ceiling closure and evidence
+[5/14] projects/project-intelligence/e2e/workspace.live.spec.ts:91:1 › information delivery: definitions, focused views, DEL-025 not delivered despite a working IFC
+[6/14] projects/project-intelligence/e2e/workspace.live.spec.ts:101:1 › model mapping: no highlight before confirmation; a confirmed mapping highlights exactly its elements
+[7/14] projects/project-intelligence/e2e/workspace.live.spec.ts:123:1 › an invalid register file is previewed with its errors and not imported
+[8/14] projects/project-intelligence/e2e/workspace.live.spec.ts:132:1 › administration: connections carry the capability audit; technical detail stays off the overview
+[9/14] projects/project-intelligence/e2e/workspace.live.spec.ts:139:1 › VTT-reconciled dataset: reconciliation summary, evidence behind a computed clash, both elements on the model
+[10/14] projects/project-intelligence/e2e/workspace.live.spec.ts:157:1 › Project Knowledge: ACC governance documents, the DI-001 chain with its people, and the investigation context
+[11/14] projects/project-intelligence/e2e/workspace.live.spec.ts:186:1 › Phase 2.4: an onboarded non-VTT project (Harbourview, MOCK ACC) runs beside Riverside without mixing
+[12/14] projects/project-intelligence/e2e/workspace.live.spec.ts:207:1 › Phase 2.5.1: Requirement Intelligence on the fictional Harbourview test project (read-only checks)
+[13/14] projects/project-intelligence/e2e/workspace.live.spec.ts:241:1 › Phase 2.5.2: Equipment Intelligence on the fictional Harbourview equipment project (read-only checks)
+[14/14] projects/project-intelligence/e2e/workspace.live.spec.ts:270:1 › Phase 3 / 3.1: My Workspace for all seven roles from the same items; registers; waiting views, draft, integrated model and navigation
+  14 passed (1.1m)

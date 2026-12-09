@@ -1,0 +1,13 @@
+Information request (draft, not sent)
+Recipients: Proposed from project documents: Building services engineer: Test person A. Check before sending.
+Subject: Information request: Mechanical equipment schedule (HC-MEP-SCH-0001)
+
+Required information: Mechanical equipment schedule
+Why: HC-MEP-SCH-0001 is submitted.
+Potentially affected activities: HC-1010, HC-1020 (no delay is calculated)
+
+Source references:
+- HC-Equipment-Responsibility.csv · CSV, row 2
+
+Attachments:
+- Engineering_Information_Gap_Report_PIR-20261208-1474b7f4_r1.xlsx

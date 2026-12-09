@@ -1,0 +1,60 @@
+TAP version 13
+# (node:62946) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: entity search: ordinary words, paraphrases, dates and ids resolve to the same record; nothing project-specific in the vocabulary
+ok 1 - entity search: ordinary words, paraphrases, dates and ids resolve to the same record; nothing project-specific in the vocabulary
+  ---
+  duration_ms: 10.092541
+  type: 'test'
+  ...
+# Subtest: tool schema validation: wrong types, unknown fields, bad ids and enums are refused server-side
+ok 2 - tool schema validation: wrong types, unknown fields, bad ids and enums are refused server-side
+  ---
+  duration_ms: 0.47125
+  type: 'test'
+  ...
+# Subtest: conversation state: bounded, ids preserved in summaries, result sets and focus kept; privileged turns hidden after a permission change
+ok 3 - conversation state: bounded, ids preserved in summaries, result sets and focus kept; privileged turns hidden after a permission change
+  ---
+  duration_ms: 2.158959
+  type: 'test'
+  ...
+# Subtest: tools on Riverside · VTT: readiness regression, investigation, coordination review state, responsibilities, evidence, drafts never sent, model element validation
+ok 4 - tools on Riverside · VTT: readiness regression, investigation, coordination review state, responsibilities, evidence, drafts never sent, model element validation
+  ---
+  duration_ms: 122.9815
+  type: 'test'
+  ...
+# Subtest: multi-turn: the state block carries the focus and result set; "it"/"these"/"them" are answered from state; only validated ids, refs and actions survive
+ok 5 - multi-turn: the state block carries the focus and result set; "it"/"these"/"them" are answered from state; only validated ids, refs and actions survive
+  ---
+  duration_ms: 125.876083
+  type: 'test'
+  ...
+# Subtest: prompt injection in project data cannot create actions or tools; the system prompt is fixed; screen selection is validated
+ok 6 - prompt injection in project data cannot create actions or tools; the system prompt is fixed; screen selection is validated
+  ---
+  duration_ms: 51.800792
+  type: 'test'
+  ...
+# Subtest: screen context: a selected record is validated and passed; an invalid one is ignored
+ok 7 - screen context: a selected record is validated and passed; an invalid one is ignored
+  ---
+  duration_ms: 85.706458
+  type: 'test'
+  ...
+# Subtest: failures: provider down → an accurate error, no fabricated answer; no provider → not available; cancellation; plain-text answers are marked ungrounded
+ok 8 - failures: provider down → an accurate error, no fabricated answer; no provider → not available; cancellation; plain-text answers are marked ungrounded
+  ---
+  duration_ms: 136.423667
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 741.819292

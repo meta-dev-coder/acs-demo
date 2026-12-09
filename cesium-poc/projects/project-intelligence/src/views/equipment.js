@@ -1,166 +1,260 @@
 /**
- * Equipment Intelligence (Phase 2.5.2), a tab of Models & Documents: equipment schedules read into records, validated
- * against approved requirements, matched to IFC elements and compared with them.
+ * Equipment Intelligence (Phase 2.5.2; BIM Manager UX), a tab of Models & Documents: equipment schedules read into
+ * records, validated against approved requirements, matched to IFC elements and compared with them.
  *
- *   Equipment Register   every piece of equipment, its sources, IFC match, completeness and findings; profile on click
- *   Information Gaps     confirmed gaps (approved requirements) apart from observations and unconfirmed requirements
- *   Schedule vs Model    confirmed matches only: original and normalised values side by side; highlight in the viewer
- *   Mapping & Sources    (administration) schedules, versions, extraction, column mappings, matching proposals, comparisons
- * Nothing here changes a model or sends anything; a draft information request is copied by the user.
+ *   Equipment Register   every piece of equipment: completeness, schedule source, model mapping; details in the shared modal
+ *   Information Gaps     completeness per required parameter (grouped, not hundreds of rows): populated, missing, actual
+ *                        zero, not applicable, unavailable and conflicting apart; a group opens its equipment
+ *   Schedule vs Model    confirmed matches only: the comparison table first, the 3D viewer only on request, focused on the
+ *                        exact confirmed element; with none confirmed, an explanation (no empty selector, no viewer)
+ *   Mapping & sources    administration, a contextual action (and ?eqtab=sources): schedules, versions, column mappings,
+ *                        matching proposals, comparisons. Its permissions are unchanged (the server decides).
+ *
+ * Performance: results are cached per project and permission scope and reused when switching tabs (no request, no
+ * loading state); after a minute a tab shows the cached result at once and refreshes it in the background. Any change
+ * made here clears the cache; the server keys its own results by the schedule and model versions. A response for an
+ * earlier tab or another project is ignored. Nothing here changes a model or sends anything.
  */
 import { piRequest } from '../ui/api.js';
 import { esc, fmtTime, icon } from '../ui/dom.js';
 import { createDrawer, emptyState, errorState, loadingState, panel, pill, segmented } from '../ui/components.js';
 import { mountViewerPanel } from '../ui/viewerPanel.js';
+import { createInvestigationModal } from '../ui/investigationModal.js';
 import { openDraftEditor } from './knowledge.js';
 import './views.css';
 
-const TABS = [['register', 'Equipment Register'], ['gaps', 'Information Gaps'], ['compare', 'Schedule vs Model'], ['sources', 'Mapping & Sources']];
-const IFC = { confirmed: ['ok', 'Confirmed'], proposed: ['info', 'Proposed'], ambiguous: ['warn', 'Needs a choice'], unmatched: ['unk', 'Not in model'], rejected: ['unk', 'Rejected'], revalidate: ['warn', 'Revalidate'], 'no model': ['unk', 'No model'], 'mapping first': ['unk', 'Mapping first'] };
-const CMP = { match: ['ok', 'Match'], equivalent: ['ok', 'Equivalent (converted)'], conflict: ['bad', 'Conflict'], missing_schedule: ['warn', 'Missing in schedule'], missing_model: ['warn', 'Missing in model'], missing_both: ['unk', 'Missing in both'],
-  incompatible_units: ['bad', 'Incompatible units'], mapping_unconfirmed: ['unk', 'Mapping unconfirmed'], insufficient: ['unk', 'Insufficient evidence'] };
+const TABS = [['register', 'Equipment Register'], ['gaps', 'Information Gaps'], ['compare', 'Schedule vs Model']];
+const IFC = { confirmed: ['ok', 'Confirmed'], proposed: ['info', 'Suggested'], ambiguous: ['warn', 'Needs a choice'], unmatched: ['unk', 'Not in model'], rejected: ['unk', 'Rejected'], revalidate: ['warn', 'Revalidate'], 'no model': ['unk', 'No model'], 'mapping first': ['unk', 'Mapping first'] };
+const CMP = { match: ['ok', 'Match'], equivalent: ['ok', 'Match · unit converted'], conflict: ['bad', 'Mismatch'], missing_schedule: ['warn', 'Missing in schedule'], missing_model: ['warn', 'Missing in model'], missing_both: ['unk', 'Not comparable · missing in both'],
+  incompatible_units: ['warn', 'Not comparable · incompatible units'], mapping_unconfirmed: ['unk', 'Not comparable · mapping unconfirmed'], insufficient: ['unk', 'Not comparable · insufficient evidence'] };
 const MAP = { approved: ['ok', 'Approved'], proposed: ['warn', 'Proposed'], none: ['unk', 'Not mapped'] };
 const p2 = (map, k) => pill(...(map[k] ?? ['unk', String(k ?? '—').replace(/_/g, ' ')]));
 const KEY_PROPS = ['airflow', 'water_flow', 'electrical_input_power', 'motor_output_power', 'heating_capacity', 'cooling_capacity', 'voltage', 'current', 'phase', 'external_static_pressure', 'pump_head', 'manufacturer', 'model_number', 'supplier', 'weight'];
 const shown = p => (p.state === 'value' ? `${p.raw}${p.unitRaw ? ` ${p.unitRaw}` : ''}` : p.state === 'empty' ? `<span class="pi-muted">${esc(p.raw || 'blank')}</span>` : `<span class="pi-text-warn">${esc(p.raw ?? '')} · ${esc(String(p.state).replace(/_/g, ' '))}</span>`);
 
+/** Authorised results by project · permission scope · path; reused across tab switches and remounts in the session. */
+const CACHE = new Map();
+const FRESH_MS = 60000;
+
 export function mountEquipment({ host, app }) {
   const params = new URLSearchParams(location.search);
-  const st = { tab: TABS.some(t => t[0] === params.get('eqtab')) ? params.get('eqtab') : 'register', filters: {}, selected: params.get('eq') ?? null, panel: null, disposed: false, doc: null, table: null };
+  const project = app?.project?.id ?? 'project', scope = app?.canConfigure ? 'rights' : 'read';
+  const st = { tab: ['register', 'gaps', 'compare', 'sources'].includes(params.get('eqtab')) ? params.get('eqtab') : 'register', filters: {}, gapGroup: 'parameter', selected: params.get('eq') ?? null, panel: null, disposed: false, doc: null, table: null, seq: 0, refreshing: 0 };
   const drawer = createDrawer();
-  host.innerHTML = `<div class="eq"><div class="eq-head">${segmented(TABS, st.tab, 'data-eqtab')}<div class="pi-actions" data-eq="actions"></div></div><div class="eq-body"></div></div>`;
+  host.innerHTML = `<div class="eq"><div class="eq-head"><span data-eq="tabs"></span><div class="pi-actions" data-eq="actions"></div></div><div class="eq-body"></div></div>`;
   const body = host.querySelector('.eq-body');
   const setUrl = () => { const p = new URLSearchParams(location.search); p.set('eqtab', st.tab); if (st.selected) p.set('eq', st.selected); else p.delete('eq'); history.replaceState(null, '', `?${p}`); };
-  const run = async (fn, btn) => { if (btn) btn.disabled = true; try { await fn(); return true; } catch (error) { drawer.open({ title: 'Not done', body: `<p class="pi-alert pi-tone-bad">${esc(error.message)}</p>` }); return false; } finally { if (btn) btn.disabled = false; } };
+  const run = async (fn, btn) => { if (btn) btn.disabled = true; try { await fn(); return true; } catch (error) { frontDrawer.open({ title: 'Not done', body: `<p class="pi-alert pi-tone-bad">${esc(error.message)}</p>` }); return false; } finally { if (btn) btn.disabled = false; } };
+
+  // ---------------------------------------------------------------- cache (project + permission scope + path)
+  const key = path => `${project}|${scope}|${path}`;
+  const invalidate = () => { for (const k of [...CACHE.keys()]) if (k.startsWith(`${project}|`)) CACHE.delete(k); };
+  /** Cached data now (fresh or not), else null; `get` fetches (deduplicated) and stores. */
+  const peek = path => CACHE.get(key(path)) ?? null;
+  function get(path) {
+    const k = key(path), hit = CACHE.get(k);
+    if (hit?.promise) return hit.promise;
+    const promise = piRequest(path).then(data => { CACHE.set(k, { data, at: Date.now() }); return data; }).catch(error => { if (CACHE.get(k)?.promise === promise) CACHE.delete(k); throw error; });
+    CACHE.set(k, { ...(hit ?? {}), promise });
+    return promise;
+  }
+  /** Shows the cached result at once; a result older than a minute is refreshed in the background (small indicator). */
+  async function load(path, draw) {
+    const seq = st.seq, hit = peek(path);
+    if (hit?.data) {
+      draw(hit.data);
+      if (Date.now() - hit.at > FRESH_MS) {
+        refreshing(+1);
+        try { const data = await get(path); if (!st.disposed && seq === st.seq && JSON.stringify(data) !== JSON.stringify(hit.data)) draw(data); } catch { /* the cached result stays visible */ } finally { refreshing(-1); }
+      }
+      return;
+    }
+    body.innerHTML = skeleton();
+    try { const data = await get(path); if (!st.disposed && seq === st.seq) draw(data); }
+    catch (error) { if (!st.disposed && seq === st.seq) body.innerHTML = `${errorState(error)}<div class="pi-actions eq-retry"><button type="button" class="pi-btn pi-btn-sm pi-btn-primary" data-retry>${icon('sync', 14)} Retry</button></div>`; }
+  }
+  const skeleton = () => `<div class="eq-skel" aria-busy="true" aria-label="Loading">${'<div class="eq-skel-row"></div>'.repeat(6)}<p class="pi-small pi-muted">Reading the equipment schedules and models…</p></div>`;
+  function refreshing(d) { st.refreshing = Math.max(0, st.refreshing + d); const el = host.querySelector('[data-eq="refresh"]'); if (el) el.hidden = !st.refreshing; }
+
+  // the draft editor and the mapping view in front of the modal: the modal steps aside and comes back
+  const frontDrawer = { ...drawer, open: o => { st.modal?.hide(); return drawer.open({ ...o, onClosed: () => { o.onClosed?.(); st.modal?.show(); } }); }, close: () => drawer.close() };
+  function showModal({ head, body: html, foot = '' }) {
+    if (!st.modal) st.modal = createInvestigationModal({ label: 'Equipment investigation', onClose: () => { dropPanel(); if (st.tab !== 'compare') { st.selected = null; setUrl(); } }, onClick: e => { if (e.target.closest('[data-mclose]')) { st.modal.close(); return; } void onClick(e); } });
+    st.modal.render({ head, tabs: '', foot });
+    st.modal.body(html);
+    if (!st.modal.isOpen) st.modal.open();
+  }
+  function dropPanel() { const p0 = st.panel; st.panel = null; if (p0) { void p0.ready?.then(v => v?.setLayers?.(null)).catch(() => {}); p0.destroy?.(); } }
 
   async function actions() {
-    const d = await piRequest('/intel/equipment/documents').catch(() => null);
+    const hit = peek('/intel/equipment/documents');
+    const d = hit?.data && Date.now() - hit.at < FRESH_MS ? hit.data : await get('/intel/equipment/documents').catch(() => null);
+    if (st.disposed) return;
     st.canEdit = d?.canEdit; st.ai = d?.ai ?? 'off';
     const pending = d ? d.candidates.filter(c => !c.processed).length : 0;
-    host.querySelector('[data-eq="actions"]').innerHTML = d?.canEdit ? `<button type="button" class="pi-btn pi-btn-sm ${pending ? 'pi-btn-primary' : ''}" data-act="process">${icon('sync', 15)} Read schedules${pending ? ` (${pending} new)` : ''}</button>` : '<span class="pi-small pi-muted">Read-only: changes need project administrator rights.</span>';
+    host.querySelector('[data-eq="actions"]').innerHTML = `<span class="eq-refresh pi-small pi-muted" data-eq="refresh" ${st.refreshing ? '' : 'hidden'}>${icon('sync', 13)} Refreshing…</span>
+      <button type="button" class="pi-btn pi-btn-sm ${st.tab === 'sources' ? 'pi-btn-primary' : ''}" data-eqmap title="Schedules, versions, column mappings, matching proposals and comparisons">${icon('link', 15)} Mapping &amp; sources</button>
+      ${d?.canEdit ? `<button type="button" class="pi-btn pi-btn-sm ${pending ? 'pi-btn-primary' : ''}" data-act="process">${icon('sync', 15)} Read schedules${pending ? ` (${pending} new)` : ''}</button>` : ''}`;
   }
 
   // ---------------------------------------------------------------- register
-  async function register() {
-    const d = await piRequest('/intel/equipment/register');
+  function drawRegister(d) {
     st.register = d.equipment;
-    const f = st.filters;
-    const rows = d.equipment.filter(e => (!f.q || `${e.identifier} ${e.description ?? ''} ${e.system ?? ''} ${e.location ?? ''}`.toLowerCase().includes(f.q.toLowerCase())) && (!f.category || e.category === f.category) && (!f.source || e.sources.includes(f.source)) && (!f.ifc || e.ifc === f.ifc));
-    const opt = (k, vals, label) => `<label class="pi-field rq-filter">${label}<select data-filter="${k}"><option value="">All</option>${[...new Set(vals.filter(Boolean))].sort().map(v => `<option ${f[k] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`;
-    const n = k => d.equipment.filter(e => e.ifc === k).length;
-    body.innerHTML = `<div class="kg-stats">${[['Equipment', d.equipment.length], ['Schedules', new Set(d.equipment.flatMap(e => e.sources)).size], ['Matched to the model', d.models ? `${n('confirmed')} confirmed · ${n('proposed') + n('ambiguous')} to review` : 'no model'],
-      ['Confirmed gaps', d.equipment.reduce((s, e) => s + e.gaps, 0)], ['Observations', d.equipment.reduce((s, e) => s + e.observations, 0)]].map(([l, v]) => `<div class="rc-stat"><div><b>${esc(String(v))}</b><span>${esc(l)}</span></div></div>`).join('')}</div>
-      <div class="rq-filters"><label class="pi-field rq-filter">Search<input data-filter="q" value="${esc(f.q ?? '')}" placeholder="tag, description, system"></label>${opt('category', d.equipment.map(e => e.category), 'Type')}${opt('source', d.equipment.flatMap(e => e.sources), 'Source document')}${opt('ifc', d.equipment.map(e => e.ifc), 'IFC match')}</div>
-      ${panel({ title: `Equipment register (${rows.length})`, iconName: 'cube', bodyCls: 'flush pi-panel-scroll', cls: 'rq-list', body: rows.length ? `<table class="pi-table"><thead><tr><th>Equipment</th><th>Type</th><th>System / location</th><th>Sources</th><th>IFC match</th><th>Information</th><th>Findings</th></tr></thead><tbody>
-        ${rows.map(e => `<tr class="rq-row" data-eqkey="${esc(e.key)}"><td><div class="pi-cell-2"><b>${esc(e.identifier ?? '(no identifier)')}</b><small class="pi-muted">${esc(e.description ?? '')}${e.spellings?.length > 1 ? ` · also written ${esc(e.spellings.filter(s => s !== e.identifier).join(', '))}` : ''}</small></div></td>
-          <td class="pi-small">${esc(e.category ?? 'not established')}</td><td class="pi-small">${esc([e.system, e.location].filter(Boolean).join(' · ') || '—')}</td><td class="pi-small">${e.sources.map(esc).join('<br>')}</td>
-          <td>${p2(IFC, e.ifc)}</td><td>${e.mapping === 'approved' ? `<div class="eq-bar"><i style="width:${e.completeness ?? 0}%"></i></div><span class="pi-small">${e.completeness ?? 0}% of mapped fields stated</span>` : pill('unk', 'Mapping not approved')}</td>
-          <td class="pi-small">${e.gaps ? pill('bad', `${e.gaps} gap${e.gaps > 1 ? 's' : ''}`) : ''} ${e.observations ? pill('unk', `${e.observations} observation${e.observations > 1 ? 's' : ''}`) : ''}${!e.gaps && !e.observations ? '—' : ''}</td></tr>`).join('')}</tbody></table>`
-        : emptyState({ icon: 'cube', title: 'No equipment yet', text: 'Read the project\'s equipment schedules (documents classified as equipment schedule in Project setup), then approve their column mappings in Mapping & Sources.' }) })}`;
-    if (st.selected && rows.some(e => e.key === st.selected)) void openProfile(st.selected);
+    const f = st.filters, eqs = d.equipment;
+    const done = e => (e.mapping === 'approved' ? (e.completeness === 100 ? 'complete' : 'partial') : 'unknown');
+    const rows = eqs.filter(e => (!f.q || `${e.identifier} ${e.description ?? ''} ${e.system ?? ''} ${e.location ?? ''}`.toLowerCase().includes(f.q.toLowerCase())) && (!f.category || e.category === f.category) && (!f.system || e.system === f.system)
+      && (!f.ifc || e.ifc === f.ifc) && (!f.missing || (f.missing === 'yes' ? e.gaps > 0 : !e.gaps)) && (!f.done || done(e) === f.done));
+    const opt = (k, vals, label, lab = v => v) => `<select data-filter="${k}" aria-label="${label}"><option value="">${label}</option>${[...new Set(vals.filter(Boolean))].sort().map(v => `<option value="${esc(v)}" ${f[k] === v ? 'selected' : ''}>${esc(lab(v))}</option>`).join('')}</select>`;
+    const n = k => eqs.filter(e => e.ifc === k).length;
+    body.innerHTML = `<div class="rq-kpis">${[['Equipment', eqs.length, ''], ['Schedules', new Set(eqs.flatMap(e => e.sources)).size, ''], ['Confirmed model matches', d.models ? n('confirmed') : 'no model', n('confirmed') ? 'ok' : ''], ['Suggested matches (not confirmed)', n('proposed') + n('ambiguous'), n('proposed') + n('ambiguous') ? 'warn' : ''], ['With confirmed information gaps', eqs.filter(e => e.gaps).length, eqs.some(e => e.gaps) ? 'bad' : '']]
+        .map(([l, v, t]) => `<div class="ws-kpi ${v ? t : ''}"><span>${esc(l)}</span><b>${esc(String(v))}</b></div>`).join('')}</div>
+      <section class="pi-panel rq-reg"><header class="pi-panel-head rq-reg-head"><h2>Equipment Register <span class="pi-muted pi-small">${rows.length} of ${eqs.length}</span></h2>
+        <div class="pi-filterbar"><input class="pi-input eq-q" data-filter="q" value="${esc(f.q ?? '')}" placeholder="Search tag, description, system" aria-label="Search equipment">${opt('category', eqs.map(e => e.category), 'All equipment types')}${opt('system', eqs.map(e => e.system), 'All systems')}
+          ${opt('missing', ['yes', 'no'], 'Missing parameters: any', v => (v === 'yes' ? 'With missing parameters' : 'No missing parameters'))}${opt('done', eqs.map(done), 'Completeness: any', v => ({ complete: 'All mapped fields stated', partial: 'Partly stated', unknown: 'Mapping not approved' }[v]))}${opt('ifc', eqs.map(e => e.ifc), 'Model mapping: any', v => IFC[v]?.[1] ?? v)}</div></header>
+      <div class="pi-panel-body flush">${rows.length ? `<table class="pi-table rq-table"><thead><tr><th>Equipment</th><th>Name / type</th><th>System / location</th><th>Information completeness</th><th>Schedule source</th><th>Model mapping</th><th>Information gaps</th><th></th></tr></thead><tbody>
+        ${rows.map(e => `<tr class="rq-row" data-eqkey="${esc(e.key)}" tabindex="0"><td><b>${esc(e.identifier ?? '(no identifier)')}</b>${e.spellings?.length > 1 ? `<br><span class="pi-small pi-muted">also ${esc(e.spellings.filter(x => x !== e.identifier).join(', '))}</span>` : ''}</td>
+          <td class="pi-small">${esc(e.description ?? '')}<br><span class="pi-muted">${esc(e.category ?? 'type not established')}</span></td><td class="pi-small">${esc([e.system, e.location].filter(Boolean).join(' · ') || '—')}</td>
+          <td>${e.mapping === 'approved' ? `<div class="eq-bar"><i style="width:${e.completeness ?? 0}%"></i></div><span class="pi-small">${e.completeness ?? 0}% of mapped fields stated</span>` : pill('unk', 'Mapping not approved')}</td>
+          <td class="pi-small">${e.sources.map(esc).join('<br>')}</td><td>${p2(IFC, e.ifc)}</td>
+          <td class="pi-small">${e.gaps ? pill('bad', `${e.gaps} gap${e.gaps > 1 ? 's' : ''}`) : ''} ${e.observations ? pill('unk', `${e.observations} observation${e.observations > 1 ? 's' : ''}`) : ''}${!e.gaps && !e.observations ? '<span class="pi-muted">none</span>' : ''}</td>
+          <td><button type="button" class="pi-btn pi-btn-sm" data-eqkey="${esc(e.key)}">View</button></td></tr>`).join('')}</tbody></table>`
+        : eqs.length ? emptyState({ icon: 'filter', title: 'No equipment matches these filters' }) : emptyState({ icon: 'cube', title: 'No equipment schedule has been read', text: 'Equipment appears here once the project\'s equipment schedules (documents classified as equipment schedule in Project setup) are read and their column mappings approved. Nothing is inferred from the models alone.' })}</div></section>`;
+    if (st.selected && st.tab === 'register' && rows.some(e => e.key === st.selected) && !st.modal?.isOpen) void openProfile(st.selected);
   }
 
+  /** One piece of equipment in the shared investigation modal (no 3D viewer unless the comparison is opened). */
   async function openProfile(key) {
     st.selected = key; setUrl();
-    const p = await piRequest(`/intel/equipment/equipment/${encodeURIComponent(key)}`);
+    const reg = st.register?.find(e => e.key === key);
+    showModal({ head: `<span class="ws-ic">${icon('cube', 20)}</span><div class="im-title"><b>${esc(reg?.identifier ?? key)}</b><span class="pi-small pi-muted">Equipment</span></div><button type="button" class="pi-icon-btn" data-mclose aria-label="Close">${icon('close')}</button>`, body: loadingState() });
+    let p;
+    try { p = await get(`/intel/equipment/equipment/${encodeURIComponent(key)}`); } catch (error) { st.modal.body(errorState(error)); return; }
+    if (st.disposed || st.selected !== key || !st.modal?.isOpen) return;
     const props = [...new Set(p.records.flatMap(r => Object.keys(r.props)))].sort((a, b) => (KEY_PROPS.indexOf(a) + 1 || 99) - (KEY_PROPS.indexOf(b) + 1 || 99));
     const top = props.filter(k => KEY_PROPS.includes(k)).slice(0, 8), rest = props.filter(k => !top.includes(k));
     const cell = (r, k) => (r.props[k] ? shown(r.props[k]) : '<span class="pi-muted">no column</span>');
-    const propTable = ks => `<table class="pi-table"><thead><tr><th>Property</th>${p.records.map(r => `<th class="pi-small">${esc(r.fileName)}<br><span class="pi-muted">${esc(r.ref)}</span></th>`).join('')}</tr></thead><tbody>${ks.map(k => `<tr><td>${esc(p.records.find(r => r.props[k])?.props[k].label ?? k)}</td>${p.records.map(r => `<td class="pi-small">${cell(r, k)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    const propTable = ks => `<table class="pi-table im-table"><thead><tr><th>Parameter</th>${p.records.map(r => `<th class="pi-small">${esc(r.fileName)}<br><span class="pi-muted">${esc(r.ref)}</span></th>`).join('')}</tr></thead><tbody>${ks.map(k => `<tr><td>${esc(p.records.find(r => r.props[k])?.props[k].label ?? k)}</td>${p.records.map(r => `<td class="pi-small">${cell(r, k)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
     const d0 = p.delivery[0];
-    const el = drawer.open({ title: p.identifier, subtitle: `${p.category ?? 'type not established'}${p.system ? ` · ${p.system}` : ''}${p.location ? ` · ${p.location}` : ''}`, width: 820, body: `
-      <div class="pi-alert ${p.gaps.length || p.conflicts.length ? 'pi-tone-warn' : 'pi-tone-info'}"><b>Next action:</b> ${esc(p.nextAction)}</div>
-      <p class="pi-section-title">Key properties</p>${top.length ? propTable(top) : '<p class="pi-small pi-muted">No key property mapped.</p>'}
-      ${rest.length ? `<details class="kg-fold"><summary>All mapped properties (${props.length})</summary>${propTable(rest)}</details>` : ''}
-      ${p.crossDocument.separate.map(s => `<p class="pi-small pi-muted">${icon('info', 13)} ${esc(s.note)}</p>`).join('')}
+    st.modal.render({ head: `<span class="ws-ic ${p.gaps.length || p.conflicts.length ? 'warn' : ''}">${icon('cube', 20)}</span><div class="im-title"><b>${esc(p.identifier)}</b><span class="pi-small pi-muted">${esc(p.category ?? 'type not established')}${p.system ? ` · ${esc(p.system)}` : ''}${p.location ? ` · ${esc(p.location)}` : ''}</span></div>${p.gaps.length ? pill('bad', `${p.gaps.length} gap${p.gaps.length > 1 ? 's' : ''}`) : ''}<button type="button" class="pi-icon-btn" data-mclose aria-label="Close">${icon('close')}</button>`, tabs: '',
+      foot: `<span class="im-acts">${p.elements.length ? `<button type="button" class="pi-btn pi-btn-sm" data-go-compare="${esc(p.key)}">${icon('eye', 15)} Compare with the model</button>` : ''}${d0?.docNumber && (p.gaps.length || p.conflicts.length) ? `<button type="button" class="pi-btn pi-btn-sm pi-btn-primary" data-draft-eq="${esc(d0.docNumber)}">${icon('mail', 15)} Draft information request</button>` : ''}</span>` });
+    st.modal.body(`<div class="pi-alert ${p.gaps.length || p.conflicts.length ? 'pi-tone-warn' : 'pi-tone-info'} pi-small"><b>Next action:</b> ${esc(p.nextAction)}</div>
+      <p class="pi-section-title">Technical parameters</p>${top.length ? propTable(top) : '<p class="pi-small pi-muted">No key parameter is mapped.</p>'}
+      ${rest.length ? `<details class="kg-fold"><summary>All mapped parameters (${props.length})</summary>${propTable(rest)}</details>` : ''}
+      ${p.crossDocument.separate.map(x => `<p class="pi-small pi-muted">${icon('info', 13)} ${esc(x.note)}</p>`).join('')}
       ${p.conflicts.length ? `<p class="pi-section-title">Conflicting values (${p.conflicts.length})</p><ul class="pi-list rq-trail">${p.conflicts.map(c => `<li><span>${pill('bad', c.kind)} <b>${esc(c.label)}</b>: ${c.values ? c.values.map(v => `${esc(v.raw)} ${esc(v.unit ?? '')} (${esc(v.fileName)})`).join(' vs ') : `schedule ${esc(c.schedule?.raw ?? '—')} ${esc(c.schedule?.unit ?? '')} vs model ${esc(c.model?.raw ?? '—')} ${esc(c.model?.unit ?? '')}`} <span class="pi-muted">${esc(c.reason ?? '')}</span></span></li>`).join('')}</ul>
         <p class="pi-small pi-muted">${p.precedence === 'not_established' ? 'Source precedence is not established by the project: neither source is assumed correct.' : `By an authorised decision the ${esc(p.precedence)} takes precedence.`}</p>` : ''}
       ${p.gaps.length ? `<p class="pi-section-title">Information gaps (approved requirements)</p><ul class="pi-list rq-trail">${p.gaps.map(g => `<li><span>${pill('bad', 'Gap')} ${esc(g.expected)} <span class="pi-muted">· ${esc(g.reason ?? '')}</span><br><span class="pi-small">${esc(g.ruleTitle)}${g.requirement ? ` · “${esc(g.requirement.text)}” (${esc(g.requirement.source)})` : ''}</span></span></li>`).join('')}</ul>` : ''}
       ${p.observations.length ? `<details class="kg-fold"><summary>Observations (${p.observations.length}): not stated, not required by an approved requirement</summary><ul class="pi-list rq-trail">${p.observations.map(o => `<li><span>${esc(o.label)}: ${esc(o.note)}</span></li>`).join('')}</ul></details>` : ''}
-      <p class="pi-section-title">IFC model</p>${p.elements.length ? p.elements.map(e => `<p class="pi-small">${pill('ok', 'Confirmed')} ${esc(e.name ?? e.globalId)} · ${esc(e.ifcClass ?? '')} · ${esc(e.model)} V${esc(e.versionNumber ?? '?')} <span class="pi-mono pi-muted">${esc(e.globalId)}</span>${e.hasGeometry ? '' : ' <span class="pi-text-warn">(no 3D geometry)</span>'}</p>`).join('')
-        + `<div class="pi-actions"><button type="button" class="pi-btn pi-btn-sm" data-go-compare="${esc(p.key)}">${icon('eye', 15)} Compare and show in the model</button></div>`
-        : `<p class="pi-small">${p.match ? `${p2(IFC, p.match.status)} ${esc(p.match.reason)}` : 'No IFC model in this project.'}</p>`}
-      <p class="pi-section-title">Responsibility and delivery</p>${p.delivery.length ? p.delivery.map(d => `<dl class="pi-dl"><dt>Schedule document</dt><dd>${esc(d.docNumber ?? '—')}</dd><dt>Responsible</dt><dd>${d.responsible ? `${esc(d.responsible.role)} <span class="pi-muted">(${esc(d.responsible.status)})</span>` : '<span class="pi-text-warn">Contact not established</span>'}</dd>
-        <dt>Deliverable</dt><dd>${d.deliverable ? `${esc(d.deliverable.id)} ${esc(d.deliverable.title ?? '')} <span class="pi-muted">${esc(d.deliverable.status ?? '')}</span>` : '—'}</dd><dt>Activities</dt><dd>${d.activities.map(a => `${esc(a.id)} ${esc(a.name)} · ${esc(a.gate ?? '')} prerequisite (validated link)${a.blocker ? ` · <span class="pi-muted">readiness: blocked by ${esc(d.docNumber)}${d.deliverable?.status ? ` (deliverable ${esc(d.deliverable.status)})` : ''}</span>` : ''}`).join('<br>') || '—'}</dd></dl>`).join('')
-        : '<p class="pi-small pi-muted">No document number in the schedule: deliverables and responsibility are not linked. Contact not established.</p>'}
-      <details class="kg-fold"><summary>Knowledge relationships (${p.knowledge.length})</summary><ul class="pi-list rq-trail">${p.knowledge.map(k => `<li><span><b>${esc(k.type.replace(/_/g, ' '))}</b> ${esc(k.object)}</span></li>`).join('')}</ul></details>
-      <details class="kg-fold"><summary>Source evidence (${p.records.length} row${p.records.length > 1 ? 's' : ''})</summary>${p.records.map(r => `<div class="kg-ev"><div class="pi-small"><b>${esc(r.fileName)}</b> V${esc(r.version ?? '')} · ${esc(r.table)} · ${esc(r.ref)} <span class="pi-muted">· mapping ${esc(r.mappingStatus)} · type from ${esc(r.categorySource)}</span></div><blockquote class="pi-small">${Object.entries(r.original).map(([k, v]) => `${esc(k)}: ${esc(v)}`).join(' · ')}</blockquote></div>`).join('')}</details>
-      ${d0?.docNumber && (p.gaps.length || p.conflicts.length) ? `<div class="pi-actions"><button type="button" class="pi-btn pi-btn-sm" data-draft-eq="${esc(d0.docNumber)}">${icon('mail', 15)} Draft information request</button></div>` : ''}` });
-    el.addEventListener('click', async e => {
-      const b = e.target.closest('button');
-      if (b?.dataset.goCompare) { drawer.close(); st.tab = 'compare'; st.selected = b.dataset.goCompare; return render(); }
-      if (b?.dataset.draftEq) {
-        await openDraftEditor(drawer, b.dataset.draftEq);
-        const ta = document.querySelector('.kg-draft-form [data-f="message"]');
-        if (ta) ta.value += `\n\nEquipment ${p.identifier}:\n${[...p.gaps.map(g => `- ${g.expected} (${g.reason})`), ...p.conflicts.map(c => `- ${c.label}: conflicting values (${c.kind})`)].join('\n')}`;
-      }
-    });
+      <div class="im-hist-grid"><section><p class="pi-section-title">Model references</p>${p.elements.length ? p.elements.map(e => `<p class="pi-small">${pill('ok', 'Confirmed')} ${esc(e.name ?? e.globalId)} · ${esc(e.ifcClass ?? '')} · ${esc(e.model)} V${esc(e.versionNumber ?? '?')} <span class="pi-mono pi-muted">${esc(e.globalId)}</span>${e.hasGeometry ? '' : ' <span class="pi-text-warn">(no 3D geometry)</span>'}</p>`).join('')
+        : `<p class="pi-small">${p.match ? `${p2(IFC, p.match.status)} ${esc(p.match.reason)}` : 'No IFC model in this project.'}</p><p class="pi-small pi-muted">A suggested match is not a confirmed one: it is used for nothing until an authorised user confirms it.</p>`}</section>
+      <section><p class="pi-section-title">Responsibility and delivery</p>${p.delivery.length ? p.delivery.map(d => `<dl class="pi-dl pi-dl-tight"><dt>Schedule document</dt><dd>${esc(d.docNumber ?? '—')}</dd><dt>Responsible</dt><dd>${d.responsible ? esc(d.responsible.role) : '<span class="pi-text-warn">not established</span>'}</dd><dt>Deliverable</dt><dd>${d.deliverable ? `${esc(d.deliverable.id)} ${esc(d.deliverable.title ?? '')} <span class="pi-muted">${esc(d.deliverable.status ?? '')}</span>` : '—'}</dd><dt>Activities</dt><dd>${d.activities.map(a => `${esc(a.id)} ${esc(a.name ?? '')}`).join('<br>') || '—'}</dd></dl>`).join('')
+        : '<p class="pi-small pi-muted">No document number in the schedule: deliverables and responsibility are not linked. Contact not established.</p>'}</section></div>
+      <details class="kg-fold"><summary>Knowledge relationships (${p.knowledge.length})</summary><ul class="pi-list rq-trail">${p.knowledge.map(k => `<li><span><b>${esc(k.type.replace(/_/g, ' '))}</b> ${esc(k.object)}</span></li>`).join('') || '<li class="pi-muted pi-small">none</li>'}</ul></details>
+      <details class="kg-fold"><summary>Source evidence (${p.records.length} row${p.records.length > 1 ? 's' : ''})</summary>${p.records.map(r => `<div class="kg-ev"><div class="pi-small"><b>${esc(r.fileName)}</b> V${esc(r.version ?? '')} · ${esc(r.table)} · ${esc(r.ref)}</div></div>`).join('')}</details>`);
+    st.profile = p;
   }
 
-  // ---------------------------------------------------------------- gaps
-  async function gapsTab() {
-    const g = await piRequest('/intel/equipment/gaps');
-    // The gap is EXPOSURE through a validated prerequisite; whether the activity is blocked is the readiness engine's
-    // finding about the deliverable (e.g. not yet accepted), never inferred from the gap itself.
-    const impact = d => (!d ? '—' : d.activities.length ? `${pill('warn', 'Potential downstream exposure')}<br>${d.activities.map(a => `${esc(a.id)} ${esc(a.name ?? '')} needs ${esc(d.docNumber)} (${esc(a.gate ?? 'prerequisite')}, validated link)${a.blocker ? `<br><span class="pi-muted">readiness: ${esc(a.id)} is blocked by ${esc(d.docNumber)}${d.deliverable?.status ? ` (deliverable ${esc(d.deliverable.status)})` : ''}, not by this gap alone</span>` : ''}`).join('<br>')}`
-      : d.deliverable ? `Deliverable ${esc(d.deliverable.id)} · no validated activity link (no readiness effect)` : '<span class="pi-muted">no validated link: an information observation for readiness</span>');
-    body.innerHTML = `<div class="kg-stats">${[['Confirmed gaps', g.confirmed.length], ['Insufficient evidence', g.insufficient.length], ['Observations', g.observations.length], ['Requirements awaiting a rule', g.unconfirmed.length]].map(([l, v]) => `<div class="rc-stat"><div><b>${v}</b><span>${esc(l)}</span></div></div>`).join('')}</div>
-      ${panel({ title: `Confirmed information gaps (${g.confirmed.length})`, iconName: 'warning', bodyCls: 'flush', body: g.confirmed.length ? `<table class="pi-table"><thead><tr><th>Equipment</th><th>Missing or invalid</th><th>Requirement</th><th>Source</th><th>Responsible</th><th>Validation</th><th>Downstream impact</th><th>Recommended action</th></tr></thead><tbody>
-        ${g.confirmed.map(x => `<tr class="rq-row" data-eqkey="${esc(x.key)}"><td><b>${esc(x.identifier)}</b><br><span class="pi-small pi-muted">${esc(x.category ?? '')}${x.combined ? ' · across linked schedules' : ''}</span></td><td class="pi-small">${esc(x.expected)}<br><span class="pi-muted">${esc(x.reason ?? '')}</span></td>
-          <td class="pi-small">${x.requirement ? `“${esc(x.requirement.text)}”<br><span class="pi-muted">${esc(x.requirement.source)}</span>` : esc(x.ruleTitle)}</td><td class="pi-small">${esc(x.fileName)}<br><span class="pi-muted">${esc(x.ref)}</span></td>
-          <td class="pi-small">${x.delivery?.responsible ? esc(x.delivery.responsible.role) : '<span class="pi-text-warn">Contact not established</span>'}</td><td class="pi-small">${pill('ok', 'Approved rule')} ${esc(x.rule)}${x.stale?.length ? `<br><span class="pi-text-warn">stale: ${esc(x.stale.join('; '))}</span>` : ''}</td>
-          <td class="pi-small">${impact(x.delivery)}</td><td class="pi-small">Ask ${esc(x.delivery?.responsible?.role ?? 'the schedule author')} to state it in the next schedule revision</td></tr>`).join('')}</tbody></table>`
-        : emptyState({ icon: 'check', title: 'No confirmed gap', text: g.required.length ? 'Every equipment record states what the approved requirements need.' : 'No approved equipment requirement yet: missing values are observations until a requirement makes them mandatory.' }) })}
-      ${g.insufficient.length ? panel({ title: `Insufficient evidence (${g.insufficient.length})`, iconName: 'info', bodyCls: 'flush', body: `<table class="pi-table"><tbody>${g.insufficient.map(x => `<tr><td><b>${esc(x.identifier)}</b></td><td class="pi-small">${esc(x.expected)}</td><td class="pi-small">${esc(x.reason ?? '')}</td><td class="pi-small">${esc(x.fileName)}</td></tr>`).join('')}</tbody></table>` }) : ''}
-      ${g.unconfirmed.length ? panel({ title: `Requirements without an approved rule (${g.unconfirmed.length})`, iconName: 'clipboard', body: `<ul class="pi-list rq-trail">${g.unconfirmed.map(u => `<li><span>“${esc(u.text)}” <span class="pi-muted">${esc(u.source)}</span><br><span class="pi-small">${esc(u.note)}</span></span></li>`).join('')}</ul>` }) : ''}
-      <details class="kg-fold"><summary>Observations (${g.observations.length}): values not stated where no approved requirement asks for them, not compliance failures</summary><table class="pi-table"><tbody>${g.observations.map(o => `<tr><td><b>${esc(o.identifier)}</b></td><td>${esc(o.label)}</td><td class="pi-small">${esc(o.note)}</td><td class="pi-small">${esc(o.fileName)} · ${esc(o.ref)}</td></tr>`).join('')}</tbody></table></details>`;
+  // ---------------------------------------------------------------- information gaps (grouped)
+  function drawGaps(g) {
+    st.gapData = g;
+    const cov = g.coverage ?? [];
+    const by = {
+      parameter: null,
+      category: x => x.category ?? 'type not established',
+      source: x => x.fileName ?? 'not recorded',
+      responsible: x => x.delivery?.responsible?.role ?? 'Responsible not established',
+    };
+    const groups = st.gapGroup === 'parameter' ? null : Object.entries(g.confirmed.reduce((m, x) => { const k = by[st.gapGroup](x); (m[k] ??= []).push(x); return m; }, {})).sort((a, b) => b[1].length - a[1].length);
+    const pct = c => (c.applicable ? Math.round((c.populated / c.applicable) * 100) : null);
+    body.innerHTML = `<div class="rq-kpis">${[['Confirmed gaps', g.confirmed.length, 'bad'], ['Required parameters', cov.length, ''], ['Insufficient evidence', g.insufficient.length, 'warn'], ['Requirements awaiting a rule', g.unconfirmed.length, ''], ['Observations (not required)', g.observations.length, '']].map(([l, v, t]) => `<div class="ws-kpi ${v ? t : ''}"><span>${esc(l)}</span><b>${v}</b></div>`).join('')}</div>
+      <section class="pi-panel rq-reg"><header class="pi-panel-head rq-reg-head"><h2>Information gaps</h2>${segmented([['parameter', 'By missing parameter'], ['category', 'By equipment type'], ['source', 'By source schedule'], ['responsible', 'By responsible role']], st.gapGroup, 'data-gapgroup')}
+        <span class="pi-small pi-muted">Only approved equipment requirements make a missing value a gap. A blank, an actual zero, “N/A” and “TBC” are counted apart; nothing is resolved automatically.</span></header>
+      <div class="pi-panel-body flush">${st.gapGroup === 'parameter' ? (cov.length ? `<table class="pi-table rq-table"><thead><tr><th>Required parameter</th><th class="num">Applicable equipment</th><th class="num">Populated</th><th class="num">Missing</th><th class="num">Actual zero</th><th class="num">N/A</th><th class="num">Unavailable (TBC)</th><th class="num">Conflicting</th><th>Completeness</th><th>Source</th><th></th></tr></thead><tbody>
+          ${cov.map(c => `<tr class="rq-row" data-gapprop="${esc(c.property)}" tabindex="0"><td><b>${esc(c.label)}</b><br><span class="pi-small pi-muted">rule ${esc(c.rules.join(', '))}</span></td><td class="num">${c.applicable}</td><td class="num">${c.populated}</td><td class="num">${c.missing ? `<b class="pi-text-bad">${c.missing}</b>` : 0}</td><td class="num">${c.zero}</td><td class="num">${c.notApplicable}</td><td class="num">${c.unavailable}</td><td class="num">${c.conflicting ? `<b class="pi-text-warn">${c.conflicting}</b>` : 0}</td>
+            <td>${pct(c) === null ? '<span class="pi-muted">—</span>' : `<div class="eq-bar"><i style="width:${pct(c)}%"></i></div><span class="pi-small">${esc(c.label)}: ${c.populated} of ${c.applicable} populated (${pct(c)}%)</span>`}</td><td class="pi-small">${c.sources.map(esc).join('<br>')}</td><td><button type="button" class="pi-btn pi-btn-sm" data-gapprop="${esc(c.property)}">View</button></td></tr>`).join('')}</tbody></table>`
+          : emptyState({ icon: 'check', title: 'No required equipment parameter', text: g.unconfirmed.length ? 'Equipment requirements exist but none has an approved rule yet: missing values are observations until a rule is approved.' : 'No approved equipment requirement: missing values are observations, not gaps.' }))
+        : groups.length ? `<table class="pi-table rq-table"><thead><tr><th>${esc({ category: 'Equipment type', source: 'Source schedule', responsible: 'Responsible role' }[st.gapGroup])}</th><th class="num">Equipment with gaps</th><th>Missing parameters</th><th></th></tr></thead><tbody>${groups.map(([k, xs]) => `<tr class="rq-row" data-gapkey="${esc(k)}" tabindex="0"><td><b>${esc(k)}</b></td><td class="num">${xs.length}</td><td class="pi-small">${esc([...new Set(xs.flatMap(x => (x.missing ?? []).map(m => m.label)))].join(', ') || '—')}</td><td><button type="button" class="pi-btn pi-btn-sm" data-gapkey="${esc(k)}">View</button></td></tr>`).join('')}</tbody></table>`
+          : emptyState({ icon: 'check', title: 'No confirmed information gap', text: 'Every equipment record states what the approved requirements need.' })}
+        ${g.insufficient.length ? `<details class="kg-fold"><summary>Insufficient evidence (${g.insufficient.length})</summary><ul class="pi-list rq-trail">${g.insufficient.map(x => `<li><span><b>${esc(x.identifier)}</b> ${esc(x.reason ?? '')}</span></li>`).join('')}</ul></details>` : ''}
+        ${g.unconfirmed.length ? `<details class="kg-fold"><summary>Requirements without an approved rule (${g.unconfirmed.length})</summary><ul class="pi-list rq-trail">${g.unconfirmed.map(u => `<li><span>“${esc(u.text)}” <span class="pi-muted">${esc(u.source)}</span><br><span class="pi-small">${esc(u.note)}</span></span></li>`).join('')}</ul></details>` : ''}
+        ${g.observations.length ? `<details class="kg-fold"><summary>Observations (${g.observations.length}): values not stated where no approved requirement asks for them, not compliance failures</summary><ul class="pi-list rq-trail">${g.observations.slice(0, 200).map(o => `<li><span><b>${esc(o.identifier)}</b> ${esc(o.label)}: ${esc(o.note)}</span></li>`).join('')}</ul></details>` : ''}</div></section>`;
+  }
+  /** A gap group in the modal: which information, which equipment, who provides it, who needs it, what work it could affect. */
+  function openGapGroup({ property = null, key = null }) {
+    const g = st.gapData, c = property ? (g.coverage ?? []).find(x => x.property === property) : null;
+    const items = g.confirmed.filter(x => (property ? (x.missing ?? []).some(m => m.property === property) : ({ category: y => y.category ?? 'type not established', source: y => y.fileName ?? 'not recorded', responsible: y => y.delivery?.responsible?.role ?? 'Responsible not established' }[st.gapGroup])(x) === key));
+    const providers = [...new Set(items.map(x => x.delivery?.responsible?.role).filter(Boolean))], receivers = [...new Set(items.flatMap(x => x.requirement ? [x.requirement.source] : []))];
+    const acts = [...new Map(items.flatMap(x => x.delivery?.activities ?? []).map(a => [a.id, a])).values()];
+    showModal({ head: `<span class="ws-ic bad">${icon('warning', 20)}</span><div class="im-title"><b>${esc(c ? `${c.label}: ${c.populated} of ${c.applicable} populated` : key)}</b><span class="pi-small pi-muted">Information gap · ${items.length} equipment</span></div><button type="button" class="pi-icon-btn" data-mclose aria-label="Close">${icon('close')}</button>`,
+      body: `${c ? `<div class="im-facts">${[['Applicable equipment', c.applicable], ['Populated', c.populated], ['Missing value', c.missing], ['Actual zero', c.zero], ['Not applicable (N/A)', c.notApplicable], ['Unavailable (TBC)', c.unavailable], ['Conflicting', c.conflicting], ['Mapping unconfirmed', c.unconfirmed]].map(([k, v]) => `<div><span>${esc(k)}</span><b>${v}</b></div>`).join('')}</div>` : ''}
+        <dl class="ws-qa im-qa"><dt>Which information is missing</dt><dd>${esc(c ? c.label : [...new Set(items.flatMap(x => (x.missing ?? []).map(m => m.label)))].join(', '))}${c ? ` · required by ${esc(c.rules.join(', '))}` : ''}</dd>
+          <dt>Who is expected to provide it</dt><dd>${providers.length ? esc(providers.join(', ')) : '<span class="pi-text-warn">Not established: no schedule document number links it to a responsible party.</span>'}</dd>
+          <dt>Which discipline needs it</dt><dd>${receivers.length ? esc(receivers.join('; ')) : '<span class="pi-muted">not established by the documents</span>'}</dd>
+          <dt>Engineering work that could be affected</dt><dd>${acts.length ? acts.map(a => `${esc(a.id)} ${esc(a.name ?? '')}${a.blocker ? ' (blocked in readiness)' : ''}`).join('<br>') : '<span class="pi-muted">No validated link to construction or engineering work: no consequence is inferred.</span>'}</dd>
+          <dt>Unconfirmed dependencies</dt><dd class="pi-small pi-muted">Dependencies that are documented but not confirmed by an authorised engineer are not treated as mandatory here.</dd></dl>
+        <table class="pi-table im-table"><thead><tr><th>Equipment</th><th>Missing or invalid</th><th>What each schedule states</th><th>Source</th><th>Responsible</th></tr></thead><tbody>
+        ${items.map(x => `<tr><td><button type="button" class="pi-link" data-eqkey="${esc(x.key)}"><b>${esc(x.identifier)}</b></button><br><span class="pi-small pi-muted">${esc(x.category ?? '')}</span></td><td class="pi-small">${esc(x.expected ?? '')}</td>
+          <td class="pi-small">${(x.missing ?? []).filter(m => !property || m.property === property).map(m => m.written.map(w => `${esc(w.fileName)}: ${w.raw ? `“${esc(w.raw)}”` : ''} <span class="pi-muted">${esc(String(w.state).replace(/_/g, ' '))}</span>`).join('<br>')).join('<br>') || '—'}</td>
+          <td class="pi-small">${esc(x.fileName)}<br><span class="pi-muted">${esc(x.ref ?? '')}</span></td><td class="pi-small">${x.delivery?.responsible ? esc(x.delivery.responsible.role) : '<span class="pi-text-warn">not established</span>'}</td></tr>`).join('') || '<tr><td colspan="5" class="pi-muted">No equipment with a confirmed gap for this parameter.</td></tr>'}</tbody></table>
+        <p class="pi-small pi-muted">The denominators come from the equipment the approved rule applies to. A count that differs from another document's count (for example a schedule PDF's own total) is not reconciled automatically.</p>` });
   }
 
   // ---------------------------------------------------------------- schedule vs model
-  async function compareTab() {
-    const c = await piRequest('/intel/equipment/comparison');
+  function drawCompare(c) {
     st.compare = c;
     if (!c.available) { body.innerHTML = emptyState({ icon: 'cube', title: 'Schedule vs model is unavailable', text: c.note }); return; }
-    st.selected = c.rows.some(r => r.key === st.selected) ? st.selected : c.rows[0]?.key ?? null;
-    body.innerHTML = `<div class="eq-cmp"><aside class="pi-panel"><header class="pi-panel-head"><h2>Confirmed matches (${c.rows.length})</h2></header><div class="pi-panel-body flush pi-panel-scroll"><ul class="kg-pick-list">${c.rows.map(r => {
-      const bad = r.results.filter(x => ['conflict', 'missing_model', 'missing_schedule', 'incompatible_units'].includes(x.status)).length;
-      return `<li><button type="button" class="kg-pick-item ${r.key === st.selected ? 'active' : ''}" data-cmp="${esc(r.key)}"><b>${esc(r.identifier)}</b> ${bad ? pill('bad', `${bad} discrepanc${bad > 1 ? 'ies' : 'y'}`) : pill('ok', 'consistent')}<br><span class="pi-small">${r.elements.map(e => `${esc(e.model)} ${esc(e.globalId)}`).join(', ')}${r.decisionState && r.decisionState !== 'valid' ? ` · ${esc(r.decisionState)}` : ''}</span></button></li>`; }).join('') || '<li class="pi-muted pi-small kg-empty">No confirmed match yet: confirm matches in Mapping &amp; Sources.</li>'}</ul></div></aside>
-      <section class="pi-panel" data-eq="cmpdetail"><div class="pi-panel-body">${emptyState({ icon: 'search', title: 'Choose equipment' })}</div></section>
-      <section class="pi-panel eq-viewer"><div class="pi-panel-body inv-viewer"></div></section></div>`;
-    st.panel = mountViewerPanel(body.querySelector('.eq-viewer .inv-viewer'), { levels: true, levelsOpen: false, legend: false, footnote: false, compactTools: true });
-    if (st.selected) void compareDetail(st.selected);
+    if (!c.rows.length) {
+      body.innerHTML = `${emptyState({ icon: 'link', title: 'No confirmed equipment matches.', text: `A comparison needs equipment schedule records mapped to IFC elements and confirmed by an authorised user.${c.scheduleRecords === 0 ? ' No equipment schedule has been read for this project yet.' : ''}${c.suggested ? ` ${c.suggested} suggested match${c.suggested === 1 ? '' : 'es'} await${c.suggested === 1 ? 's' : ''} review: a suggestion is not a confirmed match.` : ''}` })}
+        <div class="pi-actions ws-empty-acts"><button type="button" class="pi-btn pi-btn-sm ${st.canEdit ? 'pi-btn-primary' : ''}" data-eqmap>${icon('link', 14)} ${st.canEdit ? 'Review equipment mappings' : 'View mapping evidence'}</button></div>`;
+      return;
+    }
+    st.selected = c.rows.some(r => r.key === st.selected) ? st.selected : c.rows[0].key;
+    const q = (st.cmpQ ?? '').toLowerCase();
+    const list = c.rows.filter(r => !q || r.identifier.toLowerCase().includes(q));
+    const bad = r => r.results.filter(x => ['conflict', 'missing_model', 'missing_schedule', 'incompatible_units'].includes(x.status)).length;
+    body.innerHTML = `<section class="pi-panel rq-reg"><header class="pi-panel-head rq-reg-head"><h2>Schedule vs Model <span class="pi-muted pi-small">${c.rows.length} confirmed match${c.rows.length === 1 ? '' : 'es'}${c.suggested ? ` · ${c.suggested} suggested, not confirmed` : ''}</span></h2>
+        <div class="pi-filterbar"><input class="pi-input" data-cmpq value="${esc(st.cmpQ ?? '')}" placeholder="Search equipment" aria-label="Search confirmed equipment"><select data-cmpsel aria-label="Equipment">${list.map(r => `<option value="${esc(r.key)}" ${r.key === st.selected ? 'selected' : ''}>${esc(r.identifier)} · ${bad(r) ? `${bad(r)} discrepanc${bad(r) > 1 ? 'ies' : 'y'}` : 'consistent'}</option>`).join('')}</select></div></header>
+      <div class="pi-panel-body" data-eq="cmpdetail"></div></section>
+      <section class="pi-panel eq-viewer" data-eq="viewer" hidden><div class="pi-panel-body"><div class="inv-viewer"></div><div class="ws-vbar"><span class="pi-small pi-muted" data-eq="vlabel"></span><span class="ws-vbtns"><button type="button" class="pi-btn pi-btn-sm" data-vfit>Fit selected</button><button type="button" class="pi-btn pi-btn-sm" data-viso>Isolate</button><button type="button" class="pi-btn pi-btn-sm" data-vrestore>Restore visibility</button><button type="button" class="pi-btn pi-btn-sm" data-vhide>Hide model</button></span></div></div></section>`;
+    compareDetail(st.selected);
   }
-  async function compareDetail(key) {
+  function compareDetail(key) {
     st.selected = key; setUrl();
-    for (const b of body.querySelectorAll('[data-cmp]')) b.classList.toggle('active', b.dataset.cmp === key);
     const r = st.compare.rows.find(x => x.key === key);
-    const el = body.querySelector('[data-eq="cmpdetail"] .pi-panel-body');
-    // a new piece of equipment: reset the previous view first
-    const v = await st.panel?.ready;
-    if (v) { st.panel.isolate('all'); st.panel.setHighlight(null); }
-    el.innerHTML = `<h3 class="rq-h">${esc(r.identifier)} <span class="pi-small pi-muted">${r.elements.map(e => `${esc(e.model)} · ${esc(e.globalId)}`).join(' / ')}</span></h3>
-      <p class="pi-small pi-muted">Source precedence: ${st.compare.precedence === 'not_established' ? 'not established: a disagreement is a discrepancy, neither source is assumed correct' : esc(st.compare.precedence)}.</p>
-      <div class="pi-actions"><button type="button" class="pi-btn pi-btn-sm" data-hl>${icon('eye', 15)} Highlight</button><button type="button" class="pi-btn pi-btn-sm" data-iso>${icon('filter', 15)} Isolate</button><button type="button" class="pi-btn pi-btn-sm" data-fly>${icon('zoom', 15)} Fly to</button></div>
-      <table class="pi-table"><thead><tr><th>Property</th><th>Schedule (original)</th><th>Model (original)</th><th>Normalised</th><th>Status</th><th>Tolerance</th><th>Evidence</th></tr></thead><tbody>
-      ${r.results.map(x => `<tr><td>${esc(x.label)}</td><td class="pi-small">${x.schedule ? `${esc(x.schedule.raw)} ${esc(x.schedule.unit ?? '')}` : '—'}<br><span class="pi-muted">${esc(x.record.fileName)}</span></td><td class="pi-small">${x.model?.raw !== undefined ? `${esc(x.model.raw)} ${esc(x.model.unit ?? '')}` : `<span class="pi-muted">${esc(x.model?.state ?? '—')}</span>`}<br><span class="pi-muted">${esc(x.element.model)} V${esc(x.element.versionNumber ?? '')}</span></td>
-        <td class="pi-small">${x.normalised ? `${esc(x.normalised.schedule)}<br>${esc(x.normalised.model)}` : '—'}</td><td>${p2(CMP, x.status)}<br><span class="pi-small pi-muted">${esc(x.reason ?? '')}</span></td><td class="pi-small">${x.tolerance ? esc([x.tolerance.abs ? `±${x.tolerance.abs}` : '', x.tolerance.rel ? `±${x.tolerance.rel}%` : ''].filter(Boolean).join(' ')) : 'none'}</td>
-        <td class="pi-small">${esc(x.record.ref)}${x.model?.source ? `<br><span class="pi-muted">${esc(x.model.source)}</span>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="pi-muted">No approved comparison applies: approve schedule ↔ model properties in Mapping &amp; Sources.</td></tr>'}</tbody></table>`;
-    st.cmpEls = r.elements;
+    const el = body.querySelector('[data-eq="cmpdetail"]');
+    if (!r || !el) return;
+    el.innerHTML = `<div class="eq-cmp-head"><h3 class="rq-h">${esc(r.identifier)}</h3><span class="pi-small pi-muted">${r.elements.map(e => `${esc(e.model)} · <span class="pi-mono">${esc(e.globalId)}</span>`).join(' / ')}</span>
+        <button type="button" class="pi-btn pi-btn-sm" data-eqshow>${icon('cube', 15)} Show in model</button></div>
+      <p class="pi-small pi-muted">Source precedence: ${st.compare.precedence === 'not_established' ? 'not established: a disagreement is a discrepancy, neither source is assumed correct' : esc(st.compare.precedence)}. Tolerances are only those approved in Mapping &amp; sources; none is invented.</p>
+      <table class="pi-table rq-table"><thead><tr><th>Parameter</th><th>Schedule value</th><th>IFC model value</th><th>Unit</th><th>Comparison result</th><th>Tolerance</th><th>Source reference</th></tr></thead><tbody>
+      ${r.results.map(x => `<tr><td>${esc(x.label)}</td><td class="pi-small">${x.schedule ? esc(x.schedule.raw) : '—'}</td><td class="pi-small">${x.model?.raw !== undefined && x.model?.raw !== null ? esc(x.model.raw) : '—'}</td>
+        <td class="pi-small">${esc([x.schedule?.unit, x.model?.unit].filter(Boolean).filter((u, i, a) => a.indexOf(u) === i).join(' / ') || '—')}${x.normalised ? `<br><span class="pi-muted">${esc(x.normalised.schedule)} ↔ ${esc(x.normalised.model)}</span>` : ''}</td>
+        <td>${p2(CMP, x.status)}${x.reason ? `<br><span class="pi-small pi-muted">${esc(x.reason)}</span>` : ''}</td><td class="pi-small">${x.tolerance ? esc([x.tolerance.abs !== undefined ? `±${x.tolerance.abs}` : null, x.tolerance.rel !== undefined ? `±${x.tolerance.rel * 100}%` : null].filter(Boolean).join(' ') || JSON.stringify(x.tolerance)) : '<span class="pi-muted">none approved</span>'}</td>
+        <td class="pi-small">${esc(x.record?.fileName ?? '')}${x.record?.ref ? ` · ${esc(x.record.ref)}` : ''}${x.model?.source ? `<br><span class="pi-muted">${esc(x.model.source)}</span>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="pi-muted">No approved comparison applies: approve schedule ↔ model properties in Mapping &amp; sources.</td></tr>'}</tbody></table>`;
+    if (st.panel) void viewerShow();
   }
-  async function viewer(action) {
-    const v = await st.panel?.ready;
-    if (!v || !st.cmpEls?.length) return;
-    const byCode = {}; for (const e of st.cmpEls) (byCode[e.model] ??= []).push(e.globalId);
-    if (action === 'iso') { const codes = Object.keys(byCode); st.panel.isolate(codes.length === 1 ? codes[0] : 'all'); }
-    st.panel.setHighlight(byCode, { label: `<b>${esc(st.compare.rows.find(r => r.key === st.selected)?.identifier ?? '')}</b> · confirmed IFC element${st.cmpEls.length > 1 ? 's' : ''}` });
-    const shownCount = v.highlightCount?.() ?? st.cmpEls.length;
-    if (shownCount < st.cmpEls.length) st.panel.setHighlight(byCode, { label: `${st.cmpEls.length - shownCount} of the confirmed elements have no 3D geometry (listed only)` });
-    if (action === 'fly') { await v.select(st.cmpEls[0].model, st.cmpEls[0].globalId); v.zoomToSelected(); }
+  /** The viewer only on request, focused on exactly the confirmed elements (model, version, GlobalId). */
+  async function viewerShow() {
+    const box = body.querySelector('[data-eq="viewer"]');
+    const r = st.compare?.rows.find(x => x.key === st.selected);
+    if (!box || !r) return;
+    box.hidden = false;
+    if (!st.panel) { st.panel = mountViewerPanel(box.querySelector('.inv-viewer'), { levels: false, legend: false, footnote: false, compactTools: true }); requestAnimationFrame(() => window.dispatchEvent(new Event('resize'))); }
+    const v = await st.panel.ready;
+    if (!v || st.disposed || !st.panel) return;
+    const byCode = {}; for (const e of r.elements) (byCode[e.model] ??= []).push(e.globalId);
+    st.panel.setHighlight(byCode, { label: `<b>${esc(r.identifier)}</b> · confirmed IFC element${r.elements.length > 1 ? 's' : ''}` });
+    v.setLayers?.([{ key: 'equipment', color: '#2563eb', byCode }], { isolate: false, dim: true });
+    const n = v.highlightCount?.() ?? r.elements.length;
+    const label = body.querySelector('[data-eq="vlabel"]');
+    if (label) label.textContent = n < r.elements.length ? `${r.elements.length - n} of the confirmed elements have no 3D geometry (listed only)` : `${esc(r.identifier)}: ${n} confirmed element${n === 1 ? '' : 's'} highlighted`;
+    const b = await v.boxOf?.(byCode);
+    if (b) await v.flyToBox(b); else if (r.elements[0]) { await v.select(r.elements[0].model, r.elements[0].globalId); v.zoomToSelected(); }
   }
 
   // ---------------------------------------------------------------- mapping & sources (administration)
   async function sourcesTab() {
-    const [d, m, cfg, links, tpl] = await Promise.all([piRequest('/intel/equipment/documents'), piRequest('/intel/equipment/matches'), piRequest('/intel/equipment/comparison'), piRequest('/intel/equipment/links'), piRequest('/intel/equipment/templates')]);
+    const [d, m, cfg, links, tpl] = await Promise.all([piRequest('/intel/equipment/documents'), piRequest('/intel/equipment/matches'), piRequest('/intel/equipment/comparison?config=1'), piRequest('/intel/equipment/links'), piRequest('/intel/equipment/templates')]);
     st.matches = m; st.cfg = cfg;
     const docs = d.documents.filter(x => x.current);
     st.doc ??= docs[0]?.docId ?? null;
@@ -211,27 +305,45 @@ export function mountEquipment({ host, app }) {
   }
 
   async function render() {
-    for (const b of host.querySelectorAll('[data-eqtab]')) b.setAttribute('aria-pressed', String(b.dataset.eqtab === st.tab));
+    st.seq += 1;
+    host.querySelector('[data-eq="tabs"]').innerHTML = st.tab === 'sources' ? `<button type="button" class="pi-btn pi-btn-sm" data-eqtab="register">${icon('arrow', 14)} Back to equipment</button> <b class="eq-src-title">Mapping &amp; sources</b>` : segmented(TABS, st.tab, 'data-eqtab');
     setUrl();
     void actions();
-    st.panel?.destroy?.(); st.panel = null;
-    body.innerHTML = loadingState();
-    try { await ({ register, gaps: gapsTab, compare: compareTab, sources: sourcesTab })[st.tab](); } catch (error) { if (!st.disposed) body.innerHTML = errorState(error); }
+    dropPanel();
+    if (st.tab === 'sources') { body.innerHTML = skeleton(); try { await sourcesTab(); } catch (error) { if (!st.disposed) body.innerHTML = errorState(error); } return; }
+    const path = { register: '/intel/equipment/register', gaps: '/intel/equipment/gaps', compare: '/intel/equipment/comparison' }[st.tab];
+    const draw = { register: drawRegister, gaps: drawGaps, compare: drawCompare }[st.tab];
+    if (st.tab === 'compare') { const docs = peek('/intel/equipment/documents')?.data ?? await get('/intel/equipment/documents').catch(() => null); st.canEdit = docs?.canEdit; }
+    await load(path, draw);
   }
 
-  host.addEventListener('click', async event => {
-    const t = event.target.closest('button, tr[data-eqkey], tr[data-doc]');
-    if (!t) return;
-    if (t.dataset.eqtab) { st.tab = t.dataset.eqtab; st.selected = null; return render(); }
+  async function onClick(event) {
+    const t = event.target.closest('button, tr[data-eqkey], tr[data-doc], tr[data-gapprop], tr[data-gapkey]');
+    if (!t || st.disposed) return;
+    if (t.dataset.eqtab) { if (t.dataset.eqtab === st.tab) return; st.tab = t.dataset.eqtab; st.selected = null; return render(); }
+    if (t.dataset.eqmap !== undefined) { st.modal?.close(); st.tab = 'sources'; return render(); }
+    if (t.dataset.retry !== undefined) return render();
     if (t.dataset.eqkey) return openProfile(t.dataset.eqkey);
+    if (t.dataset.gapgroup) { st.gapGroup = t.dataset.gapgroup; return drawGaps(st.gapData); }
+    if (t.dataset.gapprop) return openGapGroup({ property: t.dataset.gapprop });
+    if (t.dataset.gapkey) return openGapGroup({ key: t.dataset.gapkey });
+    if (t.dataset.goCompare) { st.modal?.close(); st.tab = 'compare'; st.selected = t.dataset.goCompare; st.showModel = true; await render(); return viewerShow(); }
+    if (t.dataset.draftEq) {
+      const p = st.profile;
+      await openDraftEditor(frontDrawer, t.dataset.draftEq);
+      const ta = document.querySelector('.kg-draft-form [data-f="message"]');
+      if (ta && p) ta.value += `\n\nEquipment ${p.identifier}:\n${[...p.gaps.map(g => `- ${g.expected} (${g.reason})`), ...p.conflicts.map(c => `- ${c.label}: conflicting values (${c.kind})`)].join('\n')}`;
+      return;
+    }
+    if (t.dataset.eqshow !== undefined) return viewerShow();
+    if (t.dataset.vhide !== undefined) { dropPanel(); const box = body.querySelector('[data-eq="viewer"]'); if (box) box.hidden = true; return; }
+    if (t.dataset.vfit !== undefined) return viewerShow();
+    if (t.dataset.viso !== undefined) { const v = await st.panel?.ready; v?.setIsolate?.(true); return; }
+    if (t.dataset.vrestore !== undefined) { const v = await st.panel?.ready; v?.setIsolate?.(false); st.panel?.isolate('all'); return viewerShow(); }
     if (t.dataset.doc) { st.table = null; for (const r of body.querySelectorAll('tr[data-doc]')) r.classList.toggle('active', r.dataset.doc === t.dataset.doc); return mappingEditor(t.dataset.doc, null); }
     if (t.dataset.tbl) return mappingEditor(st.doc, t.dataset.tbl);
-    if (t.dataset.cmp) return compareDetail(t.dataset.cmp);
-    if (t.dataset.hl !== undefined) return viewer('hl');
-    if (t.dataset.iso !== undefined) return viewer('iso');
-    if (t.dataset.fly !== undefined) return viewer('fly');
-    if (t.dataset.act === 'process') { if (await run(() => piRequest('/intel/equipment/process', { method: 'POST', body: {} }), t)) return render(); return; }
-    if (t.dataset.mai !== undefined) { if (await run(() => piRequest(`/intel/equipment/mappings/${encodeURIComponent(st.doc)}/${st.table}/ai`, { method: 'POST', body: {} }), t)) return mappingEditor(st.doc, st.table); return; }
+    if (t.dataset.act === 'process') { if (await run(() => piRequest('/intel/equipment/process', { method: 'POST', body: {} }), t)) { invalidate(); return render(); } return; }
+    if (t.dataset.mai !== undefined) { if (await run(() => piRequest(`/intel/equipment/mappings/${encodeURIComponent(st.doc)}/${st.table}/ai`, { method: 'POST', body: {} }), t)) { invalidate(); return mappingEditor(st.doc, st.table); } return; }
     if (t.dataset.mok !== undefined) {
       const columns = [...body.querySelectorAll('[data-col]')].map(s => ({ index: Number(s.dataset.col), property: s.value || null }));
       const payload = { columns, category: body.querySelector('[data-mcat]').value || null, typeColumn: null, template: body.querySelector('[data-mtpl]').value.trim() || undefined };
@@ -243,13 +355,28 @@ export function mountEquipment({ host, app }) {
       if (await run(() => piRequest(`/intel/equipment/matches/${encodeURIComponent(t.dataset.mconfirm)}`, { method: 'PUT', body: { action: 'confirm', elements } }), t)) return sourcesTab();
       return;
     }
-    if (t.dataset.mreject) { if (await run(() => piRequest(`/intel/equipment/matches/${encodeURIComponent(t.dataset.mreject)}`, { method: 'PUT', body: { action: 'reject' } }), t)) return sourcesTab(); return; }
-    if (t.dataset.mreset) { if (await run(() => piRequest(`/intel/equipment/matches/${encodeURIComponent(t.dataset.mreset)}`, { method: 'PUT', body: { action: 'reset' } }), t)) return sourcesTab(); return; }
-    if (t.dataset.link) { if (await run(() => piRequest(`/intel/equipment/links/${encodeURIComponent(t.dataset.link)}`, { method: 'PUT', body: { action: 'confirm' } }), t)) return sourcesTab(); return; }
+    if (t.dataset.mreject) { if (await run(() => piRequest(`/intel/equipment/matches/${encodeURIComponent(t.dataset.mreject)}`, { method: 'PUT', body: { action: 'reject' } }), t)) { invalidate(); return sourcesTab(); } return; }
+    if (t.dataset.mreset) { if (await run(() => piRequest(`/intel/equipment/matches/${encodeURIComponent(t.dataset.mreset)}`, { method: 'PUT', body: { action: 'reset' } }), t)) { invalidate(); return sourcesTab(); } return; }
+    if (t.dataset.link) { if (await run(() => piRequest(`/intel/equipment/links/${encodeURIComponent(t.dataset.link)}`, { method: 'PUT', body: { action: 'confirm' } }), t)) { invalidate(); return sourcesTab(); } return; }
     if (t.dataset.cmpok) { const c = st.cfg.config.find(x => x.property === t.dataset.cmpok); if (await run(() => piRequest(`/intel/equipment/comparison/${c.property}`, { method: 'PUT', body: { target: c.target, tolerance: c.tolerance, approve: true } }), t)) return sourcesTab(); }
+  }
+  host.addEventListener('click', e => { void onClick(e); });
+  host.addEventListener('change', e => {
+    if (st.disposed) return;
+    if (e.target.dataset.filter && e.target.dataset.filter !== 'q') { st.filters[e.target.dataset.filter] = e.target.value || undefined; drawRegister(peek('/intel/equipment/register')?.data ?? { equipment: [] }); }
+    if (e.target.matches('[data-cmpsel]')) { compareDetail(e.target.value); }
   });
-  host.addEventListener('change', e => { if (e.target.dataset.filter) { st.filters[e.target.dataset.filter] = e.target.value || undefined; void register(); } });
-  host.addEventListener('input', e => { if (e.target.dataset.filter === 'q') { clearTimeout(st.qt); st.qt = setTimeout(() => { st.filters.q = e.target.value || undefined; void register().then(() => { const q = body.querySelector('[data-filter="q"]'); q?.focus(); q?.setSelectionRange(q.value.length, q.value.length); }); }, 250); } });
+  host.addEventListener('input', e => {
+    if (st.disposed) return;
+    if (e.target.dataset.filter === 'q') { clearTimeout(st.qt); st.qt = setTimeout(() => { st.filters.q = e.target.value || undefined; drawRegister(peek('/intel/equipment/register')?.data ?? { equipment: [] }); const q = body.querySelector('[data-filter="q"]'); q?.focus(); q?.setSelectionRange(q.value.length, q.value.length); }, 200); }
+    if (e.target.matches('[data-cmpq]')) { clearTimeout(st.qt); st.qt = setTimeout(() => { st.cmpQ = e.target.value; drawCompare(st.compare); const q = body.querySelector('[data-cmpq]'); q?.focus(); q?.setSelectionRange(q.value.length, q.value.length); }, 200); }
+  });
+  host.addEventListener('keydown', e => { const r = e.target.closest('tr[data-eqkey], tr[data-gapprop], tr[data-gapkey]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); r.click(); } });
   void render();
-  return { destroy() { st.disposed = true; drawer.close(); st.panel?.destroy?.(); } };
+  return {
+    destroy() { st.disposed = true; drawer.close(); st.modal?.close(); dropPanel(); },
+    /** Models & Documents keeps this tab mounted while another tab is shown: release the shared viewer meanwhile. */
+    hide() { st.modal?.close(); dropPanel(); const box = body.querySelector('[data-eq="viewer"]'); if (box) box.hidden = true; },
+    show() { if (st.tab !== 'sources') void render(); },
+  };
 }

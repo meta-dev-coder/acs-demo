@@ -369,7 +369,7 @@ test('dates: a future required date is not "overdue"; a forecast after the need 
   const late = projectWorkItems(facts([rec('procurement', 'P-2', { item: 'Ducts', status: 'Ordered', requiredOnSite: '2030-03-20', forecastDelivery: '2030-03-25', owner: 'Procurement lead' })]))[0];
   assert.deepEqual(late.display, { label: 'Forecast late', tone: 'warn' });
   const od = projectWorkItems(facts([rec('deliverable', 'D-1', { title: 'Spec', dueDate: '2030-03-02', acceptance: 'Unknown', owner: 'BIM manager' })]))[0];
-  assert.deepEqual([od.dueLabel, od.display.label], ['Submission due', 'Overdue 8 days']);
+  assert.deepEqual([od.dueLabel, od.display.label], ['Submission due', 'Submission overdue 8 days']);
 });
 
 test('titles do not claim what has not happened; the register text stays in the evidence', () => {

@@ -1,0 +1,22 @@
+Coordination review request (draft, not sent)
+Recipients: Proposed from project documents: BIM coordinator (SuperDNA): Demo contact 03 (simulated contact); BIM coordinator (SuperDNA) (no person documented). Check before sending.
+Subject: Coordination review request: Coordination Meeting Agenda (Riverside · VTT-reconciled, 2026-12-12)
+
+Coordination review request from the Coordination Meeting Agenda (assessment date 2026-12-12).
+
+Please review these computed intersections and record whether each is an actionable clash, an intentional connection or a penetration:
+- CL-042 Hard clash · Electrical × HVAC · Level_02 (affects ACT-105 (Mandatory, blocking))
+- CL-043 Hard clash · Electrical × HVAC (piping) · Level_02 (affects ACT-105 (Mandatory, blocking))
+- CL-044 Design query · Electrical × Structural · Level_02 (affects ACT-105 (Advisory))
+- CL-045 Design query · HVAC × Structural · Level_02 (affects ACT-106 (Advisory))
+- CL-046 Hard clash · Electrical × HVAC · Level_02 (affects ACT-105 (Advisory))
+- CL-047 Hard clash · Electrical × HVAC (piping) · Level_02 (affects ACT-108 (Advisory))
+
+They are computed intersections, not confirmed clashes, until reviewed.
+
+Report: PIR-20261208-db7c0a6f revision 1, generated 2026-12-08 12:21 UTC (deterministic (no AI)).
+Note: the report is based on a demonstration dataset (simulated workflow and/or synthetic records), not real project events.
+
+Attachments:
+- Coordination_Meeting_Agenda_PIR-20261208-db7c0a6f_r1.docx
+- Coordination_Meeting_Agenda_PIR-20261208-db7c0a6f_r1.pdf

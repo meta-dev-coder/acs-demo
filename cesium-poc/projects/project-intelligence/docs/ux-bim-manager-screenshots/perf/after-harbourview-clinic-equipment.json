@@ -1,0 +1,117 @@
+{
+ "label": "after",
+ "project": "harbourview-clinic-equipment",
+ "at": "2026-12-08T15:29:02.291Z",
+ "first": {
+  "ms": 521,
+  "requests": [
+   {
+    "path": "/intel/projects",
+    "ms": 13,
+    "size": 5824
+   },
+   {
+    "path": "/status",
+    "ms": 2,
+    "size": 1356
+   },
+   {
+    "path": "/intel/equipment/documents",
+    "ms": 6,
+    "size": 5327
+   },
+   {
+    "path": "/intel/equipment/register",
+    "ms": 74,
+    "size": 3341
+   }
+  ]
+ },
+ "switches": [
+  {
+   "tab": "gaps",
+   "ms": 105,
+   "loadingState": false,
+   "requests": [
+    "/intel/equipment/gaps"
+   ],
+   "serverMs": [
+    "gaps 63 ms"
+   ],
+   "bytes": 8040,
+   "viewers": 0
+  },
+  {
+   "tab": "compare",
+   "ms": 261,
+   "loadingState": false,
+   "requests": [
+    "/intel/equipment/comparison"
+   ],
+   "serverMs": [
+    "comparison 79 ms"
+   ],
+   "bytes": 26508,
+   "viewers": 0
+  },
+  {
+   "tab": "register",
+   "ms": 164,
+   "loadingState": false,
+   "requests": [],
+   "serverMs": [],
+   "bytes": 0,
+   "viewers": 0
+  },
+  {
+   "tab": "gaps",
+   "ms": 98,
+   "loadingState": false,
+   "requests": [],
+   "serverMs": [],
+   "bytes": 0,
+   "viewers": 0
+  },
+  {
+   "tab": "compare",
+   "ms": 144,
+   "loadingState": false,
+   "requests": [],
+   "serverMs": [],
+   "bytes": 0,
+   "viewers": 0
+  },
+  {
+   "tab": "register",
+   "ms": 107,
+   "loadingState": false,
+   "requests": [],
+   "serverMs": [],
+   "bytes": 0,
+   "viewers": 0
+  },
+  {
+   "tab": "compare",
+   "ms": 138,
+   "loadingState": false,
+   "requests": [],
+   "serverMs": [],
+   "bytes": 0,
+   "viewers": 0
+  }
+ ],
+ "outer": {
+  "toModel": [
+   "/models",
+   "/federation",
+   "/models",
+   "/federation",
+   "/models/cache/harbourview-clinic-equipment/beabee79e6c056d8ff437263/index.json",
+   "/models/cache/harbourview-clinic-equipment/beabee79e6c056d8ff437263/model.glb"
+  ],
+  "backToEquipment": {
+   "ms": 260,
+   "requests": []
+  }
+ }
+}

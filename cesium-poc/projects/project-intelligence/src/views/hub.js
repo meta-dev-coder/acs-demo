@@ -9,17 +9,30 @@
  */
 import { esc, icon } from '../ui/dom.js';
 import { ENTRIES, HUBS, hubTabs } from '../model/navigation.js';
+import { HUB_TEMPLATES, openGenerateDialog } from '../reports/reportPreview.js';
 
 export function mountHub({ host, app, hubId, sub, mountEntry, paramKeys }) {
   const hub = HUBS[hubId], tabs = hubTabs(hubId, app.role.id);
   const st = { sub: tabs.some(t => t.id === sub) ? sub : tabs[0].id, child: null, entry: null, disposed: false, observer: null };
+  // grouped tabs share one primary tab (its first tab opens it) and a compact secondary switcher; their ids are unchanged
+  const primary = tabs.filter((t, n) => !t.group || tabs.findIndex(x => x.group === t.group) === n);
+  const groupOf = id => tabs.find(t => t.id === id)?.group ?? null;
+  const ICONS = { 'Requirements & Rules': 'clipboard', Validation: 'check' };
   host.innerHTML = `<div class="hub hub-${esc(hubId)}"><div class="hub-bar"><h1>${esc(hub.label)}</h1>
-    <nav class="hub-tabs" role="tablist" aria-label="${esc(hub.label)}">${tabs.map(t => { const e = ENTRIES[t.entry];
-      return `<button type="button" role="tab" data-hubtab="${esc(t.id)}" aria-selected="${t.id === st.sub}">${icon(e.icon, 16)}${esc(t.label ?? e.label)}</button>`; }).join('')}</nav></div>
+    <nav class="hub-tabs" role="tablist" aria-label="${esc(hub.label)}">${primary.map(t => { const e = ENTRIES[t.entry];
+      return `<button type="button" role="tab" data-hubtab="${esc(t.id)}" ${t.group ? `data-hubgroup="${esc(t.group)}"` : ''} aria-selected="${t.group ? groupOf(st.sub) === t.group : t.id === st.sub}">${icon(t.group ? ICONS[t.group] ?? e.icon : e.icon, 16)}${esc(t.group ?? t.label ?? e.label)}</button>`; }).join('')}</nav>
+    ${HUB_TEMPLATES[hubId] ? `<button type="button" class="pi-btn pi-btn-sm hub-report" data-genreport title="Generate a report from this workspace">${icon('assignment', 15)} Generate report</button>` : ''}</div>
+    <div class="hub-sub" data-hubsub hidden></div>
     <div class="hub-child"></div></div>`;
   const childHost = host.querySelector('.hub-child');
   const setUrl = () => { const p = new URLSearchParams(location.search); p.set('sub', st.sub); history.replaceState(null, '', `?${p}`); };
-  const mark = () => { for (const b of host.querySelectorAll('[data-hubtab]')) b.setAttribute('aria-selected', String(b.dataset.hubtab === st.sub)); };
+  const mark = () => {
+    const g = groupOf(st.sub);
+    for (const b of host.querySelectorAll('.hub-tabs [data-hubtab]')) b.setAttribute('aria-selected', String(b.dataset.hubgroup ? b.dataset.hubgroup === g : b.dataset.hubtab === st.sub));
+    const sub = host.querySelector('[data-hubsub]');
+    sub.hidden = !g;
+    sub.innerHTML = g ? `<div class="pi-seg" role="tablist" aria-label="${esc(g)}">${tabs.filter(t => t.group === g).map(t => `<button type="button" role="tab" data-hubtab="${esc(t.id)}" aria-selected="${t.id === st.sub}" aria-pressed="${t.id === st.sub}">${esc(t.label ?? ENTRIES[t.entry].label)}</button>`).join('')}</div>` : '';
+  };
 
   async function open(tabId, { fresh = false } = {}) {
     const tab = tabs.find(t => t.id === tabId) ?? tabs[0];
@@ -48,7 +61,10 @@ export function mountHub({ host, app, hubId, sub, mountEntry, paramKeys }) {
     });
     st.observer.observe(childHost, { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
   }
-  host.querySelector('.hub-tabs').addEventListener('click', e => { const b = e.target.closest('[data-hubtab]'); if (b && b.dataset.hubtab !== st.sub) void open(b.dataset.hubtab); });
+  host.querySelector('[data-genreport]')?.addEventListener('click', e => { void openGenerateDialog({ anchor: e.currentTarget, hubId, role: app.role.id, visual: window.__piAskVisual ?? null }); });
+  const onTab = e => { const b = e.target.closest('[data-hubtab]'); if (!b) return; if (b.dataset.hubgroup && b.dataset.hubgroup === groupOf(st.sub)) return; if (b.dataset.hubtab !== st.sub) void open(b.dataset.hubtab); };
+  host.querySelector('.hub-tabs').addEventListener('click', onTab);
+  host.querySelector('[data-hubsub]').addEventListener('click', onTab);
   void open(st.sub, { fresh: true });
   return { destroy() { st.disposed = true; st.observer?.disconnect(); st.child?.destroy?.(); }, get sub() { return st.sub; } };
 }

@@ -1,0 +1,234 @@
+{
+  "config": {
+    "argv": [
+      "/Users/deepakgera/.nvm/versions/node/v22.22.3/bin/node",
+      "/Users/deepakgera/acs-demo/cesium-poc/node_modules/.bin/playwright",
+      "test",
+      "projects/project-intelligence/e2e/askVisual.live.spec.ts",
+      "--reporter=json"
+    ],
+    "configFile": "/Users/deepakgera/acs-demo/cesium-poc/playwright.config.ts",
+    "rootDir": "/Users/deepakgera/acs-demo/cesium-poc",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/deepakgera/acs-demo/cesium-poc/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/Users/deepakgera/acs-demo/cesium-poc",
+        "testIgnore": [
+          "**/node_modules/**"
+        ],
+        "testMatch": [
+          "projects/*/e2e/**/*.spec.ts",
+          "shared/e2e/**/*.spec.ts"
+        ],
+        "timeout": 40000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.61.1",
+    "workers": 3,
+    "webServer": {
+      "command": "npx vite --port 5188",
+      "url": "http://localhost:5188",
+      "reuseExistingServer": true,
+      "timeout": 60000
+    }
+  },
+  "suites": [
+    {
+      "title": "projects/project-intelligence/e2e/askVisual.live.spec.ts",
+      "file": "projects/project-intelligence/e2e/askVisual.live.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Scenario A: model search, floor filter by elevation, property filter, isolate, fly-to the first one, restore — asserted on the viewer",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16332,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T11:12:01.277Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e08bdfb6261b8842bc38-f35e135b38501dd75ce3",
+          "file": "projects/project-intelligence/e2e/askVisual.live.spec.ts",
+          "line": 48,
+          "column": 1
+        },
+        {
+          "title": "Scenario B: coordination finding — both elements by discipline, section cut, isolate, surrounding; review wording",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7840,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T11:12:18.434Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e08bdfb6261b8842bc38-b8144776da83ee92893f",
+          "file": "projects/project-intelligence/e2e/askVisual.live.spec.ts",
+          "line": 81,
+          "column": 1
+        },
+        {
+          "title": "Scenario H/J: missing mapping, missing geometry, flight cancellation, stale protection, repeated highlight and clear",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [
+                {
+                  "type": "flight",
+                  "description": "active when pressed: true; result: cancelled by the user"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12521,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T11:12:26.284Z",
+                  "annotations": [
+                    {
+                      "type": "flight",
+                      "description": "active when pressed: true; result: cancelled by the user"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e08bdfb6261b8842bc38-d1ba32913eaa5b7cb1d5",
+          "file": "projects/project-intelligence/e2e/askVisual.live.spec.ts",
+          "line": 98,
+          "column": 1
+        },
+        {
+          "title": "Scenario I: switching project clears the previous project's visual state; its result sets cannot be reused",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8924,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T11:12:38.816Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e08bdfb6261b8842bc38-82c766eae8b56bf1a238",
+          "file": "projects/project-intelligence/e2e/askVisual.live.spec.ts",
+          "line": 148,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-08T11:12:00.870Z",
+    "duration": 47043.638,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
